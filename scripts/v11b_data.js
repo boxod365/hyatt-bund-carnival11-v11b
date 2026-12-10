@@ -642,6 +642,6 @@ export const WALKER_STOP_SPAWNS = [
   { x: 26.8,  y: -20.4, z: 0.0,  yaw: 0.35,  zone: 'foyer',    label: '⑥ 杂志封面打卡区' },
   { x: 22.5,  y: -3.16, z: 0.0,  yaw: 3.14,  zone: 'ballroom', label: '⑦ 主会场八翼舞台' },
   { x: 24.5,  y: 4.5,   z: 0.0,  yaw: -2.4,  zone: 'ballroom', label: '⑧ 侧墙跑马灯' },
-  { x: 11.4,  y: -53.2, z: -4.5, yaw: -1.30, zone: 'cocktail', label: '⑨ B1 单入口酒会厅' },
+  { x: 10.55, y: -52.8, z: -4.5, yaw: -1.52, zone: 'cocktail', label: '⑨ B1 单入口酒会厅' },
   { x: 22.5,  y: -3.16, z: 0.0,  yaw: 3.14,  zone: 'ballroom', label: '⑩ 主会场中心' },
 ];
