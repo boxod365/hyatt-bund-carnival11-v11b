@@ -15,7 +15,7 @@
     }
   </script>
   <!-- Zero-loss parallel preload: overlap HTML parsing with Three.js + GLB + Draco WASM -->
-  <link rel="preload" as="fetch" href="./hyatt_lanxiong_11th.glb?v=v11b-20261210d" crossorigin fetchpriority="high" />
+  <link rel="preload" as="fetch" href="./hyatt_lanxiong_11th.glb?v=v11b-20261210e" crossorigin fetchpriority="high" />
   <link rel="preload" as="fetch" href="./vendor/three/examples/jsm/libs/draco/draco_decoder.wasm" crossorigin fetchpriority="high" />
   <link rel="preload" as="fetch" href="./vendor/three/examples/jsm/libs/draco/draco_wasm_wrapper.js" crossorigin />
   <link rel="modulepreload" href="./vendor/three/build/three.module.js" />
@@ -890,7 +890,13 @@
     } from './scripts/v11b_extras.js';
 
     const navStartMs = performance.now();
-    const TEX_CACHE_TAG = 'v11b-20261210d';
+    const TEX_CACHE_TAG = 'v11b-20261210e';
+    // Register offline-first Service Worker for instant repeat opens (0 KB wire transfer)
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js?v=v11b-20261210e').catch(() => {});
+      });
+    }
     const LOCKED_FOV = 52;
     const getLockedDpr = () => Math.min(window.devicePixelRatio || 1, 1.5);
 
@@ -1922,8 +1928,8 @@
             obj.material = ledMat;
           }
 
-          if (nm.includes('SM_Beni_RubberMat')) beniMatMeshes.push(obj);
-          if (nm.includes('SM_Beni_Plaque')) beniPlaqueMeshes.push(obj);
+          if (nm === 'SM_Beni_RubberMat' || nm.startsWith('SM_Beni_RubberMat_') || mname === 'M_Beni_RubberMat') beniMatMeshes.push(obj);
+          if (nm === 'SM_Beni_Plaque' || nm.startsWith('SM_Beni_Plaque_') || mname === 'M_Beni_Plaque') beniPlaqueMeshes.push(obj);
 
           // Theme-recolorable & special materials
           if (nm.startsWith('SM_HaloRing_') && nm.includes('_GlowRing')) {
@@ -2549,12 +2555,11 @@
         }, 120);
 
         goToSlide(0, true);
-        // Defer 4K indoor texture upgrades until after first exterior frame paints (GLB already holds embedded fallbacks)
+        // Zone-priority progressive texture upgrade: keep exterior first frame 100% unblocked,
+        // then politely prefetch indoor 4K textures one zone at a time (instant priority interrupt on zone click)
         requestAnimationFrame(() => setTimeout(() => {
-          if (currentKV === 'prismatic') setKV('prismatic');
-          applyWingStyleTextures(currentWingStyle, currentKV);
-          loadStaticExhibitTextures();
-        }, 120));
+          scheduleIdleZonePrefetch(currentKV);
+        }, 280));
         window.__viewerDebug = {
           THREE, scene, camera, controls, renderer,
           glbRoot, AREAS, SLIDES, goToSlide, goToArea, nextSlide, prevSlide,
@@ -2671,6 +2676,7 @@
     function flyTo(posT, tgtT, zone = 'overview', title = '', desc = '', opts = {}) {
       stopAllAuto();
       currentZone = zone;
+      if (glbRoot) ensureZoneKVLoaded(zone, currentKV);
       const isOverview = Boolean(opts.overview || zone === 'overview');
       setOverviewUI(isOverview);
       camera.fov = LOCKED_FOV;
@@ -2760,6 +2766,7 @@
 
       // Keep wallLessMode if already toggled ON and target slide supports wallLessMode
       const nextWallLess = s.wallLessAllowed ? wallLessMode : false;
+      ensureZoneKVLoaded(s.zone, currentKV);
       flyTo(s.pos, s.tgt, s.zone, '', '', {
         roofCut: s.roofCut,
         wallLess: nextWallLess,
@@ -3006,23 +3013,42 @@
       });
     }
 
-    async function loadStaticExhibitTextures() {
-      if (b1CheckinSignMeshes.length) {
-        const tex = await loadTexAsync(`./chapters/b1_checkin_sign.webp?v=${TEX_CACHE_TAG}`);
-        if (tex) applyTextureDirect(b1CheckinSignMeshes, tex, 0.96);
+    const staticExhibitLoaded = { b1Sign: false, beniMat: false, beniPlaque: false };
+    async function loadStaticExhibitTextures(zoneFilter = 'all') {
+      const jobs = [];
+      if ((zoneFilter === 'all' || zoneFilter === 'cocktail') && !staticExhibitLoaded.b1Sign && b1CheckinSignMeshes.length) {
+        staticExhibitLoaded.b1Sign = true;
+        jobs.push(loadTexAsync(`./chapters/b1_checkin_sign.webp?v=${TEX_CACHE_TAG}`).then(tex => {
+          if (tex) applyTextureDirect(b1CheckinSignMeshes, tex, 0.96);
+        }));
       }
-      for (const m of beniMatMeshes) {
-        if (!m.material.map) {
-          const tex = await loadTexAsync(`./chapters/beni_track_mat.webp?v=${TEX_CACHE_TAG}`);
-          if (tex) { m.material.map = tex; m.material.needsUpdate = true; }
-        }
+      if ((zoneFilter === 'all' || zoneFilter === 'foyer') && !staticExhibitLoaded.beniMat && beniMatMeshes.length) {
+        staticExhibitLoaded.beniMat = true;
+        jobs.push(loadTexAsync(`./chapters/beni_track_mat.webp?v=${TEX_CACHE_TAG}`).then(tex => {
+          if (!tex) return;
+          for (const m of beniMatMeshes) {
+            const targetMat = (whiteClayMode && origMatMap.has(m)) ? origMatMap.get(m) : m.material;
+            if (!targetMat) continue;
+            targetMat.map = tex;
+            if (targetMat.emissiveMap) targetMat.emissiveMap = tex;
+            targetMat.needsUpdate = true;
+          }
+        }));
       }
-      for (const m of beniPlaqueMeshes) {
-        if (!m.material.map) {
-          const tex = await loadTexAsync(`./chapters/beni_plaque.webp?v=${TEX_CACHE_TAG}`);
-          if (tex) { m.material.map = tex; m.material.needsUpdate = true; }
-        }
+      if ((zoneFilter === 'all' || zoneFilter === 'foyer') && !staticExhibitLoaded.beniPlaque && beniPlaqueMeshes.length) {
+        staticExhibitLoaded.beniPlaque = true;
+        jobs.push(loadTexAsync(`./chapters/beni_plaque.webp?v=${TEX_CACHE_TAG}`).then(tex => {
+          if (!tex) return;
+          for (const m of beniPlaqueMeshes) {
+            const targetMat = (whiteClayMode && origMatMap.has(m)) ? origMatMap.get(m) : m.material;
+            if (!targetMat) continue;
+            targetMat.map = tex;
+            if (targetMat.emissiveMap) targetMat.emissiveMap = tex;
+            targetMat.needsUpdate = true;
+          }
+        }));
       }
+      await Promise.all(jobs);
     }
 
     function applyBallroomTheme(themeKey) {
@@ -3056,18 +3082,14 @@
       document.querySelectorAll('[data-theme]').forEach(b => b.classList.toggle('active', b.dataset.theme === themeKey));
     }
 
-    async function setKV(kvKey) {
-      const safeKey = KV_KEYS.includes(kvKey) ? kvKey : 'prismatic';
-      const cfg = KV_CONFIG[safeKey];
-      currentKV = safeKey;
-      document.querySelectorAll('[data-kv]').forEach(b => {
-        b.classList.toggle('active', b.dataset.kv === safeKey);
-        b.classList.toggle('loading', b.dataset.kv === safeKey && !kvPromiseCache.has(safeKey));
-      });
-      updateBrandSub();
+    // Zone-priority progressive KV texture engine:
+    // Loads ONLY the active visible zone first (~150-250ms), then politely prefetches other zones in idle background.
+    const zoneKVApplied = new Set();
+    let prefetchGen = 0;
 
-      if (autoThemeSync) applyBallroomTheme(cfg.defaultTheme);
-
+    function loadZoneKV(zoneName, safeKey) {
+      const zKey = `${safeKey}:${zoneName}:${zoneName === 'ballroom' ? currentWingStyle : 'std'}`;
+      if (zoneKVApplied.has(zKey)) return Promise.resolve();
       const tasks = [];
       const enqueue = (url, applyFn, fallbackUrl = null) => {
         tasks.push(loadTexAsync(url).then(async (tex) => {
@@ -3077,61 +3099,108 @@
           applyFn(finalTex);
         }));
       };
-
       const screenEm = 0.98;
-      if (heroScreenMeshes.length) enqueue(`./chapters/kv_${safeKey}_main.webp?v=${TEX_CACHE_TAG}`, tex => applyTextureDirect(heroScreenMeshes, tex, screenEm));
-      if (iz1aScreenMeshes.length) enqueue(`./chapters/kv_${safeKey}_main.webp?v=${TEX_CACHE_TAG}`, tex => applyTextureDirect(iz1aScreenMeshes, tex, screenEm));
-      if (iz1bBuzzWallMeshes.length) enqueue(`./chapters/kv_${safeKey}_buzzwall.webp?v=${TEX_CACHE_TAG}`, tex => applyTextureDirect(iz1bBuzzWallMeshes, tex, screenEm));
 
-      if (currentWingStyle === 'burst') {
-        wingScreenMeshes.forEach(({ mesh, tag }) => enqueue(`./chapters/kv_${safeKey}_${tag}.webp?v=${TEX_CACHE_TAG}`, tex => {
-          if (currentWingStyle === 'burst') applyTextureDirect([mesh], tex, screenEm);
-        }));
-      }
-      if (v11bSideRibbonMeshes.length) tasks.push(applyV11bSideRibbonTextures(safeKey, currentWingStyle));
-
-      if (lobbyBannerMeshes.length) enqueue(`./chapters/kv_${safeKey}_lobby_banner.webp?v=${TEX_CACHE_TAG}`, tex => applyTextureDirect(lobbyBannerMeshes, tex, screenEm));
-      if (lobbyCheckinMeshes.length) enqueue(`./chapters/kv_${safeKey}_checkin_wall.webp?v=${TEX_CACHE_TAG}`, tex => applyTextureDirect(lobbyCheckinMeshes, tex, screenEm));
-      if (lobbySteleMeshes.length) enqueue(`./chapters/kv_${safeKey}_stele.webp?v=${TEX_CACHE_TAG}`, tex => applyTextureDirect(lobbySteleMeshes, tex, screenEm));
-      if (foyerVipEntryMeshes.length) enqueue(`./chapters/kv_${safeKey}_foyer_vip.webp?v=${TEX_CACHE_TAG}`, tex => applyTextureDirect(foyerVipEntryMeshes, tex, screenEm));
-      foyerCheckinZoneMeshes.forEach(({ mesh, idx }) => enqueue(`./chapters/kv_${safeKey}_foyer_checkin_0${idx}.webp?v=${TEX_CACHE_TAG}`, tex => applyTextureDirect([mesh], tex, screenEm)));
-      foyerTotemMeshes.forEach(({ mesh, idx }) => {
-        const idxStr = String(idx).padStart(2, '0');
-        enqueue(`./chapters/kv_${safeKey}_totem_${idxStr}.webp?v=${TEX_CACHE_TAG}`, tex => applyTextureDirect([mesh], tex, screenEm));
-      });
-      if (foyerEndMeshes.length) {
-        enqueue(
-          `./chapters/kv_${safeKey}_mag_back.webp?v=${TEX_CACHE_TAG}`,
-          tex => applyTextureDirect(foyerEndMeshes, tex, screenEm),
-          `./chapters/kv_${safeKey}_foyer_end.webp?v=${TEX_CACHE_TAG}`
-        );
-      }
-      if (foyerMagFrontGlassMeshes.length) {
-        enqueue(`./chapters/mag_cover_front_${safeKey}.png?v=${TEX_CACHE_TAG}`, tex => {
-          foyerMagFrontGlassMeshes.forEach(m => {
-            const targetMat = (whiteClayMode && origMatMap.has(m)) ? origMatMap.get(m) : m.material;
-            if (!targetMat) return;
-            targetMat.map = tex;
-            targetMat.transparent = true;
-            targetMat.depthWrite = false;
-            targetMat.needsUpdate = true;
+      if (zoneName === 'ballroom') {
+        if (heroScreenMeshes.length) enqueue(`./chapters/kv_${safeKey}_main.webp?v=${TEX_CACHE_TAG}`, tex => applyTextureDirect(heroScreenMeshes, tex, screenEm));
+        if (wingScreenMeshes.length) tasks.push(applyWingStyleTextures(currentWingStyle, safeKey));
+        else if (v11bSideRibbonMeshes.length) tasks.push(applyV11bSideRibbonTextures(safeKey, currentWingStyle));
+      } else if (zoneName === 'lobby') {
+        if (lobbyBannerMeshes.length) enqueue(`./chapters/kv_${safeKey}_lobby_banner.webp?v=${TEX_CACHE_TAG}`, tex => applyTextureDirect(lobbyBannerMeshes, tex, screenEm));
+        if (lobbyCheckinMeshes.length) enqueue(`./chapters/kv_${safeKey}_checkin_wall.webp?v=${TEX_CACHE_TAG}`, tex => applyTextureDirect(lobbyCheckinMeshes, tex, screenEm));
+        if (lobbySteleMeshes.length) enqueue(`./chapters/kv_${safeKey}_stele.webp?v=${TEX_CACHE_TAG}`, tex => applyTextureDirect(lobbySteleMeshes, tex, screenEm));
+      } else if (zoneName === 'foyer') {
+        if (iz1aScreenMeshes.length) enqueue(`./chapters/kv_${safeKey}_main.webp?v=${TEX_CACHE_TAG}`, tex => applyTextureDirect(iz1aScreenMeshes, tex, screenEm));
+        if (iz1bBuzzWallMeshes.length) enqueue(`./chapters/kv_${safeKey}_buzzwall.webp?v=${TEX_CACHE_TAG}`, tex => applyTextureDirect(iz1bBuzzWallMeshes, tex, screenEm));
+        foyerCheckinZoneMeshes.forEach(({ mesh, idx }) => enqueue(`./chapters/kv_${safeKey}_foyer_checkin_0${idx}.webp?v=${TEX_CACHE_TAG}`, tex => applyTextureDirect([mesh], tex, screenEm)));
+        if (foyerVipEntryMeshes.length) enqueue(`./chapters/kv_${safeKey}_foyer_vip.webp?v=${TEX_CACHE_TAG}`, tex => applyTextureDirect(foyerVipEntryMeshes, tex, screenEm));
+        if (foyerEndMeshes.length) {
+          enqueue(
+            `./chapters/kv_${safeKey}_mag_back.webp?v=${TEX_CACHE_TAG}`,
+            tex => applyTextureDirect(foyerEndMeshes, tex, screenEm),
+            `./chapters/kv_${safeKey}_foyer_end.webp?v=${TEX_CACHE_TAG}`
+          );
+        }
+        if (foyerMagFrontGlassMeshes.length) {
+          enqueue(`./chapters/mag_cover_front_${safeKey}.png?v=${TEX_CACHE_TAG}`, tex => {
+            foyerMagFrontGlassMeshes.forEach(m => {
+              const targetMat = (whiteClayMode && origMatMap.has(m)) ? origMatMap.get(m) : m.material;
+              if (!targetMat) return;
+              targetMat.map = tex;
+              targetMat.transparent = true;
+              targetMat.depthWrite = false;
+              targetMat.needsUpdate = true;
+            });
           });
+        }
+        tasks.push(loadStaticExhibitTextures('foyer'));
+        foyerTotemMeshes.forEach(({ mesh, idx }) => {
+          const idxStr = String(idx).padStart(2, '0');
+          enqueue(`./chapters/kv_${safeKey}_totem_${idxStr}.webp?v=${TEX_CACHE_TAG}`, tex => applyTextureDirect([mesh], tex, screenEm));
         });
-      }
-      if (b1HeroWallMeshes.length) enqueue(`./chapters/kv_${safeKey}_b1_wall.webp?v=${TEX_CACHE_TAG}`, tex => applyTextureDirect(b1HeroWallMeshes, tex, 1.00));
-      if (b1BarSignMeshes.length) enqueue(`./chapters/kv_${safeKey}_b1_barsign.webp?v=${TEX_CACHE_TAG}`, tex => applyTextureDirect(b1BarSignMeshes, tex, 0.98));
-      if (b1WayfindingMeshes.length) {
-        enqueue(
-          `./chapters/kv_${safeKey}_b1_wayfinding.webp?v=${TEX_CACHE_TAG}`,
-          tex => applyTextureDirect(b1WayfindingMeshes, tex, 0.98),
-          `./chapters/kv_${safeKey}_stele.webp?v=${TEX_CACHE_TAG}`
-        );
+      } else if (zoneName === 'cocktail') {
+        if (b1HeroWallMeshes.length) enqueue(`./chapters/kv_${safeKey}_b1_wall.webp?v=${TEX_CACHE_TAG}`, tex => applyTextureDirect(b1HeroWallMeshes, tex, 1.00));
+        if (b1BarSignMeshes.length) enqueue(`./chapters/kv_${safeKey}_b1_barsign.webp?v=${TEX_CACHE_TAG}`, tex => applyTextureDirect(b1BarSignMeshes, tex, 0.98));
+        if (b1WayfindingMeshes.length) {
+          enqueue(
+            `./chapters/kv_${safeKey}_b1_wayfinding.webp?v=${TEX_CACHE_TAG}`,
+            tex => applyTextureDirect(b1WayfindingMeshes, tex, 0.98),
+            `./chapters/kv_${safeKey}_stele.webp?v=${TEX_CACHE_TAG}`
+          );
+        }
+        tasks.push(loadStaticExhibitTextures('cocktail'));
       }
 
-      const p = Promise.all(tasks);
-      kvPromiseCache.set(safeKey, p);
-      await p;
+      return Promise.all(tasks).then(() => {
+        if (currentKV === safeKey) zoneKVApplied.add(zKey);
+      });
+    }
+
+    function ensureZoneKVLoaded(zoneName, safeKey = currentKV) {
+      if (!glbRoot || !zoneName || zoneName === 'exterior') return Promise.resolve();
+      if (zoneName === 'overview') {
+        return Promise.all(['lobby', 'ballroom', 'foyer', 'cocktail'].map(z => loadZoneKV(z, safeKey)));
+      }
+      return loadZoneKV(zoneName, safeKey);
+    }
+
+    async function scheduleIdleZonePrefetch(safeKey) {
+      const myGen = ++prefetchGen;
+      const baseOrder = ['lobby', 'ballroom', 'foyer', 'cocktail'];
+      const order = baseOrder.includes(currentZone)
+        ? [currentZone, ...baseOrder.filter(z => z !== currentZone)]
+        : baseOrder;
+      for (const z of order) {
+        if (myGen !== prefetchGen || currentKV !== safeKey) return;
+        await loadZoneKV(z, safeKey);
+        if (myGen !== prefetchGen || currentKV !== safeKey) return;
+        await new Promise(r => setTimeout(r, 140));
+      }
+      if (myGen === prefetchGen && currentKV === safeKey) {
+        kvPromiseCache.set(safeKey, Promise.resolve());
+      }
+    }
+
+    async function setKV(kvKey) {
+      const safeKey = KV_KEYS.includes(kvKey) ? kvKey : 'prismatic';
+      const cfg = KV_CONFIG[safeKey];
+      const changed = (currentKV !== safeKey);
+      currentKV = safeKey;
+      if (changed) zoneKVApplied.clear();
+      document.querySelectorAll('[data-kv]').forEach(b => {
+        b.classList.toggle('active', b.dataset.kv === safeKey);
+        b.classList.toggle('loading', b.dataset.kv === safeKey && !kvPromiseCache.has(safeKey));
+      });
+      updateBrandSub();
+
+      if (autoThemeSync) applyBallroomTheme(cfg.defaultTheme);
+
+      // Immediately upgrade ONLY the currently visible zone (~150-250ms), then prefetch the rest politely!
+      const activeZone = (currentZone && currentZone !== 'exterior') ? currentZone : 'lobby';
+      const activeP = ensureZoneKVLoaded(activeZone, safeKey);
+      await activeP;
       document.querySelectorAll('[data-kv]').forEach(b => b.classList.remove('loading'));
+      scheduleIdleZonePrefetch(safeKey);
     }
 
     function applyLightingCue(cue) {
@@ -4177,6 +4246,7 @@
         currentZone = det.zone;
         applyZoneLightIsolation(currentZone);
       }
+      ensureZoneKVLoaded(det.zone, currentKV);
       document.getElementById('walker-zone-label').textContent = `📍 正在逛 · ${det.label}`;
     }
 
