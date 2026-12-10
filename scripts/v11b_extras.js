@@ -7,7 +7,7 @@ import { b2t, DEFAULT_MANIFEST } from './v11b_data.js';
 export async function loadSceneManifest() {
   const manifest = structuredClone(DEFAULT_MANIFEST);
   try {
-    const resp = await fetch(`./scripts/scene_manifest.json?v=${Date.now()}`, { cache: 'no-store' });
+    const resp = await fetch(`./scripts/scene_manifest.json?v=v11b-20261210d`);
     if (!resp.ok) return { manifest, loadedFromFile: false };
     const raw = await resp.json();
     if (!raw || typeof raw !== 'object') return { manifest, loadedFromFile: false };
