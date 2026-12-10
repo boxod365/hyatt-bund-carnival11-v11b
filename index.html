@@ -5,6 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="data:," />
   <title>懒熊体育第十一届嘉年华 · V11-B 八翼纯净演示版 V2</title>
+  <!-- Import map MUST precede modulepreload & module scripts per HTML spec -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/build/three.module.js",
+        "three/addons/": "./vendor/three/examples/jsm/"
+      }
+    }
+  </script>
   <!-- Zero-loss parallel preload: overlap HTML parsing with Three.js + GLB + Draco WASM -->
   <link rel="preload" as="fetch" href="./hyatt_lanxiong_11th.glb?v=v11b-20261210d" crossorigin fetchpriority="high" />
   <link rel="preload" as="fetch" href="./vendor/three/examples/jsm/libs/draco/draco_decoder.wasm" crossorigin fetchpriority="high" />
@@ -579,14 +588,6 @@
     #btn-dim-drawer-reopen { position: fixed; top: 58px; right: 14px; z-index: 23; display: none; }
     body.dims-active #btn-dim-drawer-reopen.show { display: inline-flex; }
   </style>
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "./vendor/three/build/three.module.js",
-        "three/addons/": "./vendor/three/examples/jsm/"
-      }
-    }
-  </script>
 </head>
 <body>
   <div id="loader">
