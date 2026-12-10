@@ -115,6 +115,37 @@
     .brand-sub {
       font-size: 9.8px; color: #b2c5db; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
+    .top-kv-pill {
+      pointer-events: auto; display: flex; align-items: center; gap: 4px;
+      background: rgba(8, 16, 34, 0.80); backdrop-filter: blur(20px) saturate(150%);
+      border: 1px solid rgba(147, 197, 253, 0.30); border-radius: 999px;
+      padding: 4px 6px 4px 11px;
+      box-shadow: 0 10px 30px rgba(2, 6, 18, 0.46), inset 0 1px 0 rgba(255,255,255,0.08);
+    }
+    .top-kv-lbl {
+      font-size: 10.5px; font-weight: 700; color: #9fc0e6; margin-right: 3px; white-space: nowrap;
+    }
+    .kv-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.05);
+      color: #d6e6f8; padding: 4.5px 11px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700; cursor: pointer;
+      transition: all 0.16s ease; white-space: nowrap;
+    }
+    .kv-chip:hover { background: rgba(255,255,255,0.13); color: #fff; border-color: rgba(255,255,255,0.34); }
+    .kv-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; border: 1.5px solid rgba(255,255,255,0.75); }
+    .kv-dot.prismatic { background: linear-gradient(135deg, #2563eb 0%, #ff7818 100%); box-shadow: 0 0 8px rgba(59,130,246,0.75); }
+    .kv-dot.vortex { background: linear-gradient(135deg, #1d4ed8 0%, #84f53b 100%); box-shadow: 0 0 8px rgba(132,245,59,0.75); }
+    .kv-chip[data-kv="prismatic"].active {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.48), rgba(255, 120, 24, 0.34));
+      border-color: #60a5fa; color: #fff;
+      box-shadow: 0 0 14px rgba(59, 130, 246, 0.35);
+    }
+    .kv-chip[data-kv="vortex"].active {
+      background: linear-gradient(135deg, rgba(22, 163, 74, 0.44), rgba(190, 242, 34, 0.32));
+      border-color: #a3e635; color: #fff;
+      box-shadow: 0 0 14px rgba(132, 245, 59, 0.32);
+    }
     .top-actions {
       pointer-events: auto; display: flex; align-items: center; gap: 5px;
       background: var(--glass); backdrop-filter: blur(18px) saturate(140%);
@@ -314,10 +345,22 @@
     #dock { display: flex; align-items: center; gap: 2.5px; }
     .stop-btn {
       border: 1px solid transparent; background: transparent; color: #c7d8ec;
-      padding: 4.5px 8px; border-radius: 999px; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600;
+      padding: 4.5px 6.5px; border-radius: 999px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 3.5px; font-size: 10.6px; font-weight: 600;
       transition: all 0.15s ease; white-space: nowrap; flex-shrink: 0;
     }
+    #welcome-toast {
+      position: fixed; left: 50%; bottom: 104px; transform: translateX(-50%); z-index: 23;
+      pointer-events: auto; cursor: pointer;
+      background: linear-gradient(135deg, rgba(10, 24, 52, 0.90), rgba(16, 36, 70, 0.88));
+      backdrop-filter: blur(18px); border: 1px solid rgba(56, 189, 248, 0.55);
+      border-radius: 999px; padding: 7px 16px; color: #eef7ff; font-size: 11.8px; font-weight: 600;
+      box-shadow: 0 12px 32px rgba(2, 6, 18, 0.58);
+      display: flex; align-items: center; gap: 8px; white-space: nowrap;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    #welcome-toast.hide { opacity: 0; transform: translate(-50%, 8px); pointer-events: none; }
+    body.clean-hud #welcome-toast, body.walker-active #welcome-toast { opacity: 0; pointer-events: none; }
     .stop-btn:hover { background: rgba(255,255,255,0.09); color: #fff; }
     .stop-btn.active {
       background: linear-gradient(135deg, rgba(28, 232, 255, 0.26), rgba(255, 184, 56, 0.22));
@@ -388,12 +431,12 @@
     #tour-prog { width: 0%; height: 100%; background: linear-gradient(90deg, var(--cyan), var(--gold)); }
 
     #walker-hud {
-      position: fixed; top: 56px; left: 50%; transform: translateX(-50%); z-index: 22;
-      background: rgba(7, 15, 32, 0.88); backdrop-filter: blur(16px);
-      border: 1px solid rgba(59, 130, 246, 0.55); border-radius: 999px;
-      padding: 4px 10px; display: none; align-items: center; gap: 6px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.52); font-size: 11px; font-weight: 600;
-      pointer-events: auto;
+      position: fixed; top: 58px; left: 50%; transform: translateX(-50%); z-index: 22;
+      background: rgba(7, 15, 32, 0.90); backdrop-filter: blur(16px);
+      border: 1px solid rgba(56, 189, 248, 0.58); border-radius: 999px;
+      padding: 5px 11px; display: none; align-items: center; gap: 7px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.54); font-size: 11px; font-weight: 600;
+      pointer-events: auto; white-space: nowrap;
     }
     #walker-hud.show { display: flex; }
     .wh-zone-pill {
@@ -565,13 +608,13 @@
     <button class="btn" id="btn-tour-stop" style="padding:3px 9px;font-size:10px;">暂停巡游</button>
   </div>
 
-  <!-- Blue Explorer Walker HUD (Minimal keyboard-first bar) -->
+  <!-- Blue Explorer Walker HUD (Kid-friendly minimal keyboard bar, sits right under Top-Center 2-KV switcher) -->
   <div id="walker-hud" class="hud">
-    <span class="wh-zone-pill" id="walker-zone-label">🧑 漫游 · 1F 大堂</span>
-    <span class="wh-keys-hint"><kbd>WASD</kbd>/<kbd>↑↓←→</kbd> 行走 · <kbd>Shift</kbd> 小跑 · <kbd>Space</kbd> 跳跃 · 拖拽转向</span>
-    <button class="btn active" id="btn-walker-3rd">📷 第三人称</button>
-    <button class="btn" id="btn-walker-1st">👁️ 第一人称</button>
-    <button class="btn" id="btn-walker-exit" style="border-color:rgba(255,120,64,0.65);color:#ffd8c8;">✕ 退出 (Esc)</button>
+    <span class="wh-zone-pill" id="walker-zone-label">📍 正在逛 · 1F 大堂</span>
+    <span class="wh-keys-hint"><kbd>WASD</kbd>/<kbd>↑↓←→</kbd> 走动 · <kbd>Shift</kbd> 跑 · <kbd>空格</kbd> 跳 · 拖画面转方向</span>
+    <button class="btn active" id="btn-walker-3rd">👀 看小玩偶</button>
+    <button class="btn" id="btn-walker-1st">👁️ 自己视角</button>
+    <button class="btn" id="btn-walker-exit" style="border-color:rgba(255,120,64,0.65);color:#ffd8c8;">✕ 回到看展</button>
   </div>
 
   <div id="walker-pad" class="hud">
@@ -597,17 +640,22 @@
 
   <button id="restore-hud">退出全净屏 (H)</button>
 
-  <!-- Ultra-Minimal Projection Top Bar -->
+  <!-- Ultra-Minimal Projection Top Bar (with Persistent Top-Center Two-Theme Switcher for BOTH Camera & Walker Modes!) -->
   <div class="topbar hud">
     <div class="brand-pill">
       <div class="brand-dot"></div>
       <div>
-        <div class="brand-title">第十一届体育产业嘉年华 · V11-B 八翼纯净版 V2</div>
+        <div class="brand-title">第十一届体育产业嘉年华 · V11-B 八翼版</div>
         <div class="brand-sub" id="brand-sub-text">01A 城市天际线 · 破浪炽峰 · 暗场实景</div>
       </div>
     </div>
+    <div class="top-kv-pill" id="top-kv-switcher" title="随时切换全馆两套主视觉（快捷键 K），漫游模式下也生效！">
+      <span class="top-kv-lbl">换主题</span>
+      <button class="kv-chip active" data-kv="prismatic"><span class="kv-dot prismatic"></span>破浪炽峰</button>
+      <button class="kv-chip" data-kv="vortex"><span class="kv-dot vortex"></span>潮流现场</button>
+    </div>
     <div class="top-actions">
-      <button class="btn top-icon-btn" id="btn-drawer" title="展开控制台 (C)">⚙ 控制台</button>
+      <button class="btn top-icon-btn" id="btn-drawer" title="展开更多专业控制 (C)">⚙ 控制台</button>
       <button class="btn top-icon-btn" id="btn-clean" title="一键全净屏 (H)">⛶ 纯净屏</button>
     </div>
   </div>
@@ -737,24 +785,18 @@
     <div class="zc-tip" id="zc-tip"></div>
   </div>
 
-  <!-- Presenter Bottom Navigation Stack (Contextual Micro-Bar + 10-Module Direct Dock) -->
+  <!-- Gentle First-Time 3-Second Onboarding Pill -->
+  <div id="welcome-toast" class="hud" title="点击关闭提示">
+    <span>👋 <b>3秒上手</b>：顶部一键换两套主题 · 底部逛 11 大区域 · 点右下角<b>蓝色小玩偶</b>用方向键自己走！</span>
+    <span style="opacity:0.65;font-size:11px;">✕</span>
+  </div>
+
+  <!-- Presenter Bottom Navigation Stack (Slim Scene Micro-Bar + 11-Module Dock + Mini Blue Doll) -->
   <div class="presenter-stack hud">
     <div id="ctx-bar">
-      <div class="ctx-grp" data-ctx-group="kv">
-        <span class="ctx-lbl">KV</span>
-        <button class="ctx-btn active" data-kv="prismatic">破浪炽峰</button>
-        <button class="ctx-btn gold" data-kv="vortex">潮流现场</button>
-      </div>
-      <div class="ctx-sep hidden" data-ctx-sep="views"></div>
       <div class="ctx-grp hidden" data-ctx-group="views">
-        <span class="ctx-lbl">机位</span>
+        <span class="ctx-lbl">视角</span>
         <span id="ctx-views-slot" style="display:inline-flex;gap:3px;"></span>
-      </div>
-      <div class="ctx-sep hidden" data-ctx-sep="iz1"></div>
-      <div class="ctx-grp hidden" data-ctx-group="iz1">
-        <span class="ctx-lbl">方案</span>
-        <button class="ctx-btn active" data-iz1-scheme="a">方案A·极简LED屏</button>
-        <button class="ctx-btn gold" data-iz1-scheme="b">方案B·热词打卡墙</button>
       </div>
       <div class="ctx-sep hidden" data-ctx-sep="wing"></div>
       <div class="ctx-grp hidden" data-ctx-group="wing">
@@ -765,9 +807,9 @@
       </div>
       <div class="ctx-sep hidden" data-ctx-sep="seating"></div>
       <div class="ctx-grp hidden" data-ctx-group="seating">
-        <span class="ctx-lbl">座席</span>
-        <button class="ctx-btn gold active" data-seating="1v3">1v3</button>
-        <button class="ctx-btn gold" data-seating="1v1">1v1</button>
+        <span class="ctx-lbl">桌椅</span>
+        <button class="ctx-btn gold active" data-seating="1v3">圆桌</button>
+        <button class="ctx-btn gold" data-seating="1v1">对谈</button>
         <button class="ctx-btn gold" data-seating="keynote">清台</button>
       </div>
       <div class="ctx-sep" data-ctx-sep="lights"></div>
@@ -776,17 +818,17 @@
       </div>
       <div class="ctx-sep hidden" data-ctx-sep="wallLess"></div>
       <div class="ctx-grp hidden" data-ctx-group="wallLess">
-        <button class="ctx-btn jade" id="btn-ctx-wallless" title="原地开启/关闭无墙纯舞美">✨ 无墙纯舞美</button>
+        <button class="ctx-btn jade" id="btn-ctx-wallless" title="原地隐藏建筑墙体，单独看舞美装置">✨ 无墙纯舞美</button>
       </div>
       <div class="ctx-sep hidden" data-ctx-sep="overview"></div>
       <div class="ctx-grp hidden" data-ctx-group="overview">
-        <button class="ctx-btn active" id="btn-ctx-flow">✨ 光轨</button>
-        <button class="ctx-btn active" id="btn-ctx-pins">📍 标牌</button>
+        <button class="ctx-btn active" id="btn-ctx-flow">✨ 路线光轨</button>
+        <button class="ctx-btn active" id="btn-ctx-pins">📍 区域标签</button>
       </div>
       <div class="ctx-sep"></div>
       <div class="ctx-grp">
-        <button class="ctx-btn white" id="btn-ctx-dim" title="全彩实景大号尺寸标注 (D / W)">📐 显示尺寸</button>
-        <button class="ctx-btn" id="btn-info-card" title="展开/收起区域讲解卡片 (I)">ℹ</button>
+        <button class="ctx-btn white" id="btn-ctx-dim" title="全彩实景大号尺寸标注 (D / W)">📐 看尺寸</button>
+        <button class="ctx-btn" id="btn-info-card" title="展开/收起本区简介 (I)">ℹ</button>
       </div>
     </div>
 
@@ -794,12 +836,12 @@
       <div id="presenter-dock">
         <button class="nav-arrow" id="btn-prev-slide" title="上一页 (← / PageUp)">‹</button>
         <div id="dock"></div>
-        <div class="slide-counter" id="slide-counter"><b>01</b>/17 · 城市天际线</div>
+        <div class="slide-counter" id="slide-counter"><b>01</b>/18 · 城市天际线</div>
         <button class="nav-arrow" id="btn-next-slide" title="下一页 (→ / PageDown / Space)">›</button>
       </div>
-      <button id="btn-doll-dock" class="doll-dock-btn" title="点击召唤蓝色玩偶，用键盘 WASD / 方向键移动行走（再次点击或按 Esc 退出）">
-        <img src="./assets/blue_doll_mini.png" alt="蓝色漫游玩偶" />
-        <span class="doll-lbl" id="doll-dock-lbl">漫游</span>
+      <button id="btn-doll-dock" class="doll-dock-btn" title="点我召唤蓝色小玩偶！用键盘 WASD / 方向键逛全场（再点一次回到看展模式）">
+        <img src="./assets/blue_doll_mini.png" alt="蓝色小玩偶" />
+        <span class="doll-lbl" id="doll-dock-lbl">玩偶逛展</span>
       </button>
     </div>
   </div>
@@ -2577,14 +2619,23 @@
         document.querySelectorAll(`[data-ctx-group="${name}"]`).forEach(el => el.classList.toggle('hidden', !visible));
         document.querySelectorAll(`[data-ctx-sep="${name}"]`).forEach(el => el.classList.toggle('hidden', !visible));
       };
-      toggleGroup('kv', ctxCfg.kv !== false);
       toggleGroup('views', Boolean(ctxCfg.views && hasMultiViews));
-      toggleGroup('iz1', Boolean(ctxCfg.iz1Scheme));
       toggleGroup('wing', Boolean(ctxCfg.wing));
       toggleGroup('seating', Boolean(ctxCfg.seating));
       toggleGroup('lights', Boolean(ctxCfg.lights));
       toggleGroup('wallLess', Boolean(ctxCfg.wallLess));
       toggleGroup('overview', Boolean(ctxCfg.overview));
+      // Hide any leading or consecutive dividers in #ctx-bar so pill edges stay razor-clean
+      let seenVisibleGroup = false;
+      for (const child of document.getElementById('ctx-bar')?.children || []) {
+        if (child.classList.contains('ctx-grp')) {
+          if (!child.classList.contains('hidden')) seenVisibleGroup = true;
+        } else if (child.classList.contains('ctx-sep')) {
+          const next = child.nextElementSibling;
+          const nextVisible = next && next.classList.contains('ctx-grp') && !next.classList.contains('hidden');
+          child.classList.toggle('hidden', !seenVisibleGroup || !nextVisible);
+        }
+      }
     }
 
     function flyTo(posT, tgtT, zone = 'overview', title = '', desc = '', opts = {}) {
@@ -2672,6 +2723,11 @@
       const s = SLIDES[safeIdx];
       if (!s) return;
 
+      // Auto-sync IZ1 Scheme A / B when navigating directly to 互动区一A (03A) or 互动区一B (03B)!
+      if (s.forceIZ1Scheme && s.forceIZ1Scheme !== currentIZ1Scheme) {
+        setIZ1Scheme(s.forceIZ1Scheme);
+      }
+
       // Keep wallLessMode if already toggled ON and target slide supports wallLessMode
       const nextWallLess = s.wallLessAllowed ? wallLessMode : false;
       flyTo(s.pos, s.tgt, s.zone, '', '', {
@@ -2706,7 +2762,7 @@
     function toggleOverviewMode(forceState, instant = false) {
       const next = (typeof forceState === 'boolean') ? forceState : !overviewMode;
       if (next) goToSlide(SLIDES.length - 1, instant);
-      else goToSlide(9, instant);
+      else goToSlide(10, instant);
     }
 
     function updateBrandSub() {
@@ -2719,7 +2775,7 @@
         const wLbl = WING_STYLE_LABELS[currentWingStyle] || '主K延展';
         const seatLbl = SEATING_LABELS[currentSeating] || '1v3';
         el.textContent = `${s.code} ${s.short} · ${kvName} · ${wLbl} · ${seatLbl}`;
-      } else if (s.areaIdx === 2) {
+      } else if (s.areaIdx === 2 || s.areaIdx === 3) {
         const izLbl = currentIZ1Scheme === 'a' ? '方案A·极简LED' : '方案B·热词打卡墙';
         el.textContent = `${s.code} ${s.short} · ${kvName} · ${izLbl}`;
       } else {
@@ -2799,6 +2855,11 @@
       document.querySelectorAll('[data-iz1-scheme]').forEach(b => {
         b.classList.toggle('active', b.dataset.iz1Scheme === currentIZ1Scheme);
       });
+      // Keep bottom dock & slide counter synced if user switched A/B from drawer while at IZ1
+      const targetSlide = currentIZ1Scheme === 'b' ? 5 : 4;
+      if (!walkerMode.active && (currentSlideIdx === 4 || currentSlideIdx === 5) && currentSlideIdx !== targetSlide) {
+        syncHudSlideState(targetSlide);
+      }
       rebuildObstacles();
       dimCtrl.buildDrawerList();
       updateBrandSub();
@@ -3103,7 +3164,7 @@
             document.getElementById('btn-wallless')?.classList.toggle('active', wallLessMode);
             document.getElementById('btn-ctx-wallless')?.classList.toggle('active', wallLessMode);
             updateBrandSub();
-            goToSlide(9);
+            goToSlide(10);
             return;
           }
           controls.enabled = true;
@@ -3175,14 +3236,17 @@
       if (nm.includes('VIPEntry') || nm.includes('VIPBar') || (bp.x > 1.5 && bp.x < 6.5 && bp.y > -22.0 && bp.y < -14.8 && bp.z > -0.5)) {
         return { label: '点击查看 · Bay 1 VIP 迎宾吧台', run: () => flyTo(b2t(-0.6, -24.4, 1.62), b2t(3.9, -20.6, 1.55), 'foyer', 'Bay 1 VIP 迎宾吧台') };
       }
-      if (hasAncestorPrefix(hit.object, 'IZ1A_') || hasAncestorPrefix(hit.object, 'IZ1B_') || nm.startsWith('IZ1') || nm.startsWith('SM_IZ1_') || nm.includes('CheckIn_01') || (bp.x >= 9.0 && bp.x <= 14.5 && bp.y >= -22.6 && bp.y <= -18.2 && bp.z > -0.5)) {
-        return { label: '点击查看 · 互动区一 (支持方案A/B切换)', run: () => goToSlide(4) };
+      if (hasAncestorPrefix(hit.object, 'IZ1B_') || nm.startsWith('IZ1B_') || nm.startsWith('SM_IZ1_') || nm.includes('CheckIn_01')) {
+        return { label: '点击细看 · 互动区一 B (2026热词打卡墙)', run: () => goToSlide(5) };
+      }
+      if (hasAncestorPrefix(hit.object, 'IZ1A_') || nm.startsWith('IZ1') || (bp.x >= 9.0 && bp.x <= 14.5 && bp.y >= -22.6 && bp.y <= -18.2 && bp.z > -0.5)) {
+        return { label: '点击细看 · 互动区一 A (极简LED大屏)', run: () => goToSlide(currentIZ1Scheme === 'b' ? 5 : 4) };
       }
       if (nm.startsWith('SM_Beni_') || hasAncestorPrefix(hit.object, 'SM_Beni_') || (bp.x >= 16.3 && bp.x <= 22.8 && bp.y >= -21.5 && bp.y <= -17.5 && bp.z > -0.5)) {
-        return { label: '点击细看 · Beni 全地形坡道体验区', run: () => goToSlide(5) };
+        return { label: '点击细看 · Beni 全地形坡道体验区', run: () => goToSlide(6) };
       }
       if (nm.includes('MagBox') || nm.includes('MagFrontGlass') || nm.includes('EndScreen') || nm.includes('EndLED') || nm.includes('Portal_F3') || (bp.x >= 27.5 && bp.x <= 35.5 && bp.y >= -21.8 && bp.y <= -14.2 && bp.z > -0.5)) {
-        return { label: '点击查看 · 长廊尽头杂志封面打卡装置 & F3 入口', run: () => goToSlide(8) };
+        return { label: '点击查看 · 长廊尽头杂志封面打卡装置 & F3 入口', run: () => goToSlide(9) };
       }
       if (nm.includes('UpperBanner')) {
         return { label: '点击查看 · 1F 大堂上方 24m 横条 LED 大屏', run: () => goToSlide(2) };
@@ -3191,10 +3255,10 @@
         return { label: '点击特写 · 大堂纯净 4.0×3.0m 签到墙+桌', run: () => goToSlide(3) };
       }
       if (nm.includes('SideRibbon') || nm.includes('StageWash')) {
-        return { label: '点击特写 · 侧墙 12 条双轨跑马灯', run: () => goToSlide(12) };
+        return { label: '点击特写 · 侧墙 12 条双轨跑马灯', run: () => goToSlide(13) };
       }
       if (nm.includes('V11B_L_Wing') || nm.includes('V11B_R_Wing') || nm.includes('StageCenterRamp') || nm.startsWith('Stage_1v') || nm.startsWith('Stage_Keynote') || nm.includes('LuxChair') || nm.includes('Lectern') || nm.includes('Stage_Deck')) {
-        return { label: '点击特写 · 45° 高光舞台 & V11-B 八翼错落', run: () => goToSlide(10) };
+        return { label: '点击特写 · 45° 高光舞台 & V11-B 八翼错落', run: () => goToSlide(11) };
       }
       if (hasAncestorPrefix(hit.object, 'V11B_') || nm.includes('Ballroom') || nm.includes('Stage') || nm.startsWith('Instanced_seat') || nm.includes('Seat') || (bp.x > 0 && bp.x < 42.5 && bp.y > -14 && bp.y < 12 && bp.z > -0.5)) {
         const vx = Math.min(35.0, Math.max(11.5, bp.x + 2.0));
@@ -3205,13 +3269,13 @@
         };
       }
       if (nm.includes('Wayfinding') || nm.includes('CheckinTable') || nm.includes('CheckinSign') || nm.includes('EastDoor') || (bp.y <= -43 && bp.y >= -49 && bp.x > 8 && bp.x < 24 && bp.z < -1.5)) {
-        return { label: '点击查看 · B1 单入口签到桌 & 导视立牌', run: () => goToSlide(14) };
+        return { label: '点击查看 · B1 单入口签到桌 & 导视立牌', run: () => goToSlide(15) };
       }
       if (nm.startsWith('SM_B1_') || nm === 'LED_B1_HeroWall' || (bp.y < -48.5 && bp.x > 5 && bp.x < 25 && bp.z < -1.5)) {
-        return { label: '点击查看 · B1 6.4×2.6m 落地主屏 & 酒会大厅', run: () => goToSlide(13) };
+        return { label: '点击查看 · B1 6.4×2.6m 落地主屏 & 酒会大厅', run: () => goToSlide(14) };
       }
       if (nm.includes('Spiral') || nm.includes('StairWell') || (bp.x >= 8.0 && bp.x <= 15.5 && bp.y >= -45.5 && bp.y <= -38.5)) {
-        return { label: '点击查看 · 26 级灯带旋转楼梯', run: () => goToSlide(15) };
+        return { label: '点击查看 · 26 级灯带旋转楼梯', run: () => goToSlide(16) };
       }
       if (nm.includes('Foyer_Floor') || nm.includes('Foyer_Carpet') || (bp.x > -1 && bp.x < 36 && bp.y <= -15 && bp.y >= -26.5 && bp.z > -0.5)) {
         const cx = Math.min(28.0, Math.max(0.5, bp.x));
@@ -4083,7 +4147,7 @@
         currentZone = det.zone;
         applyZoneLightIsolation(currentZone);
       }
-      document.getElementById('walker-zone-label').textContent = `🧑 漫游 · ${det.label}`;
+      document.getElementById('walker-zone-label').textContent = `📍 正在逛 · ${det.label}`;
     }
 
     function walkToTarget(tx, ty, tz) {
@@ -4118,7 +4182,7 @@
       document.getElementById('btn-walker')?.classList.add('active');
       document.getElementById('btn-doll-dock')?.classList.add('active');
       const dLbl = document.getElementById('doll-dock-lbl');
-      if (dLbl) dLbl.textContent = '漫游中';
+      if (dLbl) dLbl.textContent = '退出漫游';
       document.getElementById('walker-hud').classList.add('show');
       // Keep desktop uncluttered for keyboard walking; show touch pad only on coarse touch screens
       if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) {
@@ -4134,6 +4198,7 @@
         const activeAreaIdx = (SLIDES[currentSlideIdx]?.areaIdx) ?? 1;
         sp = WALKER_STOP_SPAWNS[activeAreaIdx] || WALKER_STOP_SPAWNS[1];
       }
+      if (sp?.iz1Scheme) setIZ1Scheme(sp.iz1Scheme);
       teleportWalker(sp.x, sp.y, sp.z, sp.yaw);
       setWalkerViewMode(walkerMode.viewMode);
       ensureExplorerWalker().triggerGreetingWave();
@@ -4152,7 +4217,7 @@
       document.getElementById('btn-walker')?.classList.remove('active');
       document.getElementById('btn-doll-dock')?.classList.remove('active');
       const dLbl = document.getElementById('doll-dock-lbl');
-      if (dLbl) dLbl.textContent = '漫游';
+      if (dLbl) dLbl.textContent = '玩偶逛展';
       document.getElementById('walker-hud').classList.remove('show');
       document.getElementById('walker-pad').classList.remove('show');
       if (!skipRestore) {
@@ -4243,7 +4308,7 @@
         applyZoneLightIsolation(currentZone);
       }
       const zLblEl = document.getElementById('walker-zone-label');
-      if (zLblEl) zLblEl.textContent = `🧑 漫游 · ${det.label}`;
+      if (zLblEl) zLblEl.textContent = `📍 正在逛 · ${det.label}`;
 
       const rig = ensureExplorerWalker();
       rig.grp.scale.setScalar(spatialScale);
@@ -4421,6 +4486,16 @@
     // =========================================================================
     // 10. PRESENTER UI WIRING (10-MODULE DOCK, DRAWER, HOTKEYS)
     // =========================================================================
+    // First-visit friendly onboarding toast (auto-hides in 7s or on first interaction)
+    const welcomeToast = document.getElementById('welcome-toast');
+    const dismissWelcome = () => welcomeToast?.classList.add('hide');
+    if (welcomeToast) {
+      welcomeToast.addEventListener('click', dismissWelcome);
+      setTimeout(dismissWelcome, 7200);
+      window.addEventListener('pointerdown', dismissWelcome, { once: true });
+      window.addEventListener('keydown', dismissWelcome, { once: true });
+    }
+
     const dock = document.getElementById('dock');
     AREAS.forEach((area, aIdx) => {
       const btn = document.createElement('button');
@@ -4434,10 +4509,19 @@
             goToArea(aIdx, false);
             return;
           }
+          if (area.iz1Scheme) setIZ1Scheme(area.iz1Scheme);
           const sp = WALKER_STOP_SPAWNS[aIdx];
           if (sp) {
             teleportWalker(sp.x, sp.y, sp.z, sp.yaw);
             document.querySelectorAll('.stop-btn').forEach((b, i) => b.classList.toggle('active', i === aIdx));
+            const sIdx = area.slideIds[0];
+            const s = SLIDES[sIdx];
+            if (s) {
+              currentSlideIdx = sIdx;
+              const cntEl = document.getElementById('slide-counter');
+              if (cntEl) cntEl.innerHTML = `<b>${String(sIdx + 1).padStart(2, '0')}</b>/${SLIDES.length} · ${s.short}`;
+              updateBrandSub();
+            }
           }
           return;
         }
@@ -4652,6 +4736,14 @@
         else if (e.code === 'KeyD' || e.code === 'ArrowRight') { walkerKeys.right = true; e.preventDefault(); }
         else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') { walkerKeys.run = true; }
         else if (e.code === 'Space') { triggerWalkerJump(); e.preventDefault(); }
+        else if (e.code >= 'Digit1' && e.code <= 'Digit9') {
+          const idx = parseInt(e.code.slice(-1), 10) - 1;
+          document.querySelector(`.stop-btn[data-area-idx="${idx}"]`)?.click();
+          e.preventDefault();
+        } else if (e.code === 'Digit0') {
+          document.querySelector('.stop-btn[data-area-idx="9"]')?.click();
+          e.preventDefault();
+        }
         return;
       }
 
@@ -4885,7 +4977,7 @@
           }
           if (u >= 1.0) {
             stopArrivalTour();
-            goToSlide(9);
+            goToSlide(14);
           }
         } else if (orbit360) {
           orbit360.angle += dt * orbit360.speed;
