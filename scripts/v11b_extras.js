@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { b2t, DEFAULT_MANIFEST } from './v11b_data.js?v=v11b-20261211b';
+import { b2t, DEFAULT_MANIFEST } from './v11b_data.js?v=v11b-20261211c';
 
 // =========================================================================
 // 1. MANIFEST LOADER & SCHEMA NORMALIZATION
@@ -7,7 +7,7 @@ import { b2t, DEFAULT_MANIFEST } from './v11b_data.js?v=v11b-20261211b';
 export async function loadSceneManifest() {
   const manifest = structuredClone(DEFAULT_MANIFEST);
   try {
-    const resp = await fetch(`./scripts/scene_manifest.json?v=v11b-20261211b`);
+    const resp = await fetch(`./scripts/scene_manifest.json?v=v11b-20261211c`);
     if (!resp.ok) return { manifest, loadedFromFile: false };
     const raw = await resp.json();
     if (!raw || typeof raw !== 'object') return { manifest, loadedFromFile: false };

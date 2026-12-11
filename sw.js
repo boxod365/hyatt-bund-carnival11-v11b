@@ -1,5 +1,5 @@
 // V11-B uses a network-first document and cache-first, same-origin assets.
-const CACHE_NAME = 'hyatt-v11b-cache-v20261211b';
+const CACHE_NAME = 'hyatt-v11b-cache-v20261211c';
 const shellURL = new URL('./index.html', self.location.href).href;
 
 self.addEventListener('install', event => {

@@ -17,20 +17,20 @@
   <script>
     const firstUncontrolledVisit = 'serviceWorker' in navigator && !navigator.serviceWorker.controller;
     if (window.isSecureContext && 'serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js?v=v11b-20261211b', { updateViaCache: 'none' }).catch(console.warn);
+      navigator.serviceWorker.register('./sw.js?v=v11b-20261211c', { updateViaCache: 'none' }).catch(console.warn);
     }
   </script>
   <!-- Zero-loss parallel preload: overlap HTML parsing with Three.js + GLB + Draco WASM -->
-  <link rel="preload" as="fetch" href="./hyatt_lanxiong_11th.glb?v=v11b-20261211b" crossorigin fetchpriority="high" />
+  <link rel="preload" as="fetch" href="./hyatt_lanxiong_11th.glb?v=v11b-20261211c" crossorigin fetchpriority="high" />
   <link rel="preload" as="fetch" href="./vendor/three/examples/jsm/libs/draco/draco_decoder.wasm" crossorigin fetchpriority="high" />
   <link rel="preload" as="fetch" href="./vendor/three/examples/jsm/libs/draco/draco_wasm_wrapper.js" crossorigin />
   <link rel="modulepreload" href="./vendor/three/build/three.module.js" />
   <link rel="modulepreload" href="./vendor/three/examples/jsm/loaders/GLTFLoader.js" />
   <link rel="modulepreload" href="./vendor/three/examples/jsm/loaders/DRACOLoader.js" />
-  <link rel="modulepreload" href="./scripts/v11b_data.js?v=v11b-20261211b" />
-  <link rel="modulepreload" href="./scripts/v11b_extras.js?v=v11b-20261211b" />
-  <link rel="modulepreload" href="./scripts/v11b_render.js?v=v11b-20261211b" />
-  <link rel="modulepreload" href="./scripts/v11b_beni_circuit.js?v=v11b-20261211b" />
+  <link rel="modulepreload" href="./scripts/v11b_data.js?v=v11b-20261211c" />
+  <link rel="modulepreload" href="./scripts/v11b_extras.js?v=v11b-20261211c" />
+  <link rel="modulepreload" href="./scripts/v11b_render.js?v=v11b-20261211c" />
+  <link rel="modulepreload" href="./scripts/v11b_beni_circuit.js?v=v11b-20261211c" />
   <style>
     :root {
       --bg: #050c18;
@@ -941,7 +941,7 @@
       locateRoom, unpackLegacyRooms, seatIdentity, visibleFromRoot, VenueRooms,
       finishMaterial, addDetailUV, useProbe, updateSpill, installScreenReflection,
       acrylicInk, instancedHalos, buildBeams, createWheelContacts,
-    } from './scripts/v11b_render.js?v=v11b-20261211b';
+    } from './scripts/v11b_render.js?v=v11b-20261211c';
     import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     import {
       b2t, t2b, KV_KEYS, KV_TAGS, KV_CONFIG, WING_STYLES, WING_STYLE_LABELS,
@@ -950,13 +950,13 @@
       DIMENSION_SPECS, DEFAULT_MANIFEST, STAIR_CX, STAIR_CY, STAIR_ANG0, STAIR_SPAN,
       NAV_POLY_BALLROOM, NAV_POLY_FOYER, WALK_SHAPES_1F, WALK_SHAPES_LL,
       NAV_WAYPOINTS, NAV_EDGES_DEF, WALKER_STOP_SPAWNS,
-    } from './scripts/v11b_data.js?v=v11b-20261211b';
+    } from './scripts/v11b_data.js?v=v11b-20261211c';
     import {
       loadSceneManifest, applyManifestToData, updateBeniRobot, followBeniCamera, createDimensionController,
-    } from './scripts/v11b_extras.js?v=v11b-20261211b';
-    import { createBeniSportsCircuit } from './scripts/v11b_beni_circuit.js?v=v11b-20261211b';
+    } from './scripts/v11b_extras.js?v=v11b-20261211c';
+    import { createBeniSportsCircuit } from './scripts/v11b_beni_circuit.js?v=v11b-20261211c';
 
-    const TEX_CACHE_TAG = 'v11b-20261211b';
+    const TEX_CACHE_TAG = 'v11b-20261211c';
     const LOCKED_FOV = 52;
     const getLockedDpr = () => Math.min(window.devicePixelRatio || 1, 1.5);
 

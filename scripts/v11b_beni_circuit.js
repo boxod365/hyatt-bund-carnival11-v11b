@@ -1,62 +1,57 @@
 import * as THREE from 'three';
 
 // =========================================================================
-// BENI O-LOOP SPORTS ARENA CIRCUIT (4.90m x 2.50m)
-// South lane: 3-ball S-slalom (Tennis Ø18cm -> Soccer Ø22cm -> Basketball Ø24.6cm)
-// East turn: 180° hairpin -> North lane: Dual-peak EPDM ramp (22/28cm)
-// NW finish: Downhill push soccer ball into mini goal (net ripple + GOAL LED)
-// West curve: Zero-collision smooth return to START (15.2s seamless loop)
+// BENI STRAIGHT-LANE + BALL-DIVIDER + GENTLE-RAMP SPORTS CIRCUIT (4.90m x 2.50m)
+// South outer lane (v = -0.68): Ruler-straight speedway from START (left -> right)
+// Center spine (v = 0.00): 6-ball lined-up sports divider strip (Tennis/Soccer/Basketball x2)
+// East turn (u_apex = +2.10): Smooth 180° U-turn wrapping right around the last basketball
+// North inner lane (v = +0.76): Gentle 16.5cm arch ramp (max 13.0° slope) -> uphill & downhill
+// NW finish: Downhill push soccer ball into mini goal (net ripple + emerald GOAL LED)
+// West return: Smooth zero-collision return curve back to START (15.0s seamless loop)
 // =========================================================================
 
 export const BENI_CIRCUIT_CONSTS = {
   matTopZ: 0.045,
-  rampV: 0.72,
-  rampUMin: -0.78,
-  rampUMax: 1.36,
-  rampTopHalfW: 0.37,
-  rampBotHalfW: 0.42,
-  goalUMin: -2.36,
-  goalUMax: -1.92,
-  goalV: 0.72,
-  goalWidth: 0.86,
-  goalHeight: 0.56,
-  teeU: -1.26,
-  teeV: 0.72,
+  southV: -0.68,
+  rampV: 0.76,
+  rampUMin: -0.86,
+  rampUMax: 1.38,
+  rampPeakH: 0.165, // Gentle 16.5cm arch over 2.24m span -> max slope 13.0°!
+  rampTopHalfW: 0.35,
+  rampBotHalfW: 0.39,
+  westStraightU: -1.18,
+  westEllipA: 0.46,
+  eastCenterU: 1.38,
+  goalUMin: -2.38,
+  goalUMax: -1.96,
+  goalV: 0.76,
+  goalWidth: 0.76,
+  goalHeight: 0.54,
+  teeU: -1.21,
+  teeV: 0.76,
   ballR: 0.11,
-  loopPeriod: 15.2,
+  loopPeriod: 15.0,
+  dividerV: 0.00,
+  dividerRailUMin: -1.09,
+  dividerRailUMax: 1.49,
+  // 6 iconic sports balls lined up neatly in a single middle row acting as lane divider
   obstacles: [
-    { key: 'tennis', u: -0.95, v: -0.36, radius: 0.090, ringR: 0.102, ringH: 0.030, accent: 0xd4f018 },
-    { key: 'soccer', u: 0.00,  v: -0.62, radius: 0.110, ringR: 0.118, ringH: 0.034, accent: 0xf4f8ff },
-    { key: 'basket', u: 0.95,  v: -0.36, radius: 0.123, ringR: 0.130, ringH: 0.036, accent: 0xff7824 },
+    { id: '01', key: 'tennis', u: -0.94, v: 0.00, radius: 0.090, ringR: 0.098, ringH: 0.028, accent: 0xd4f018 },
+    { id: '02', key: 'soccer', u: -0.49, v: 0.00, radius: 0.110, ringR: 0.116, ringH: 0.032, accent: 0xf4f8ff },
+    { id: '03', key: 'basket', u: -0.04, v: 0.00, radius: 0.123, ringR: 0.128, ringH: 0.034, accent: 0xff7824 },
+    { id: '04', key: 'tennis', u:  0.41, v: 0.00, radius: 0.090, ringR: 0.098, ringH: 0.028, accent: 0xd4f018 },
+    { id: '05', key: 'soccer', u:  0.86, v: 0.00, radius: 0.110, ringR: 0.116, ringH: 0.032, accent: 0xf4f8ff },
+    { id: '06', key: 'basket', u:  1.31, v: 0.00, radius: 0.123, ringR: 0.128, ringH: 0.034, accent: 0xff7824 },
   ],
 };
 
-// Analytical smooth North dual-peak ramp height z(u) (exact match with mat + ramp geometry)
+// Analytical C1-flush gentle single-arch ramp height z(u) (max slope 13.0°)
 export function beniNorthRampZ(u) {
-  const z0 = BENI_CIRCUIT_CONSTS.matTopZ;
-  if (u < -0.78 || u > 1.36) return z0;
-  // Ordered ascending in u: (-0.78 exit -> -0.36 Peak2 +28cm -> +0.06 Valley +10cm -> +0.52 Peak1 +22cm -> +1.36 entry)
-  const knots = [
-    [-0.78, z0],
-    [-0.56, z0 + 0.145],
-    [-0.36, z0 + 0.280], // Main crest (+28cm above mat)
-    [-0.14, z0 + 0.170],
-    [0.06,  z0 + 0.100], // Valley (+10cm above mat)
-    [0.28,  z0 + 0.165],
-    [0.52,  z0 + 0.220], // First peak (+22cm above mat)
-    [0.92,  z0 + 0.115],
-    [1.36,  z0],
-  ];
-  for (let i = 0; i < knots.length - 1; i++) {
-    const [u0, h0] = knots[i];
-    const [u1, h1] = knots[i + 1];
-    if (u >= u0 && u <= u1) {
-      const t = (u - u0) / (u1 - u0);
-      const s = t * t * (3 - 2 * t);
-      return h0 + (h1 - h0) * s;
-    }
-  }
-  return z0;
+  const { matTopZ, rampUMin, rampUMax, rampPeakH } = BENI_CIRCUIT_CONSTS;
+  if (u <= rampUMin || u >= rampUMax) return matTopZ;
+  const t = (u - rampUMin) / (rampUMax - rampUMin);
+  const s = Math.sin(Math.PI * t);
+  return matTopZ + rampPeakH * s * s;
 }
 
 // Track surface height anywhere on the 4.90x2.50m arena
@@ -82,7 +77,6 @@ function makeTennisBallTexture() {
   let seed = 1337;
   const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 
-  // Authentic tennis ball 3D parametric seam distance approximation on unit sphere
   for (let y = 0; y < H; y++) {
     const phi = (y + 0.5) / H * Math.PI;
     const sinP = Math.sin(phi), cosP = Math.cos(phi);
@@ -92,7 +86,6 @@ function makeTennisBallTexture() {
       const ny = cosP;
       const nz = sinP * Math.sin(theta);
 
-      // Classic tennis saddle curve: z ≈ 0.52 * (x^2 - y^2) evaluated cleanly
       const saddle = Math.abs(nz - 0.62 * (nx * nx - ny * ny));
       const isSeam = saddle < 0.056;
       const isSeamEdge = !isSeam && saddle < 0.082;
@@ -122,7 +115,6 @@ function makeTennisBallTexture() {
 }
 
 function makeSoccerBallTexture() {
-  // True 3D spherical icosahedron 12-pentagon + 20-hexagon classic FIFA pattern
   const W = 512, H = 256;
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const ctx = c.getContext('2d');
@@ -140,7 +132,6 @@ function makeSoccerBallTexture() {
     return [vx / l, vy / l, vz / l];
   });
 
-  // Also precompute 20 face centers (hexagon centers) of the icosahedron
   const hexCenters = [];
   for (let i = 0; i < 12; i++) {
     for (let j = i + 1; j < 12; j++) {
@@ -181,7 +172,6 @@ function makeSoccerBallTexture() {
         else if (dot > maxHex2) { maxHex2 = dot; }
       }
 
-      // Voronoi boundary between pentagon centers (weighted slightly smaller) and hex centers
       const pentScore = maxPent * 1.00;
       const hexScore = maxHex1 * 0.962;
       const diff = pentScore - hexScore;
@@ -189,13 +179,10 @@ function makeSoccerBallTexture() {
 
       let r, g, b;
       if (diff > 0.009) {
-        // Matte carbon-black leather pentagon with subtle specular variation
         r = 24; g = 28; b = 36;
       } else if (diff > -0.009 || hexSeam < 0.018) {
-        // Stitched panel seam groove
         r = 126; g = 132; b = 142;
       } else {
-        // Crisp off-white tournament leather hexagon
         r = 242; g = 244; b = 248;
       }
 
@@ -229,7 +216,6 @@ function makeBasketballTexture() {
       const ny = cosP;
       const nz = sinP * Math.sin(theta);
 
-      // Authentic basketball seams: equatorial plane (ny=0), prime meridian (nz=0), plus curved side channels
       const eq = Math.abs(ny);
       const mer = Math.abs(nz);
       const sideRib = Math.abs(Math.abs(nx) - 0.50 - 0.28 * (ny * ny - nz * nz));
@@ -269,7 +255,6 @@ function makeNetAlphaTexture() {
     ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i + S, S); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(i, S); ctx.lineTo(i + S, 0); ctx.stroke();
   }
-  // Tiny knots at intersections
   ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
   for (let y = 0; y <= S; y += step * 0.5) {
     for (let x = 0; x <= S; x += step * 0.5) {
@@ -318,14 +303,14 @@ function makeEpdmGranuleNormal(size = 256, repeatX = 6, repeatY = 2.5) {
 }
 
 // -------------------------------------------------------------------------
-// Build North Dual-Peak EPDM Ramp Geometry in Track Local Coords
+// Build North Gentle Arch EPDM Ramp Geometry in Track Local Coords
 // Local Three.js convention on beniArenaGroup (rotY = brot):
 //   local X = +u (East), local Y = +z (Up), local Z = -v (South; -Z = North!)
 // -------------------------------------------------------------------------
-function buildNorthDualPeakRampGeometry() {
+function buildNorthGentleArchRampGeometry() {
   const { rampUMin, rampUMax, rampV, rampTopHalfW, rampBotHalfW } = BENI_CIRCUIT_CONSTS;
   const zBase = 0.041;
-  const steps = 56;
+  const steps = 64;
   const zCenter = -rampV; // local Z = -v
 
   const pos = [];
@@ -337,7 +322,6 @@ function buildNorthDualPeakRampGeometry() {
     const t = i / steps;
     const u = rampUMin + (rampUMax - rampUMin) * t;
     const zTop = Math.max(zBase + 0.004, beniNorthRampZ(u));
-    // 4 vertices per cross-section: South-Bot, South-Top, North-Top, North-Bot
     const baseIdx = pos.length / 3;
     const zSB = zCenter + rampBotHalfW;
     const zST = zCenter + rampTopHalfW;
@@ -357,14 +341,10 @@ function buildNorthDualPeakRampGeometry() {
   const pushQuad = (a, b, c, d) => { indices.push(a, b, c, a, c, d); };
   for (let i = 0; i < steps; i++) {
     const r0 = rings[i], r1 = rings[i + 1];
-    // Top surface (normal +Y): r0[1](ST) -> r1[1](ST) -> r1[2](NT) -> r0[2](NT)
     pushQuad(r0 + 1, r1 + 1, r1 + 2, r0 + 2);
-    // South shoulder (normal +Z/+Y): r0[0](SB) -> r1[0](SB) -> r1[1](ST) -> r0[1](ST)
     pushQuad(r0 + 0, r1 + 0, r1 + 1, r0 + 1);
-    // North shoulder (normal -Z/+Y): r0[2](NT) -> r1[2](NT) -> r1[3](NB) -> r0[3](NB)
     pushQuad(r0 + 2, r1 + 2, r1 + 3, r0 + 3);
   }
-  // End caps
   const rf = rings[0], rl = rings[steps];
   pushQuad(rf + 0, rf + 1, rf + 2, rf + 3);
   pushQuad(rl + 3, rl + 2, rl + 1, rl + 0);
@@ -377,12 +357,12 @@ function buildNorthDualPeakRampGeometry() {
   return geo;
 }
 
-// Subtle glowing orange side trim strips hugging the top edges of the North ramp
+// Subtle glowing orange side trim strips hugging the top edges of the North gentle ramp
 function buildRampEdgeRibbon(sideSign) {
   const { rampUMin, rampUMax, rampV, rampTopHalfW } = BENI_CIRCUIT_CONSTS;
-  const steps = 48;
-  const zCenter = -rampV + sideSign * (rampTopHalfW - 0.022);
-  const halfRibbon = 0.012;
+  const steps = 56;
+  const zCenter = -rampV + sideSign * (rampTopHalfW - 0.020);
+  const halfRibbon = 0.011;
   const pos = [], indices = [];
   for (let i = 0; i <= steps; i++) {
     const u = rampUMin + (rampUMax - rampUMin) * (i / steps);
@@ -401,67 +381,64 @@ function buildRampEdgeRibbon(sideSign) {
 }
 
 // -------------------------------------------------------------------------
-// Arc-Length Parameterized Closed O-Loop Path (exact match with mat graphics)
+// Analytic Stadium Closed-Loop LUT (Exact match with mat graphics!)
+// 1) South outer straight: (westStraightU, southV) -> (eastCenterU, southV)
+// 2) East 180° semicircle: center (eastCenterU, midV), radius halfSpan (wraps around last basketball!)
+// 3) North inner straight: (eastCenterU, rampV) -> (westStraightU, rampV) (gentle ramp + soccer push!)
+// 4) West smooth semi-ellipse: center (westStraightU, midV), semi-axes (westEllipA, halfSpan)
 // -------------------------------------------------------------------------
 function buildClosedLoopLUT() {
-  const waypoints = [
-    [-1.72, -0.58],
-    [-1.34, -0.78],
-    [-0.95, -0.84], // Weave South of Tennis (-0.95, -0.36)
-    [-0.48, -0.46],
-    [0.00,  -0.10], // Weave North of Soccer (0.00, -0.62)
-    [0.48,  -0.46],
-    [0.95,  -0.86], // Weave South of Basketball (+0.95, -0.36)
-    [1.62,  -0.72],
-    [2.04,  -0.16], // East 180° hairpin apex
-    [2.04,   0.36],
-    [1.68,   0.72], // Align into North dual-peak ramp
-    [1.15,   0.72],
-    [0.52,   0.72], // Peak 1
-    [0.06,   0.72], // Valley
-    [-0.36,  0.72], // Peak 2
-    [-0.88,  0.72], // Downhill exit
-    [-1.28,  0.72], // Push soccer ball & release
-    [-1.50,  0.36], // Generous SW curve clear of goal post (-1.92, +0.29)
-    [-1.78, -0.10],
-  ];
+  const { southV, rampV, westStraightU, westEllipA, eastCenterU } = BENI_CIRCUIT_CONSTS;
+  const midV = (southV + rampV) * 0.5;       // +0.04
+  const halfSpan = (rampV - southV) * 0.5;   // 0.72
 
   const raw = [];
-  const n = waypoints.length;
-  const sub = 28;
-  for (let i = 0; i < n; i++) {
-    const p0 = waypoints[(i - 1 + n) % n];
-    const p1 = waypoints[i];
-    const p2 = waypoints[(i + 1) % n];
-    const p3 = waypoints[(i + 2) % n];
-    for (let s = 0; s < sub; s++) {
-      const t = s / sub;
-      const t2 = t * t, t3 = t2 * t;
-      const u = 0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3);
-      const v = 0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3);
-      raw.push({ u, v, z: beniCircuitSurfaceZ(u, v) });
-    }
+  const pushPt = (u, v) => raw.push({ u, v, z: beniCircuitSurfaceZ(u, v) });
+
+  // Seg 1: South outer straightaway (left -> right)
+  const nSouth = 128;
+  for (let i = 0; i < nSouth; i++) {
+    const t = i / nSouth;
+    pushPt(westStraightU + (eastCenterU - westStraightU) * t, southV);
+  }
+  // Seg 2: East 180° semicircular hairpin around last basketball
+  const nEast = 96;
+  for (let i = 0; i < nEast; i++) {
+    const ang = -Math.PI * 0.5 + Math.PI * (i / nEast);
+    pushPt(eastCenterU + halfSpan * Math.cos(ang), midV + halfSpan * Math.sin(ang));
+  }
+  // Seg 3: North straight (uphill -> crest -> downhill -> soccer shot!)
+  const nNorth = 128;
+  for (let i = 0; i < nNorth; i++) {
+    const t = i / nNorth;
+    pushPt(eastCenterU + (westStraightU - eastCenterU) * t, rampV);
+  }
+  // Seg 4: West smooth semi-ellipse return (clear of goal south post & first tennis ball)
+  const nWest = 96;
+  for (let i = 0; i < nWest; i++) {
+    const ang = Math.PI * 0.5 + Math.PI * (i / nWest);
+    pushPt(westStraightU + westEllipA * Math.cos(ang), midV + halfSpan * Math.sin(ang));
   }
 
-  // Compute cumulative 3D arc length (with subtle speed modulation weight: slower in tight hairpin/climb, brisk in slalom/downhill)
+  // Cumulative 3D arc length (slight slope weighting so climbing feels natural and steady)
   const cum = [0];
   let total = 0;
   for (let i = 1; i <= raw.length; i++) {
     const a = raw[i - 1], b = raw[i % raw.length];
-    const ds = Math.hypot(b.u - a.u, b.v - a.v, (b.z - a.z) * 1.45);
+    const ds = Math.hypot(b.u - a.u, b.v - a.v, (b.z - a.z) * 1.35);
     total += ds;
     cum.push(total);
   }
 
-  // Locate exact normalized arc positions for soccer push contact (u ≈ -1.00 on North lane) and release (u ≈ -1.30 on North lane)
-  let sContact = 0.78, sRelease = 0.81;
+  // Exact normalized arc positions for soccer push contact (u ≈ -0.88) and release (u ≈ -1.18) on North lane
+  let sContact = 0.72, sRelease = 0.76;
   let bestC = 99, bestR = 99;
   for (let i = 0; i < raw.length; i++) {
     const p = raw[i];
-    if (p.v > 0.55) {
-      const dC = Math.abs(p.u - (-1.00));
+    if (p.v > 0.65) {
+      const dC = Math.abs(p.u - (-0.88));
       if (dC < bestC) { bestC = dC; sContact = cum[i] / total; }
-      const dR = Math.abs(p.u - (-1.30));
+      const dR = Math.abs(p.u - (-1.18));
       if (dR < bestR) { bestR = dR; sRelease = cum[i] / total; }
     }
   }
@@ -486,9 +463,9 @@ function sampleLoopAtFrac(lut, frac) {
   const v = a.v + (b.v - a.v) * t;
   const z = beniCircuitSurfaceZ(u, v);
 
-  // Smooth tangent via symmetric +/-0.008 arc lookahead for zero jitter
-  const fPrev = ((f - 0.008) + 1) % 1;
-  const fNext = (f + 0.008) % 1;
+  // Smooth tangent via symmetric +/-0.006 arc lookahead for silky steering & zero jitter
+  const fPrev = ((f - 0.006) + 1) % 1;
+  const fNext = (f + 0.006) % 1;
   const getPt = (ff) => {
     const tg = ff * lut.total;
     let l = 0, h = lut.raw.length - 1;
@@ -505,7 +482,7 @@ function sampleLoopAtFrac(lut, frac) {
   const dv = pNext.v - pPrev.v;
   const dz = pNext.z - pPrev.z;
   const horiz = Math.max(1e-4, Math.hypot(du, dv));
-  const headingLocal = Math.atan2(dv, du); // 0=+u(East), +pi/2=+v(North), pi=-u(West), -pi/2=-v(South)
+  const headingLocal = Math.atan2(dv, du);
   const slope = dz / horiz;
   return { u, v, z, headingLocal, slope };
 }
@@ -527,25 +504,25 @@ export function createBeniSportsCircuit({ parentGroup, pose, envMap, aoTexture, 
   const basketTex = makeBasketballTexture();
   const netTex = makeNetAlphaTexture();
 
-  // 1) North Dual-Peak EPDM Rubber Ramp
+  // 1) North Gentle Arch EPDM Rubber Ramp (16.5cm peak, 13.0° max slope)
   const rampMat = new THREE.MeshStandardMaterial({
     name: 'M_Beni_NorthRamp_EPDM',
     color: 0x1d2026,
     roughness: 0.86,
     metalness: 0.0,
     normalMap: epdmNormal,
-    normalScale: new THREE.Vector2(0.26, 0.26),
+    normalScale: new THREE.Vector2(0.24, 0.24),
     envMap: envMap || null,
     envMapIntensity: 0.55,
   });
-  const rampMesh = new THREE.Mesh(buildNorthDualPeakRampGeometry(), rampMat);
-  rampMesh.name = 'SM_Beni_NorthDualRamp';
+  const rampMesh = new THREE.Mesh(buildNorthGentleArchRampGeometry(), rampMat);
+  rampMesh.name = 'SM_Beni_NorthGentleRamp';
   rampMesh.castShadow = true;
   rampMesh.receiveShadow = true;
   arenaGroup.add(rampMesh);
   if (beniGroundList) beniGroundList.push(rampMesh);
 
-  // Subtle safety orange top-edge ribbons along ramp
+  // Subtle safety orange top-edge ribbons hugging the gentle arch ramp
   const trimMat = new THREE.MeshStandardMaterial({
     name: 'M_Beni_RampEdgeOrange',
     color: 0xff7620,
@@ -560,7 +537,43 @@ export function createBeniSportsCircuit({ parentGroup, pose, envMap, aoTexture, 
     arenaGroup.add(ribbon);
   }
 
-  // 2) Three Slalom Sports Balls on South Lane (Tennis Ø18cm, Soccer Ø22cm, Basketball Ø24.6cm)
+  // 2) Middle Sports-Ball Divider Strip (Low EPDM rail + 6 balls lined up in a straight row!)
+  const { dividerV, dividerRailUMin, dividerRailUMax, matTopZ } = BENI_CIRCUIT_CONSTS;
+  const railLen = dividerRailUMax - dividerRailUMin;
+  const railMidU = (dividerRailUMin + dividerRailUMax) * 0.5;
+  const railH = 0.016;
+  const railMat = new THREE.MeshStandardMaterial({
+    name: 'M_Beni_DividerRail',
+    color: 0x171b22,
+    roughness: 0.68,
+    metalness: 0.18,
+    envMap: envMap || null,
+    envMapIntensity: 0.65,
+  });
+  const dividerRail = new THREE.Mesh(new THREE.BoxGeometry(railLen, railH, 0.135), railMat);
+  dividerRail.name = 'SM_Beni_DividerRail';
+  dividerRail.position.set(railMidU, matTopZ + railH * 0.5 - 0.001, -dividerV);
+  dividerRail.castShadow = true;
+  dividerRail.receiveShadow = true;
+  arenaGroup.add(dividerRail);
+
+  // Rounded orange-accent end caps on the divider rail so it reads as an architectural lane separator
+  const endCapGeo = new THREE.CylinderGeometry(0.068, 0.072, railH, 20);
+  const endCapMat = new THREE.MeshStandardMaterial({
+    name: 'M_Beni_DividerRailCap',
+    color: 0xff7a24,
+    emissive: 0xff5a10,
+    emissiveIntensity: 0.28,
+    roughness: 0.38,
+    metalness: 0.16,
+  });
+  for (const [tag, eu] of [['W', dividerRailUMin], ['E', dividerRailUMax]]) {
+    const cap = new THREE.Mesh(endCapGeo, endCapMat);
+    cap.name = `SM_Beni_DividerCap_${tag}`;
+    cap.position.set(eu, matTopZ + railH * 0.5 - 0.001, -dividerV);
+    arenaGroup.add(cap);
+  }
+
   const baseRingMat = new THREE.MeshStandardMaterial({
     name: 'M_Beni_BallBaseRing',
     color: 0x181c22,
@@ -570,7 +583,7 @@ export function createBeniSportsCircuit({ parentGroup, pose, envMap, aoTexture, 
   });
   const aoDiscGeo = new THREE.PlaneGeometry(1, 1);
   const aoDiscMat = aoTexture ? new THREE.MeshBasicMaterial({
-    map: aoTexture, transparent: true, opacity: 0.68, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1,
+    map: aoTexture, transparent: true, opacity: 0.66, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1,
   }) : null;
 
   const ballMats = {
@@ -604,34 +617,37 @@ export function createBeniSportsCircuit({ parentGroup, pose, envMap, aoTexture, 
     }),
   };
 
-  for (const ob of BENI_CIRCUIT_CONSTS.obstacles) {
+  const collarMats = {
+    tennis: new THREE.MeshStandardMaterial({ color: 0xd4f018, emissive: 0xd4f018, emissiveIntensity: 0.34, roughness: 0.35, metalness: 0.1 }),
+    soccer: new THREE.MeshStandardMaterial({ color: 0xf4f8ff, emissive: 0xc8deff, emissiveIntensity: 0.28, roughness: 0.35, metalness: 0.1 }),
+    basket: new THREE.MeshStandardMaterial({ color: 0xff7824, emissive: 0xff7824, emissiveIntensity: 0.36, roughness: 0.35, metalness: 0.1 }),
+  };
+
+  for (let idx = 0; idx < BENI_CIRCUIT_CONSTS.obstacles.length; idx++) {
+    const ob = BENI_CIRCUIT_CONSTS.obstacles[idx];
     const lx = ob.u, lz = -ob.v;
-    // Chamfered anti-roll silicone ring cradle
+    const baseY = matTopZ + railH * 0.45;
+
+    // Chamfered anti-roll silicone ring cradle mounted along the middle divider rail
     const ringGeo = new THREE.CylinderGeometry(ob.ringR * 0.88, ob.ringR * 1.06, ob.ringH, 28, 1, false);
     const ring = new THREE.Mesh(ringGeo, baseRingMat);
-    ring.name = `SM_Beni_BallBase_${ob.key}`;
-    ring.position.set(lx, BENI_CIRCUIT_CONSTS.matTopZ + ob.ringH * 0.5 - 0.002, lz);
+    ring.name = `SM_Beni_BallBase_${ob.id}_${ob.key}`;
+    ring.position.set(lx, baseY + ob.ringH * 0.5 - 0.002, lz);
     ring.castShadow = true;
     ring.receiveShadow = true;
     arenaGroup.add(ring);
 
-    // Subtle colored top collar ring matching ball accent
     const collarGeo = new THREE.TorusGeometry(ob.ringR * 0.90, 0.0055, 10, 28);
-    const collarMat = new THREE.MeshStandardMaterial({
-      color: ob.accent, emissive: ob.accent, emissiveIntensity: 0.35, roughness: 0.35, metalness: 0.1,
-    });
-    const collar = new THREE.Mesh(collarGeo, collarMat);
+    const collar = new THREE.Mesh(collarGeo, collarMats[ob.key]);
     collar.rotation.x = Math.PI * 0.5;
-    collar.position.set(lx, BENI_CIRCUIT_CONSTS.matTopZ + ob.ringH - 0.001, lz);
+    collar.position.set(lx, baseY + ob.ringH - 0.001, lz);
     arenaGroup.add(collar);
 
-    // Sculpted high-detail sports ball seated snugly in cradle
     const ballGeo = new THREE.SphereGeometry(ob.radius, 36, 24);
     const ball = new THREE.Mesh(ballGeo, ballMats[ob.key]);
-    ball.name = `SM_Beni_ObstacleBall_${ob.key}`;
-    // Sit slightly nested (~1.2cm) into top of cradle ring
-    ball.position.set(lx, BENI_CIRCUIT_CONSTS.matTopZ + ob.ringH - 0.010 + ob.radius, lz);
-    ball.rotation.set(0.32, ob.key === 'tennis' ? 0.85 : (ob.key === 'basket' ? -0.6 : 0.4), 0.18);
+    ball.name = `SM_Beni_DividerBall_${ob.id}_${ob.key}`;
+    ball.position.set(lx, baseY + ob.ringH - 0.010 + ob.radius, lz);
+    ball.rotation.set(0.28 + idx * 0.12, idx * 0.85, 0.16);
     ball.castShadow = true;
     ball.receiveShadow = true;
     arenaGroup.add(ball);
@@ -639,15 +655,15 @@ export function createBeniSportsCircuit({ parentGroup, pose, envMap, aoTexture, 
     if (aoDiscMat) {
       const ao = new THREE.Mesh(aoDiscGeo, aoDiscMat);
       ao.rotation.x = -Math.PI * 0.5;
-      ao.position.set(lx, BENI_CIRCUIT_CONSTS.matTopZ + 0.003, lz);
-      const s = ob.radius * 3.1;
+      ao.position.set(lx, matTopZ + 0.003, lz);
+      const s = ob.radius * 3.0;
       ao.scale.set(s, s, 1);
       arenaGroup.add(ao);
     }
   }
 
-  // 3) Northwest Mini Sports Goal (u in [-2.36, -1.92], v = +0.72, facing East +u)
-  const { goalUMin, goalUMax, goalV, goalWidth, goalHeight, matTopZ } = BENI_CIRCUIT_CONSTS;
+  // 3) Northwest Mini Sports Goal (u in [-2.38, -1.96], v = +0.76, facing East +u)
+  const { goalUMin, goalUMax, goalV, goalWidth, goalHeight } = BENI_CIRCUIT_CONSTS;
   const gZ = -goalV;
   const gHalfW = goalWidth * 0.5;
   const gDepth = goalUMax - goalUMin;
@@ -686,18 +702,14 @@ export function createBeniSportsCircuit({ parentGroup, pose, envMap, aoTexture, 
   const yTop = matTopZ + goalHeight;
   const yBackTop = matTopZ + goalHeight * 0.84;
 
-  // Front goal posts (at u = goalUMax, z = gZ ± gHalfW)
   addTube([goalUMax, yBot, gZ - gHalfW], [goalUMax, yTop, gZ - gHalfW], postR, frameMat, 'SM_Beni_GoalPost_N');
   addTube([goalUMax, yBot, gZ + gHalfW], [goalUMax, yTop, gZ + gHalfW], postR, frameMat, 'SM_Beni_GoalPost_S');
-  // Front crossbar
   addTube([goalUMax, yTop, gZ - gHalfW - postR * 0.5], [goalUMax, yTop, gZ + gHalfW + postR * 0.5], postR, frameMat, 'SM_Beni_GoalCrossbar');
-  // Gold corner joints
   for (const sz of [-1, 1]) {
     const joint = new THREE.Mesh(new THREE.SphereGeometry(postR * 1.28, 14, 12), goldCollarMat);
     joint.position.set(goalUMax, yTop, gZ + sz * gHalfW);
     arenaGroup.add(joint);
   }
-  // Slanted rear top & base supports
   addTube([goalUMax, yTop, gZ - gHalfW], [goalUMin, yBackTop, gZ - gHalfW], postR * 0.82, frameMat, 'SM_Beni_GoalTopRail_N');
   addTube([goalUMax, yTop, gZ + gHalfW], [goalUMin, yBackTop, gZ + gHalfW], postR * 0.82, frameMat, 'SM_Beni_GoalTopRail_S');
   addTube([goalUMin, yBot + 0.01, gZ - gHalfW], [goalUMin, yBackTop, gZ - gHalfW], postR * 0.82, frameMat, 'SM_Beni_GoalBackPost_N');
@@ -707,7 +719,6 @@ export function createBeniSportsCircuit({ parentGroup, pose, envMap, aoTexture, 
   addTube([goalUMax, yBot + 0.012, gZ - gHalfW], [goalUMin, yBot + 0.012, gZ - gHalfW], postR * 0.85, frameMat, 'SM_Beni_GoalSideBot_N');
   addTube([goalUMax, yBot + 0.012, gZ + gHalfW], [goalUMin, yBot + 0.012, gZ + gHalfW], postR * 0.85, frameMat, 'SM_Beni_GoalSideBot_S');
 
-  // Top crossbar GOAL celebration LED bar (standby amber -> bright green/lime flash on goal!)
   const goalLedMat = new THREE.MeshStandardMaterial({
     name: 'M_Beni_GoalLedBar',
     color: 0xffa83c,
@@ -722,7 +733,6 @@ export function createBeniSportsCircuit({ parentGroup, pose, envMap, aoTexture, 
   goalLedBar.position.set(goalUMax + 0.014, yTop + 0.006, gZ);
   arenaGroup.add(goalLedBar);
 
-  // Translucent white diamond nylon net (back net subdivided for realistic impact ripple!)
   const makeNetMat = (repX, repY) => {
     const t = netTex.clone();
     t.needsUpdate = true;
@@ -740,20 +750,20 @@ export function createBeniSportsCircuit({ parentGroup, pose, envMap, aoTexture, 
   };
   const backNetGeo = new THREE.PlaneGeometry(goalWidth, goalHeight * 0.84, 12, 8);
   const backNetRest = new Float32Array(backNetGeo.attributes.position.array);
-  const backNet = new THREE.Mesh(backNetGeo, makeNetMat(4.2, 2.6));
+  const backNet = new THREE.Mesh(backNetGeo, makeNetMat(4.0, 2.5));
   backNet.name = 'SM_Beni_GoalNet_Back';
   backNet.rotation.y = Math.PI * 0.5;
   backNet.position.set(goalUMin + 0.01, yBot + goalHeight * 0.42, gZ);
   arenaGroup.add(backNet);
 
-  const topNet = new THREE.Mesh(new THREE.PlaneGeometry(gDepth, goalWidth), makeNetMat(2.2, 4.2));
+  const topNet = new THREE.Mesh(new THREE.PlaneGeometry(gDepth, goalWidth), makeNetMat(2.2, 4.0));
   topNet.rotation.x = Math.PI * 0.5;
   topNet.rotation.y = -Math.atan2(goalHeight * 0.16, gDepth);
   topNet.position.set((goalUMin + goalUMax) * 0.5, (yTop + yBackTop) * 0.5, gZ);
   arenaGroup.add(topNet);
 
   for (const sz of [-1, 1]) {
-    const sideNet = new THREE.Mesh(new THREE.PlaneGeometry(gDepth, goalHeight * 0.90), makeNetMat(2.2, 2.8));
+    const sideNet = new THREE.Mesh(new THREE.PlaneGeometry(gDepth, goalHeight * 0.90), makeNetMat(2.2, 2.6));
     sideNet.position.set((goalUMin + goalUMax) * 0.5, yBot + goalHeight * 0.45, gZ + sz * gHalfW);
     arenaGroup.add(sideNet);
   }
@@ -776,7 +786,7 @@ export function createBeniSportsCircuit({ parentGroup, pose, envMap, aoTexture, 
     arenaGroup.add(goalBallShadow);
   }
 
-  // Precompute arc-length LUT
+  // Precompute analytic stadium arc-length LUT
   const lut = buildClosedLoopLUT();
 
   // Animation reusable temps
@@ -798,7 +808,7 @@ export function createBeniSportsCircuit({ parentGroup, pose, envMap, aoTexture, 
     const period = BENI_CIRCUIT_CONSTS.loopPeriod;
     const frac = ((elapsed % period) + period) % period / period;
 
-    // 1) Update Beni rover along closed O-loop
+    // 1) Update Beni rover along closed stadium loop
     const pt = sampleLoopAtFrac(lut, frac);
     const wx = cx + pt.u * cosR - pt.v * sinR;
     const wy = cy + pt.u * sinR + pt.v * cosR;
@@ -807,8 +817,6 @@ export function createBeniSportsCircuit({ parentGroup, pose, envMap, aoTexture, 
     beniState.pivot.position.set(wx * spatialScale, wz * spatialScale, -wy * spatialScale);
     beniState.pivot.scale.setScalar(spatialScale);
 
-    // Three.js +Y rotation is CCW in Blender (u, v) plane!
-    // Robot local forward (+X) already sits at world angle `rot` when quaternion is identity.
     const localYaw = pt.headingLocal + (beniState.baseYawOffset ?? 0);
     tmpYawQ.setFromAxisAngle(UP_AXIS, localYaw);
 
@@ -820,24 +828,23 @@ export function createBeniSportsCircuit({ parentGroup, pose, envMap, aoTexture, 
 
     beniState.pivot.quaternion.copy(tmpPitchQ).multiply(tmpYawQ);
 
-    // 2) Update interactive Goal Soccer Ball + Net Ripple + GOAL LED Celebration!
+    // 2) Update interactive Goal Soccer Ball + Net Ripple + GOAL LED Celebration
     const { teeU, teeV, ballR, goalUMin } = BENI_CIRCUIT_CONSTS;
-    const sContact = lut.sContact; // ~0.78 when Beni reaches u=-1.00 on North lane
-    const sRelease = lut.sRelease; // ~0.81 when Beni pushes to u=-1.30 and curves SW
-    const sNetHit = (sRelease + 0.048) % 1;
-    const sRebound = (sNetHit + 0.026) % 1;
-    const sResetStart = 0.02; // Smoothly roll ball back to tee right as new lap begins so ball is ready on tee!
-    const sResetEnd = 0.09;
+    const sContact = lut.sContact; // Beni reaches u=-0.88 right off gentle ramp
+    const sRelease = lut.sRelease; // Beni pushes ball to u=-1.51 & curves SW at u=-1.18
+    const durPush = ((sRelease - sContact + 1) % 1);
+    const durRoll = 0.052;
+    const durReb = 0.026;
+    const sResetStart = 0.03;
+    const sResetEnd = 0.11;
 
-    const netTargetU = goalUMin + ballR + 0.03; // -2.22m (touches back net!)
-    const restInGoalU = goalUMin + ballR + 0.16; // -2.09m (soft rebound settle inside net)
+    const releaseBallU = -1.51;
+    const netTargetU = goalUMin + ballR + 0.03;  // -2.24m (touches back net)
+    const restInGoalU = goalUMin + ballR + 0.16; // -2.11m (soft elastic rebound)
 
-    // Helper: circular progress after an anchor phase
     const after = (a) => ((frac - a) + 1) % 1;
     const dContact = after(sContact);
-    const durPush = after(sContact) <= 0.5 ? ((sRelease - sContact + 1) % 1) : 0.03;
-    const durRoll = 0.048;
-    const durReb = 0.026;
+    const sRebound = (sContact + durPush + durRoll + durReb) % 1;
     const durHoldGoal = ((sResetStart - sRebound + 1) % 1);
     const durReset = sResetEnd - sResetStart;
 
@@ -847,17 +854,14 @@ export function createBeniSportsCircuit({ parentGroup, pose, envMap, aoTexture, 
     let netWave = 0;
 
     if (dContact < durPush) {
-      // Phase A: Physically pushed right ahead of Beni's front bumper!
       const t = dContact / Math.max(1e-4, durPush);
-      ballU = teeU + (-1.56 - teeU) * t;
+      ballU = teeU + (releaseBallU - teeU) * t;
     } else if (dContact < durPush + durRoll) {
-      // Phase B: Free roll impulse into net!
       const t = (dContact - durPush) / durRoll;
       const easeOut = 1 - Math.pow(1 - t, 1.85);
-      ballU = -1.56 + (netTargetU - (-1.56)) * easeOut;
+      ballU = releaseBallU + (netTargetU - releaseBallU) * easeOut;
       if (ballU < BENI_CIRCUIT_CONSTS.goalUMax) goalFlash = 0.85;
     } else if (dContact < durPush + durRoll + durReb) {
-      // Phase C: Hits back net, soft elastic rebound + net ripple + bright GOAL flash!
       const t = (dContact - durPush - durRoll) / durReb;
       const ease = Math.sin(t * Math.PI * 0.5);
       ballU = netTargetU + (restInGoalU - netTargetU) * ease;
@@ -865,7 +869,6 @@ export function createBeniSportsCircuit({ parentGroup, pose, envMap, aoTexture, 
       goalFlash = 1.0;
       netWave = Math.sin(t * Math.PI * 2.5) * Math.exp(-t * 2.2);
     } else if (dContact < durPush + durRoll + durReb + durHoldGoal) {
-      // Phase D: Settled inside goal; GOAL LED celebrates for first ~2.2s then smoothly returns to standby
       const tHold = (dContact - durPush - durRoll - durReb) * period;
       ballU = restInGoalU;
       if (tHold < 2.2) {
@@ -875,7 +878,6 @@ export function createBeniSportsCircuit({ parentGroup, pose, envMap, aoTexture, 
         netWave = Math.sin((tHold + 0.35) * 14.0) * Math.exp(-(tHold + 0.35) * 4.2) * 0.45;
       }
     } else if (dContact < durPush + durRoll + durReb + durHoldGoal + durReset) {
-      // Phase E: Smooth auto-return roll from goal back to tee ring while Beni weaves South lane
       const t = (dContact - durPush - durRoll - durReb - durHoldGoal) / durReset;
       const s = t * t * (3 - 2 * t);
       ballU = restInGoalU + (teeU - restInGoalU) * s;
@@ -883,11 +885,9 @@ export function createBeniSportsCircuit({ parentGroup, pose, envMap, aoTexture, 
       ballU = teeU;
     }
 
-    // Realistic rolling spin from actual linear displacement Δu
     const duBall = ballU - prevBallU;
     prevBallU = ballU;
     if (Math.abs(duBall) < 0.5) {
-      // Moving -u (West) rolls counter-clockwise around +Z axle
       ballSpinZ -= duBall / ballR;
     }
     goalBall.position.set(ballU, matTopZ + ballR + ballZOff, -teeV);
@@ -898,13 +898,11 @@ export function createBeniSportsCircuit({ parentGroup, pose, envMap, aoTexture, 
       goalBallShadow.scale.set(sc, sc, 1);
     }
 
-    // Update GOAL LED bar color & pulse intensity
     colCur.copy(colStandby).lerp(colGoal, Math.min(1, goalFlash));
     goalLedMat.color.copy(colCur);
     goalLedMat.emissive.copy(colCur);
     goalLedMat.emissiveIntensity = 1.4 + goalFlash * 3.2;
 
-    // Subtle back-net bulge wave on goal impact
     if (Math.abs(netWave) > 0.002 || backNet.userData.wasRippled) {
       const attr = backNetGeo.attributes.position;
       const arr = attr.array;

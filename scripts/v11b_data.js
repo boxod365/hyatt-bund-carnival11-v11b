@@ -129,13 +129,13 @@ export const SLIDES = [
     zone: 'foyer', roofCut: false, pinMode: 'none', wallLessAllowed: true,
     ctx: { kv: false, views: false, iz1Scheme: false, wing: false, seating: false, lights: true, wallLess: true, overview: false },
   },
-  // 6: ⑤ Beni体验区 (4.90x2.50m O-loop sports arena: 3-ball slalom + north dual-peak ramp + mini goal)
+  // 6: ⑤ Beni体验区 (4.90x2.50m straight outer lane + middle 6-ball divider + gentle 16.5cm arch ramp + mini goal)
   {
     areaIdx: 4, code: '04A', short: 'Beni体验', viewLabel: '闭环全景',
-    badge: '05 · 互动区二 · Beni 全地形体育闭环挑战赛',
-    title: 'Beni O 型体育闭环体验区（三球 S 绕桩 → 双峰爬坡 → 推球入网）',
-    desc: '4.90×2.50m 深炭黑 EPDM 赛道采用「前低后高」逆时针 O 型闭环：南侧三球 S 型绕桩（网球 Ø18cm → 5 号足球 → 7 号篮球）→ 东端 180° 调头 → 北侧 22/28cm 双峰爬坡 → 下坡一脚推足球入网触发 GOAL 庆祝灯带。',
-    tip: '💡 观察单台动态 Beni 完整跑完「三球绕桩 → 爬坡 → 推球入网」15 秒闭环；点「动态跟拍」可低机位全程追拍！',
+    badge: '05 · 互动区二 · Beni 全地形体育闭环体验区',
+    title: 'Beni 体育闭环体验区（外侧直线 → 中间球排隔离 → 绕球缓坡 → 推球入网）',
+    desc: '4.90×2.50m 深炭黑 EPDM 赛道采用清晰直觉的逆时针闭环：中间 6 颗体育球（网球 / 足球 / 篮球）一字排开形成中轴隔离带；Beni 从左下 START 沿外侧直线赛道一路冲刺到底 → 绕过最右侧篮球 180° 调头 → 丝滑驶过北侧 16.5cm（13°）舒缓拱坡 → 下坡一脚推足球入网触发 GOAL 灯光庆祝。',
+    tip: '💡 观察单台动态 Beni 完整跑完「外侧直线 → 绕尾球调头 → 缓坡上下 → 推球入网」15 秒闭环；点「动态跟拍」可低机位全程追拍！',
     pos: b2t(19.65, -24.05, 1.58), tgt: b2t(19.48, -19.45, 0.28), fov: 52,
     zone: 'foyer', roofCut: false, pinMode: 'none', wallLessAllowed: true,
     ctx: { kv: false, views: true, iz1Scheme: false, wing: false, seating: false, lights: true, wallLess: true, overview: false },
@@ -262,7 +262,7 @@ export const SLIDES = [
 // The area list orders the three supplementary angles alongside their primary camera.
 SLIDES.push(
   { ...SLIDES[6], code: '04B', short: '动态跟拍', viewLabel: '动态跟拍',
-    title: 'Beni 全地形跟拍 · 三球绕桩 / 双峰爬坡 / 推球入网实时追踪',
+    title: 'Beni 全地形跟拍 · 外侧直线 / 绕球缓坡 / 推球入网实时追踪',
     pos: b2t(20.20, -21.90, 0.92), tgt: b2t(19.82, -19.45, 0.26) },
   { ...SLIDES[9], code: '06B', short: '封面斜角', viewLabel: '步入纵深',
     title: '杂志封面盒 · 前玻璃与后背板的净距',
@@ -409,10 +409,10 @@ export const DIMENSION_SPECS = [
   },
   {
     id: 'F03', zone: 'foyer', zoneLabel: '③–⑦ 1F 策展长廊 · 互动区一A/B / Beni / 11立牌 / 封面打卡', scheme: 'all', cat: 'BUILD',
-    name: '互动区二 · Beni O 型体育闭环体验区', qty: '1 套 + 1 台动态 Beni',
-    netSize: '整垫 4.90×2.50m；北道双峰 2.14×0.84m；迷你球门 0.86×0.56×0.44m',
+    name: '互动区二 · Beni 直线+缓坡闭环体验区', qty: '1 套 + 1 台动态 Beni',
+    netSize: '整垫 4.90×2.50m；北道缓坡 2.24×0.78m（高 16.5cm）；迷你球门 0.76×0.54×0.42m',
     master: '', webProxy: '整垫 2048×1024；铭牌 900×1800',
-    notes: '逆时针闭环：南侧三球绕桩（放大网球 Ø18cm / 5 号足球 Ø22cm / 7 号篮球 Ø24.6cm）→ 东弯 180° → 北侧 22/28cm 双峰爬坡 → 下坡推足球入网（含 GOAL 灯带），西侧铭牌 0.55×1.15m',
+    notes: '逆时针闭环：中轴 6 颗体育球一字隔离带（网球 Ø18cm / 5 号足球 Ø22cm / 7 号篮球 Ø24.6cm）→ 外侧直线赛道 → 绕尾球 180° 调头 → 北侧 16.5cm（13°）舒缓拱坡 → 下坡推足球入网（含 GOAL 灯带），西侧铭牌 0.55×1.15m',
     posB: [19.83, -19.44, 1.55], camB: [20.15, -23.55, 1.56], tgtB: [19.72, -19.45, 0.25], slideIdx: 6,
   },
   {
