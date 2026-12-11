@@ -17,19 +17,20 @@
   <script>
     const firstUncontrolledVisit = 'serviceWorker' in navigator && !navigator.serviceWorker.controller;
     if (window.isSecureContext && 'serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js?v=v11b-20261211a', { updateViaCache: 'none' }).catch(console.warn);
+      navigator.serviceWorker.register('./sw.js?v=v11b-20261211b', { updateViaCache: 'none' }).catch(console.warn);
     }
   </script>
   <!-- Zero-loss parallel preload: overlap HTML parsing with Three.js + GLB + Draco WASM -->
-  <link rel="preload" as="fetch" href="./hyatt_lanxiong_11th.glb?v=v11b-20261211a" crossorigin fetchpriority="high" />
+  <link rel="preload" as="fetch" href="./hyatt_lanxiong_11th.glb?v=v11b-20261211b" crossorigin fetchpriority="high" />
   <link rel="preload" as="fetch" href="./vendor/three/examples/jsm/libs/draco/draco_decoder.wasm" crossorigin fetchpriority="high" />
   <link rel="preload" as="fetch" href="./vendor/three/examples/jsm/libs/draco/draco_wasm_wrapper.js" crossorigin />
   <link rel="modulepreload" href="./vendor/three/build/three.module.js" />
   <link rel="modulepreload" href="./vendor/three/examples/jsm/loaders/GLTFLoader.js" />
   <link rel="modulepreload" href="./vendor/three/examples/jsm/loaders/DRACOLoader.js" />
-  <link rel="modulepreload" href="./scripts/v11b_data.js?v=v11b-20261211a" />
-  <link rel="modulepreload" href="./scripts/v11b_extras.js?v=v11b-20261211a" />
-  <link rel="modulepreload" href="./scripts/v11b_render.js?v=v11b-20261211a" />
+  <link rel="modulepreload" href="./scripts/v11b_data.js?v=v11b-20261211b" />
+  <link rel="modulepreload" href="./scripts/v11b_extras.js?v=v11b-20261211b" />
+  <link rel="modulepreload" href="./scripts/v11b_render.js?v=v11b-20261211b" />
+  <link rel="modulepreload" href="./scripts/v11b_beni_circuit.js?v=v11b-20261211b" />
   <style>
     :root {
       --bg: #050c18;
@@ -940,7 +941,7 @@
       locateRoom, unpackLegacyRooms, seatIdentity, visibleFromRoot, VenueRooms,
       finishMaterial, addDetailUV, useProbe, updateSpill, installScreenReflection,
       acrylicInk, instancedHalos, buildBeams, createWheelContacts,
-    } from './scripts/v11b_render.js?v=v11b-20261211a';
+    } from './scripts/v11b_render.js?v=v11b-20261211b';
     import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     import {
       b2t, t2b, KV_KEYS, KV_TAGS, KV_CONFIG, WING_STYLES, WING_STYLE_LABELS,
@@ -949,12 +950,13 @@
       DIMENSION_SPECS, DEFAULT_MANIFEST, STAIR_CX, STAIR_CY, STAIR_ANG0, STAIR_SPAN,
       NAV_POLY_BALLROOM, NAV_POLY_FOYER, WALK_SHAPES_1F, WALK_SHAPES_LL,
       NAV_WAYPOINTS, NAV_EDGES_DEF, WALKER_STOP_SPAWNS,
-    } from './scripts/v11b_data.js?v=v11b-20261211a';
+    } from './scripts/v11b_data.js?v=v11b-20261211b';
     import {
       loadSceneManifest, applyManifestToData, updateBeniRobot, followBeniCamera, createDimensionController,
-    } from './scripts/v11b_extras.js?v=v11b-20261211a';
+    } from './scripts/v11b_extras.js?v=v11b-20261211b';
+    import { createBeniSportsCircuit } from './scripts/v11b_beni_circuit.js?v=v11b-20261211b';
 
-    const TEX_CACHE_TAG = 'v11b-20261211a';
+    const TEX_CACHE_TAG = 'v11b-20261211b';
     const LOCKED_FOV = 52;
     const getLockedDpr = () => Math.min(window.devicePixelRatio || 1, 1.5);
 
@@ -1683,6 +1685,8 @@
     const seatingObjects = { '1v1': [], '1v3': [], 'keynote': [] };
     const haloGlowBySide = { center: [], side: [] };
     let beniDynamicState = null;
+    let beniCircuit = null;
+    let beniDebugElapsed = null;
 
     const currentScheme = 'v11b';
     let currentSlideIdx = 0;
@@ -1861,7 +1865,8 @@
           const nm = obj.name || '';
           const mname = obj.material.name || '';
 
-          if (mname.includes('Pure_Transparent') || hasAncestorPrefix(obj, 'V15B_') || nm.startsWith('Vol_') || mname.startsWith('M_Vol_') || mname.includes('SubtleStageHaze')) {
+          const isDeprecatedBeni = hasAncestorPrefix(obj, 'SM_Beni_Bump_') || hasAncestorPrefix(obj, 'SM_Beni_JumpBlock') || hasAncestorPrefix(obj, 'SM_Beni_Ramp') || hasAncestorPrefix(obj, 'SM_Beni_Robot_02') || /^SM_Beni_(?:Bump_|JumpBlock|Ramp|Robot_02)/.test(nm);
+          if (isDeprecatedBeni || mname.includes('Pure_Transparent') || hasAncestorPrefix(obj, 'V15B_') || nm.startsWith('Vol_') || mname.startsWith('M_Vol_') || mname.includes('SubtleStageHaze')) {
             obj.visible = false;
             if (obj.parent) obj.parent.remove(obj);
             if (hasAncestorPrefix(obj, 'V15B_')) optimizerStats.v15bMeshesSkipped++;
@@ -2582,12 +2587,17 @@
           venueRooms.add(im,room);
           nonStageMeshes.push(im);
         }
-        const rotor=activeManifest.beniRamp.rot;
+        const beniPose = activeManifest.beniRamp || DEFAULT_MANIFEST.beniRamp;
+        beniCircuit = createBeniSportsCircuit({
+          parentGroup: venueRooms.groups.corridor,
+          pose: beniPose,
+          envMap: scene.environment,
+          aoTexture,
+          beniGroundList: beniGround,
+        });
         if (beniGround.length && beniDynamicState) {
-          syncBeniContacts=createWheelContacts(beniGround,aoTexture,venueRooms.groups.corridor);
-          const staticContacts=createWheelContacts(beniGround,aoTexture,venueRooms.groups.corridor);
+          syncBeniContacts = createWheelContacts(beniGround, aoTexture, venueRooms.groups.corridor);
           optRoot.updateMatrixWorld(true);
-          staticContacts(beniStaticFoot, rotor);
         }
         const opticalCenters=[];
         for (const e of realOverheadLensEntries) {
@@ -2638,7 +2648,8 @@
           THREE, scene, camera, controls, renderer,
           glbRoot, AREAS, SLIDES, goToSlide, goToArea, nextSlide, prevSlide,
           setKV, setIZ1Scheme, setSeating, setWingStyle, setRoofCut, toggleOverviewMode,
-          setWallLess, roofMeshes, optimizerStats, activeManifest,
+          setWallLess, roofMeshes, optimizerStats, activeManifest, beniCircuit,
+          setBeniDebugTime: (t) => { beniDebugElapsed = (t === null || t === undefined) ? null : Number(t); },
         };
     }
 
@@ -5229,10 +5240,16 @@
         }
       }
 
-      // Beni All-Terrain Robot smooth undulating ramp cruise + 16cm jump obstacle hop
+      // Beni O-Loop Sports Arena Circuit (3-ball S-slalom -> 180° hairpin -> dual-peak ramp -> push soccer ball into goal)
       if (beniDynamicState && !whiteClayMode && venueRooms.groups.corridor.visible) {
-        updateBeniRobot(beniDynamicState, activeManifest, elapsed, 1);
-        if (syncBeniContacts) syncBeniContacts(beniDynamicState.pivot.position,activeManifest.beniRamp.rot);
+        const beniTime = (beniDebugElapsed !== null) ? beniDebugElapsed : elapsed;
+        if (beniCircuit) {
+          const beniYaw = beniCircuit.update(beniDynamicState, beniTime, 1);
+          if (syncBeniContacts) syncBeniContacts(beniDynamicState.pivot.position, beniYaw);
+        } else {
+          updateBeniRobot(beniDynamicState, activeManifest, beniTime, 1);
+          if (syncBeniContacts) syncBeniContacts(beniDynamicState.pivot.position, activeManifest.beniRamp.rot);
+        }
       }
 
       // Living Human Micro-Motions

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { b2t, DEFAULT_MANIFEST } from './v11b_data.js?v=v11b-20261211a';
+import { b2t, DEFAULT_MANIFEST } from './v11b_data.js?v=v11b-20261211b';
 
 // =========================================================================
 // 1. MANIFEST LOADER & SCHEMA NORMALIZATION
@@ -7,7 +7,7 @@ import { b2t, DEFAULT_MANIFEST } from './v11b_data.js?v=v11b-20261211a';
 export async function loadSceneManifest() {
   const manifest = structuredClone(DEFAULT_MANIFEST);
   try {
-    const resp = await fetch(`./scripts/scene_manifest.json?v=v11b-20261211a`);
+    const resp = await fetch(`./scripts/scene_manifest.json?v=v11b-20261211b`);
     if (!resp.ok) return { manifest, loadedFromFile: false };
     const raw = await resp.json();
     if (!raw || typeof raw !== 'object') return { manifest, loadedFromFile: false };
@@ -288,10 +288,12 @@ const beniCameraLook = new THREE.Vector3();
 export function followBeniCamera(camera, controls, pivot, scale, dt) {
   pivot.getWorldPosition(beniCameraFoot);
   const x = beniCameraFoot.x, y = beniCameraFoot.y, z = beniCameraFoot.z;
-  const distance = scale * Math.max(1, Math.min(1.6, 0.82 / camera.aspect));
-  beniCameraEye.set(x + 0.55 * distance, 0.86 * distance + 0.20 * y, z + 1.18 * distance);
-  beniCameraLook.set(x, 0.20 * scale + y, z);
-  const ease = 1 - Math.exp(-7.0 * dt);
+  const distance = scale * Math.max(1.15, Math.min(1.85, 0.92 / camera.aspect));
+  // Keep camera smoothly on the South (audience corridor, +Z) side looking slightly North so it tracks both lanes cleanly without ever nearing the back wood wall!
+  const eyeZ = Math.max(z + 1.48 * distance, 21.15 * scale);
+  beniCameraEye.set(x + 0.42 * distance, 0.88 * distance + 0.24 * y, eyeZ);
+  beniCameraLook.set(x, 0.22 * scale + y, z);
+  const ease = 1 - Math.exp(-6.2 * dt);
   camera.position.lerp(beniCameraEye, ease);
   controls.target.lerp(beniCameraLook, ease);
   camera.lookAt(controls.target);
