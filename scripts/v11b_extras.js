@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { b2t, DEFAULT_MANIFEST } from './v11b_data.js';
+import { b2t, DEFAULT_MANIFEST } from './v11b_data.js?v=v11b-20261211a';
 
 // =========================================================================
 // 1. MANIFEST LOADER & SCHEMA NORMALIZATION
@@ -7,7 +7,7 @@ import { b2t, DEFAULT_MANIFEST } from './v11b_data.js';
 export async function loadSceneManifest() {
   const manifest = structuredClone(DEFAULT_MANIFEST);
   try {
-    const resp = await fetch(`./scripts/scene_manifest.json?v=v11b-20261210e`);
+    const resp = await fetch(`./scripts/scene_manifest.json?v=v11b-20261211a`);
     if (!resp.ok) return { manifest, loadedFromFile: false };
     const raw = await resp.json();
     if (!raw || typeof raw !== 'object') return { manifest, loadedFromFile: false };
@@ -279,9 +279,70 @@ export function updateBeniRobot(beniState, manifest, elapsed, spatialScale) {
   beniState.pivot.quaternion.copy(tmpPitchQuat).multiply(tmpTurnQuat);
 }
 
+// Camera dolly for the optional wheel-height close-up. Track travel laterally,
+// leaving enough vertical movement to see the suspension cross each crest.
+const beniCameraFoot = new THREE.Vector3();
+const beniCameraEye = new THREE.Vector3();
+const beniCameraLook = new THREE.Vector3();
+
+export function followBeniCamera(camera, controls, pivot, scale, dt) {
+  pivot.getWorldPosition(beniCameraFoot);
+  const x = beniCameraFoot.x, y = beniCameraFoot.y, z = beniCameraFoot.z;
+  const distance = scale * Math.max(1, Math.min(1.6, 0.82 / camera.aspect));
+  beniCameraEye.set(x + 0.55 * distance, 0.86 * distance + 0.20 * y, z + 1.18 * distance);
+  beniCameraLook.set(x, 0.20 * scale + y, z);
+  const ease = 1 - Math.exp(-7.0 * dt);
+  camera.position.lerp(beniCameraEye, ease);
+  controls.target.lerp(beniCameraLook, ease);
+  camera.lookAt(controls.target);
+}
+
 // =========================================================================
 // 3. FULL-COLOR LARGE DIMENSION OVERLAY & WHITE-CLAY OPTIONAL ENGINE
 // =========================================================================
+// One schema drives floating cards, drawer details and CSV (including empty cells).
+const SPEC_COLUMNS = [
+  ['id', '编号'], ['zoneLabel', '区域'], ['cat', '类别'], ['scheme', '适用方案'],
+  ['name', '物料名称'], ['netSize', '净尺寸'], ['pitch', '点距'],
+  ['physicalPixels', '理论物理像素'], ['master', '播控母版 / 印刷图稿(px)'],
+  ['webProxy', '网页代理图(px)'], ['qty', '数量'], ['notes', '备注'],
+];
+
+function specDetails(sp, compact = false) {
+  const keys = compact
+    ? ['pitch', 'physicalPixels', 'master']
+    : ['pitch', 'physicalPixels', 'master', 'webProxy', 'notes'];
+  // The net sizes of the plinth and mat alone do not explain their build.
+  if (compact && ['F03', 'F04'].includes(sp.id)) keys.push('notes');
+  return SPEC_COLUMNS.filter(([key]) => keys.includes(key) && sp[key])
+    .map(([key, label]) => '<div>' + label + '　' + sp[key] + '</div>').join('');
+}
+
+function placeDimensionCard(ax, ay, width, height, bounds, obstacles) {
+  const gap = 10;
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+  const maxLeft = bounds.right - width, maxTop = bounds.bottom - height;
+  if (maxLeft < bounds.left || maxTop < bounds.top) return null;
+  const nearLeft = ax - width / 2, nearTop = ay - height - 22;
+  const xs = new Set([bounds.left, maxLeft, clamp(nearLeft, bounds.left, maxLeft)]);
+  const ys = new Set([bounds.top, maxTop, clamp(nearTop, bounds.top, maxTop)]);
+  for (const box of obstacles) {
+    xs.add(clamp(box.left - gap - width, bounds.left, maxLeft));
+    xs.add(clamp(box.right + gap, bounds.left, maxLeft));
+    ys.add(clamp(box.top - gap - height, bounds.top, maxTop));
+    ys.add(clamp(box.bottom + gap, bounds.top, maxTop));
+  }
+  let best = null, bestDistance = Infinity;
+  for (const left of xs) for (const top of ys) {
+    const right = left + width, bottom = top + height;
+    if (obstacles.some(b => right > b.left - gap && left < b.right + gap &&
+        bottom > b.top - gap && top < b.bottom + gap)) continue;
+    const score = (left - nearLeft) ** 2 + (top - nearTop) ** 2;
+    if (score < bestDistance) { bestDistance = score; best = { left, top, right, bottom }; }
+  }
+  return best;
+}
+
 export function createDimensionController({
   scene,
   camera,
@@ -290,6 +351,7 @@ export function createDimensionController({
   scaledVec,
   getCurrentZone,
   getCurrentSubZone,
+  getCurrentSlide,
   getCurrentIZ1Scheme,
   flyToSpec,
   onToggleWhiteClay,
@@ -301,6 +363,9 @@ export function createDimensionController({
   const reopenBtn = document.getElementById('btn-dim-drawer-reopen');
   const listEl = document.getElementById('dim-drawer-list');
 
+  const controlsDrawer = document.getElementById('ctrl-drawer');
+  let selectedId = null;
+  const focusSpec = sp => { selectedId = sp.id; flyToSpec(sp); };
   let dimVisible = false;
   const projV = new THREE.Vector3();
 
@@ -314,13 +379,17 @@ export function createDimensionController({
   const pinEntries = specs.map((sp) => {
     const el = document.createElement('div');
     el.className = `dim-badge cat-${sp.cat}`;
+    el.style.maxWidth = 'min(310px, calc(100vw - 32px))';
+    el.style.whiteSpace = 'normal';
+    el.style.boxSizing = 'border-box';
+    el.style.width = 'max-content';
     el.innerHTML =
       `<div class="dim-tag-row"><span class="dim-code">${sp.id}</span><span>${sp.name}</span></div>` +
-      `<div class="dim-size">${sp.size}</div>` +
-      `<div class="dim-px">${sp.px} · ${sp.qty}</div>`;
+      `<div class="dim-size">净尺寸　${sp.netSize}</div>` +
+      `<div class="dim-px">${specDetails(sp, true)}数量　${sp.qty}</div>`;
     el.addEventListener('click', (ev) => {
       ev.stopPropagation();
-      flyToSpec(sp);
+      focusSpec(sp);
     });
     layer.appendChild(el);
 
@@ -366,23 +435,18 @@ export function createDimensionController({
       row.className = 'dd-item';
       row.innerHTML =
         `<div class="dd-item-top"><span class="dd-item-name">[${sp.id}] ${sp.name}</span><span class="dd-item-qty">${sp.qty}</span></div>` +
-        `<div class="dd-item-size">📐 ${sp.size}</div>` +
-        `<div class="dd-item-px">🎨 ${sp.px} · ${sp.craft}</div>`;
-      row.addEventListener('click', () => flyToSpec(sp));
+        `<div class="dd-item-size">📐 净尺寸　${sp.netSize}</div>` +
+        `<div class="dd-item-px">${specDetails(sp)}</div>`;
+      row.addEventListener('click', () => focusSpec(sp));
       listEl.appendChild(row);
     }
   }
   buildDrawerList();
 
   function exportCSV() {
-    const hdr = ['编号', '区域', '类别', '适用方案', '物料名称', '实测搭建尺寸(米)', '平面/视频制作像素与工艺说明', '数量', '建议材质与工艺'];
-    const rows = [hdr.join(',')];
-    for (const sp of specs) {
-      const schemeLbl = sp.iz1Scheme ? `互动区一方案${sp.iz1Scheme.toUpperCase()}` : 'V11-B V2';
-      const vals = [sp.id, sp.zoneLabel, sp.cat, schemeLbl, sp.name, sp.size, sp.px, sp.qty, sp.craft]
-        .map(v => `"${String(v).replace(/"/g, '""')}"`);
-      rows.push(vals.join(','));
-    }
+    const csvLine = values => values.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',');
+    const rows = [csvLine(SPEC_COLUMNS.map(([, label]) => label))];
+    for (const sp of specs) rows.push(csvLine(SPEC_COLUMNS.map(([key]) => sp[key])));
     const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -408,6 +472,7 @@ export function createDimensionController({
 
   function setVisible(enable) {
     dimVisible = Boolean(enable);
+    selectedId = null;
     document.body.classList.toggle('dims-active', dimVisible);
     if (!dimVisible) {
       if (drawer) drawer.classList.remove('open');
@@ -425,22 +490,33 @@ export function createDimensionController({
     if (!dimVisible) return;
     const w = window.innerWidth;
     const h = window.innerHeight;
-    const drawerOpen = drawer?.classList.contains('open');
-    const maxX = drawerOpen ? Math.max(360, w - 416) : (w - 22);
-    const minYTop = 76;
-    const maxYBot = h - 122; // Clear of #ctx-bar + #presenter-dock!
+    const openPanels = [drawer, controlsDrawer].filter(el => el?.classList.contains('open'));
+    const obstacles = openPanels.map(el => el.getBoundingClientRect()).filter(r => r.width && r.height);
+    for (const selector of ['#presenter-dock', '#ctx-bar', '#zone-card', '#btn-dim-drawer-reopen', '.topbar']) {
+      const el = document.querySelector(selector);
+      if (el?.offsetWidth && el.offsetHeight) obstacles.push(el.getBoundingClientRect());
+    }
+    const bounds = { left: 14, right: w - 14, top: 68, bottom: h - 14 };
     const currentZone = getCurrentZone();
     const currentSubZone = typeof getCurrentSubZone === 'function' ? getCurrentSubZone() : null;
     const activeIz1 = getCurrentIZ1Scheme();
     const showAll = (currentZone === 'overview' || currentZone === 'exterior');
 
-    const placed = [];
-    for (const item of pinEntries) {
+    const overviewBallroom = currentZone === 'ballroom' && (!getCurrentSlide || getCurrentSlide() === '07A');
+    const priority = new Set(['B01', 'B02', 'B10']);
+    if (overviewBallroom && controlsDrawer?.classList.contains('open')) priority.add('B08');
+    if (selectedId) priority.add(selectedId);
+    if (['B07', 'B08'].includes(selectedId)) { priority.add('B07'); priority.add('B08'); }
+    const items = pinEntries.slice().sort((a, b) => {
+      const rank = sp => sp.id === selectedId ? 0 : ['B01', 'B02', 'B08'].includes(sp.id) ? 1 : 2;
+      return rank(a.spec) - rank(b.spec);
+    });
+    for (const item of items) {
       const sp = item.spec;
       const schemeOk = !sp.iz1Scheme || sp.iz1Scheme === activeIz1;
       const subOk = !currentSubZone || !sp.subZone || sp.subZone === currentSubZone;
       const zoneOk = showAll ? (['L01', 'F02A', 'F02B', 'F03', 'F04', 'F05', 'B01', 'B10', 'C00', 'C02'].includes(sp.id)) : (sp.zone === currentZone && subOk);
-      if (!schemeOk || !zoneOk) {
+      if (!schemeOk || !zoneOk || (overviewBallroom && !priority.has(sp.id))) {
         item.el.style.display = 'none';
         item.line.style.display = 'none';
         item.dot.style.display = 'none';
@@ -462,54 +538,13 @@ export function createDimensionController({
       const bw = item.el.offsetWidth || 250;
       const bh = item.el.offsetHeight || 68;
 
-      // Initial card offset gently above anchor, avoiding center Hero screen core
-      let sx = ax;
-      let sy = ay - 32;
-      const inCoreX = sx > w * 0.25 && sx < w * 0.75;
-      const cardTop = sy - bh;
-      const inCoreY = (sy > h * 0.27 && cardTop < h * 0.62);
-      if (inCoreX && inCoreY) {
-        if (ay < h * 0.44) {
-          sy = Math.max(minYTop + bh, Math.min(sy, h * 0.25));
-        } else if (ay > h * 0.55) {
-          sy = Math.min(maxYBot, Math.max(sy, h * 0.64 + bh));
-        } else if (ax < w * 0.50) {
-          sx = Math.max(bw * 0.5 + 16, w * 0.24 - bw * 0.4);
-        } else {
-          sx = Math.min(maxX - bw * 0.5, w * 0.76 + bw * 0.4);
-        }
+      const box = placeDimensionCard(ax, ay, bw, bh, bounds, obstacles);
+      if (!box) {
+        item.el.style.display = item.line.style.display = item.dot.style.display = 'none';
+        continue;
       }
-
-      sx = Math.max(bw * 0.5 + 14, Math.min(maxX - bw * 0.5, sx));
-      sy = Math.max(minYTop + bh, Math.min(maxYBot, sy));
-
-      // Multi-pass card-to-card anti-overlap solver (with vertical fallback if edge-clamped)
-      for (let iter = 0; iter < 6; iter++) {
-        for (const prev of placed) {
-          const ox = Math.abs(sx - prev.x) - ((bw + prev.w) * 0.5 + 12);
-          const oy = Math.abs((sy - bh * 0.5) - (prev.y - prev.h * 0.5)) - ((bh + prev.h) * 0.5 + 10);
-          if (ox < 0 && oy < 0) {
-            let resolvedHoriz = false;
-            if (Math.abs(ox) < Math.abs(oy)) {
-              const dir = sx >= prev.x ? 1 : -1;
-              const candX = Math.max(bw * 0.5 + 14, Math.min(maxX - bw * 0.5, sx + dir * (-ox + 6)));
-              if (Math.abs(candX - prev.x) >= (bw + prev.w) * 0.5 + 10) {
-                sx = candX;
-                resolvedHoriz = true;
-              }
-            }
-            if (!resolvedHoriz) {
-              const tryDown = prev.y + bh + 12;
-              const tryUp = prev.y - prev.h - 12;
-              if (tryDown <= maxYBot) sy = tryDown;
-              else if (tryUp >= minYTop + bh) sy = tryUp;
-              else sy = Math.max(minYTop + bh, Math.min(maxYBot, sy + 16));
-            }
-          }
-        }
-      }
-
-      placed.push({ x: sx, y: sy, w: bw, h: bh });
+      obstacles.push(box);
+      const sx = box.left + bw / 2, sy = box.bottom;
       item.el.style.left = `${sx.toFixed(1)}px`;
       item.el.style.top = `${sy.toFixed(1)}px`;
 

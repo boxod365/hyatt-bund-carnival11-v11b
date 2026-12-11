@@ -14,15 +14,22 @@
       }
     }
   </script>
+  <script>
+    const firstUncontrolledVisit = 'serviceWorker' in navigator && !navigator.serviceWorker.controller;
+    if (window.isSecureContext && 'serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js?v=v11b-20261211a', { updateViaCache: 'none' }).catch(console.warn);
+    }
+  </script>
   <!-- Zero-loss parallel preload: overlap HTML parsing with Three.js + GLB + Draco WASM -->
-  <link rel="preload" as="fetch" href="./hyatt_lanxiong_11th.glb?v=v11b-20261210e" crossorigin fetchpriority="high" />
+  <link rel="preload" as="fetch" href="./hyatt_lanxiong_11th.glb?v=v11b-20261211a" crossorigin fetchpriority="high" />
   <link rel="preload" as="fetch" href="./vendor/three/examples/jsm/libs/draco/draco_decoder.wasm" crossorigin fetchpriority="high" />
   <link rel="preload" as="fetch" href="./vendor/three/examples/jsm/libs/draco/draco_wasm_wrapper.js" crossorigin />
   <link rel="modulepreload" href="./vendor/three/build/three.module.js" />
   <link rel="modulepreload" href="./vendor/three/examples/jsm/loaders/GLTFLoader.js" />
   <link rel="modulepreload" href="./vendor/three/examples/jsm/loaders/DRACOLoader.js" />
-  <link rel="modulepreload" href="./scripts/v11b_data.js" />
-  <link rel="modulepreload" href="./scripts/v11b_extras.js" />
+  <link rel="modulepreload" href="./scripts/v11b_data.js?v=v11b-20261211a" />
+  <link rel="modulepreload" href="./scripts/v11b_extras.js?v=v11b-20261211a" />
+  <link rel="modulepreload" href="./scripts/v11b_render.js?v=v11b-20261211a" />
   <style>
     :root {
       --bg: #050c18;
@@ -587,6 +594,57 @@
     .dd-foot { padding: 9px 11px; border-top: 1px solid rgba(255,255,255,0.10); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     #btn-dim-drawer-reopen { position: fixed; top: 58px; right: 14px; z-index: 23; display: none; }
     body.dims-active #btn-dim-drawer-reopen.show { display: inline-flex; }
+    /* Presenter controls */
+    #area-select { display: none; }
+    .top-kv-pill { position: absolute; left: 50%; transform: translateX(-50%); }
+    .top-actions { margin-left: auto; }
+    .stop-btn { min-height: 39px; padding: 5px 7px; font-size: clamp(12px, 1.05vw, 17px); }
+    .stop-num { font-size: 0.86em; }
+    .nav-arrow { width: 34px; height: 38px; font-size: 20px; }
+    .ctx-btn { min-height: 31px; font-size: 12px; }
+    .kv-chip { min-height: 34px; font-size: 14px; }
+    .doll-dock-btn { height: 44px; }
+    .doll-dock-btn .doll-lbl { font-size: 13px; }
+    #retry-model { min-height: 44px; padding: 0 20px; border: 1px solid #79cfff; border-radius: 24px; background: #123454; color: #fff; cursor: pointer; }
+    body.restore-idle #restore-hud:not(:focus-visible):not(:hover) { opacity: 0; pointer-events: none; }
+    body.clean-hud .hud { visibility: hidden; }
+    body.clean-hud #pins-layer, body.clean-hud #tour-banner { display: none; }
+    @media (min-width: 1560px) {
+      .stop-btn { min-height: 44px; padding-inline: 10px; }
+      .ctx-btn, .kv-chip { min-height: 39px; font-size: 16px; }
+    }
+    @media (max-width: 1199px) {
+      #presenter-dock { overflow: visible; }
+      #dock, .slide-counter { display: none; }
+      #area-select { display: inline-block; min-height: 44px; padding: 0 10px; max-width: 42vw; font-weight: 600; font-family: inherit; font-size: 15px; color: #eff8ff; background: #14233b; border: 1px solid #56738e; border-radius: 12px; }
+    }
+    @media (max-width: 768px) {
+      .topbar { top: 5px; left: 6px; right: 6px; height: 50px; }
+      .brand-pill, .wh-keys-hint, .top-kv-lbl, #welcome-toast { display: none; }
+      .top-actions { display: contents; }
+      .top-actions .btn { font-size: 0; border-radius: 50%; background: #0a1930e5; pointer-events: auto; justify-content: center; }
+      #btn-drawer::before { content: '⚙'; font-size: 20px; }
+      #btn-clean::before { content: '⛶'; font-size: 19px; }
+      .top-kv-pill { padding: 2px; }
+      button, #area-select, .ctx-btn, .btn, .nav-arrow, .kv-chip, .wp-key, #restore-hud, .doll-dock-btn { min-height: 44px; min-width: 44px; }
+      .ctx-btn { font-size: 13px; }
+      #ctx-bar { border-radius: 16px; }
+      .presenter-stack { bottom: max(5px, env(safe-area-inset-bottom)); }
+      .dock-row { gap: 4px; }
+      #presenter-dock { max-width: none; padding: 2px; gap: 1px; }
+      #ctrl-drawer, #dim-drawer { top: 60px; right: 6px; max-width: calc(100vw - 12px); max-height: calc(100dvh - 180px); }
+      #walker-hud { top: 60px; max-width: calc(100vw - 12px); flex-wrap: wrap; justify-content: center; padding: 4px; gap: 2px; border-radius: 14px; }
+      #walker-hud .wh-zone-pill { width: 100%; text-align: center; overflow: hidden; text-overflow: ellipsis; }
+      #walker-pad { left: 7px; bottom: 64px; padding: 6px; }
+      .wp-dpad { grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 44px); }
+      .wp-hint { display: none; }
+      #overview-legend { top: 62px; max-width: calc(100vw - 16px); }
+      .loader-bar-wrap { max-width: 80vw; }
+    }
+    @media (max-height: 520px) and (pointer: coarse) {
+      #walker-pad { left: 6px; bottom: 6px; max-width: 230px; }
+      #walker-hud { top: 59px; }
+    }
   </style>
 </head>
 <body>
@@ -594,6 +652,7 @@
     <div class="loader-title">懒熊第十一届体育产业嘉年华 · V11-B 八翼纯净演示版 V2</div>
     <div class="loader-bar-wrap"><div id="loader-bar"></div></div>
     <div id="loader-msg">正在加载 1:1 实景建筑与 V11-B 八翼定稿舞台（极速丝滑 60FPS 直出引擎）...</div>
+    <button type="button" hidden id="retry-model">重新加载模型</button>
   </div>
 
   <div id="canvas-container"></div>
@@ -689,7 +748,7 @@
   <div id="overview-legend" class="hud">
     <div class="ol-hdr">
       <span>🧭 全馆空间与双流线总览图例</span>
-      <span class="ol-tag" id="btn-overview-close">✕ 退出总览</span>
+      <button type="button" class="ol-tag" id="btn-overview-close">✕ 退出总览</button>
     </div>
     <div class="ol-row">
       <div class="ol-swatch vip"></div>
@@ -750,7 +809,7 @@
     <div class="dr-sec">
       <div class="dr-lbl">场馆照明与演艺灯光 Cue（快捷键 L 切酒店灯）</div>
       <div class="dr-row">
-        <button class="btn gold active" id="btn-hotel-lights">🌙 酒店灯：已关</button>
+        <button class="btn gold" aria-pressed="false" id="btn-hotel-lights">🌙 酒店灯：已关</button>
         <button class="btn jade active" id="btn-vert-dyn">✨ 动态跑马灯</button>
       </div>
       <div class="dr-row">
@@ -860,6 +919,7 @@
     <div class="dock-row">
       <div id="presenter-dock">
         <button class="nav-arrow" id="btn-prev-slide" title="上一页 (← / PageUp)">‹</button>
+        <select id="area-select" aria-label="选择展区"></select>
         <div id="dock"></div>
         <div class="slide-counter" id="slide-counter"><b>01</b>/18 · 城市天际线</div>
         <button class="nav-arrow" id="btn-next-slide" title="下一页 (→ / PageDown / Space)">›</button>
@@ -876,6 +936,11 @@
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+    import {
+      locateRoom, unpackLegacyRooms, seatIdentity, visibleFromRoot, VenueRooms,
+      finishMaterial, addDetailUV, useProbe, updateSpill, installScreenReflection,
+      acrylicInk, instancedHalos, buildBeams, createWheelContacts,
+    } from './scripts/v11b_render.js?v=v11b-20261211a';
     import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     import {
       b2t, t2b, KV_KEYS, KV_TAGS, KV_CONFIG, WING_STYLES, WING_STYLE_LABELS,
@@ -884,19 +949,12 @@
       DIMENSION_SPECS, DEFAULT_MANIFEST, STAIR_CX, STAIR_CY, STAIR_ANG0, STAIR_SPAN,
       NAV_POLY_BALLROOM, NAV_POLY_FOYER, WALK_SHAPES_1F, WALK_SHAPES_LL,
       NAV_WAYPOINTS, NAV_EDGES_DEF, WALKER_STOP_SPAWNS,
-    } from './scripts/v11b_data.js';
+    } from './scripts/v11b_data.js?v=v11b-20261211a';
     import {
-      loadSceneManifest, applyManifestToData, updateBeniRobot, createDimensionController,
-    } from './scripts/v11b_extras.js';
+      loadSceneManifest, applyManifestToData, updateBeniRobot, followBeniCamera, createDimensionController,
+    } from './scripts/v11b_extras.js?v=v11b-20261211a';
 
-    const navStartMs = performance.now();
-    const TEX_CACHE_TAG = 'v11b-20261210e';
-    // Register offline-first Service Worker for instant repeat opens (0 KB wire transfer)
-    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=v11b-20261210e').catch(() => {});
-      });
-    }
+    const TEX_CACHE_TAG = 'v11b-20261211a';
     const LOCKED_FOV = 52;
     const getLockedDpr = () => Math.min(window.devicePixelRatio || 1, 1.5);
 
@@ -1103,11 +1161,11 @@
     });
 
     const CUE_PRESETS = {
-      dark:       { hemi: 0.08,  sun: 0.50, house: 0.65, dome: 0.22, wall: 0.45, wash: 16, key: 64, leaf: 0.045, cove: 0.0 },
-      opening:    { hemi: 0.095, sun: 0.85, house: 0.90, dome: 0.28, wall: 0.60, wash: 20, key: 70, leaf: 0.060, cove: 0.0 },
-      forum:      { hemi: 0.115, sun: 0.88, house: 1.25, dome: 0.44, wall: 0.85, wash: 22, key: 76, leaf: 0.080, cove: 0.0 },
-      transition: { hemi: 0.085, sun: 0.80, house: 0.72, dome: 0.24, wall: 0.52, wash: 18, key: 66, leaf: 0.050, cove: 0.0 },
-      day:        { hemi: 0.52,  sun: 1.45, house: 24,   dome: 11.0, wall: 12.5, wash: 16, key: 34, leaf: 1.35,  cove: 2.2 },
+      dark:       { hemi: 0.32, sun: 0.50, house: 7.00, dome: 0.22, wall: 0.45, wash: 16, key: 64, leaf: 0.045, cove: 0.0 },
+      opening:    { hemi: 0.33, sun: 0.85, house: 7.20, dome: 0.28, wall: 0.60, wash: 20, key: 70, leaf: 0.060, cove: 0.0 },
+      forum:      { hemi: 0.35, sun: 0.88, house: 8.0, dome: 0.44, wall: 0.85, wash: 22, key: 76, leaf: 0.080, cove: 0.0 },
+      transition: { hemi: 0.25, sun: 0.80, house: 5.40, dome: 0.24, wall: 0.52, wash: 18, key: 66, leaf: 0.050, cove: 0.0 },
+      day:        { hemi: 0.52,  sun: 1.45, house: 19.0, dome: 3.0, wall: 6.8, wash: 16, key: 34, leaf: 0.58,  cove: 1.4 },
     };
 
     const stageObsidianMats = [];
@@ -1122,21 +1180,21 @@
     function setPoolPoint(idx, posB, hex, intensity, distance = 28, decay = 1.4) {
       const l = POINT_POOL[idx];
       if (!l) return;
-      l.position.copy(b2t(posB[0], posB[1], posB[2]));
+      l.position.copy(b2t(posB[0], posB[1], posB[2])).multiplyScalar(spatialScale);
       l.color.set(hex);
-      l.intensity = intensity;
-      l.distance = distance;
+      l.intensity = intensity * spatialScale ** decay;
+      l.distance = distance * spatialScale;
       l.decay = decay;
     }
 
     function setPoolSpot(idx, posB, tgtB, hex, intensity, distance = 28, angle = Math.PI * 0.28, penumbra = 0.65, decay = 1.35) {
       const s = SPOT_POOL[idx];
       if (!s) return;
-      s.position.copy(b2t(posB[0], posB[1], posB[2]));
-      s.target.position.copy(b2t(tgtB[0], tgtB[1], tgtB[2]));
+      s.position.copy(b2t(posB[0], posB[1], posB[2])).multiplyScalar(spatialScale);
+      s.target.position.copy(b2t(tgtB[0], tgtB[1], tgtB[2])).multiplyScalar(spatialScale);
       s.color.set(hex);
-      s.intensity = intensity;
-      s.distance = distance;
+      s.intensity = intensity * spatialScale ** decay;
+      s.distance = distance * spatialScale;
       s.angle = angle;
       s.penumbra = penumbra;
       s.decay = decay;
@@ -1152,6 +1210,7 @@
         if (scene.environment !== warmHotelEnvRT.texture) scene.environment = warmHotelEnvRT.texture;
         scene.environmentIntensity = 0.62;
         renderer.toneMappingExposure = 1.06;
+        useProbe(scene.environment);
         hemiLight.color.set('#ffffff');
         hemiLight.groundColor.set('#c4cbd6');
         hemiLight.intensity = 1.18;
@@ -1175,13 +1234,10 @@
         renderer.toneMappingExposure = (currentZone === 'lobby' || currentZone === 'foyer') ? 1.12 : 1.04;
       }
 
-      // Glossy Obsidian Piano-Lacquer PBR for Stage_Deck (zero PlanarMirror offscreen passes!)
+      useProbe(scene.environment);
       for (const m of stageObsidianMats) {
-        if (m.color) m.color.set('#080c16');
-        m.roughness = 0.075;
-        m.metalness = 0.34;
-        if ('clearcoat' in m) { m.clearcoat = 1.0; m.clearcoatRoughness = 0.04; }
-        m.envMapIntensity = isDay ? 1.25 : 2.10;
+        m.envMap = scene.environment;
+        m.envMapIntensity = isDay ? .64 : .84;
       }
 
       if (!wallLessMode && !isDay && (currentZone === 'ballroom' || currentZone === 'cocktail')) {
@@ -1215,6 +1271,7 @@
       setPoolPoint(7, [0, 0, 10], '#ffffff', 0, 10);
       setPoolSpot(2, [0, 0, 10], [0, 0, 0], '#ffffff', 0, 10);
 
+      if (hotelBeams) hotelBeams.visible = hotelOn && !whiteClayMode;
       if (whiteClayMode) {
         setPoolPoint(0, [16.0, 0.0, 6.2], '#ffffff', 16, 46, 1.3);
         setPoolPoint(1, [30.0, 0.0, 6.2], '#ffffff', 14, 46, 1.3);
@@ -1249,9 +1306,9 @@
         setPoolSpot(1, [27.0, -21.5, 5.2], mbTgt, '#fff0d8', 22, 22, Math.PI * 0.34, 0.70, 1.35);
       } else if (activeZone === 'ballroom' || wallLessMode) {
         if (hotelOn) {
-          setPoolPoint(0, [16.5, 0.0, 5.8], '#fff4e4', p.house, 38, 1.38);
-          setPoolPoint(1, [30.5, 0.0, 5.8], '#f2f6ff', p.house * 0.86, 38, 1.38);
-          setPoolPoint(2, [22.0, 0.0, 6.4], '#ffebd2', p.dome, 36, 1.35);
+          setPoolPoint(0, [16.5, 0.0, 4.45], '#fff4e4', p.house, 38, 1.38);
+          setPoolPoint(1, [30.5, 0.0, 4.45], '#f2f6ff', p.house * 0.86, 38, 1.38);
+          setPoolPoint(2, [22.0, 0.0, 4.90], '#ffebd2', p.dome, 36, 1.35);
           setPoolPoint(3, [16.0, -8.0, 5.7], '#ffebd0', p.wall * 1.10, 28, 1.38);
           setPoolPoint(4, [16.0,  8.0, 5.7], '#ffebd0', p.wall * 1.10, 28, 1.38);
           setPoolPoint(6, [30.0, -8.2, 5.7], '#ffe6c8', p.wall * 1.02, 28, 1.38);
@@ -1267,13 +1324,16 @@
           });
         } else {
           setPoolPoint(0, [16.5,  0.0, 4.4], '#dbe6ff', p.house, 36, 1.42);
-          setPoolPoint(1, [31.5,  0.0, 4.4], '#d4e0fa', p.house * 0.85, 36, 1.42);
+          setPoolPoint(1, [31.5,  0.0, 4.4], '#d4e0fa', p.house * (5.8/7), 36, 1.42);
           setPoolPoint(2, [22.0,  0.0, 5.8], '#ffebd2', p.dome, 28, 1.50);
           setPoolPoint(3, [10.6, -13.6, 4.92], '#fff0d6', 2.2, 16, 1.55);
           setPoolPoint(4, [11.8,   9.6, 4.92], '#eef5ff', 2.2, 16, 1.55);
           setPoolPoint(6, [26.0, -7.8, 4.2], '#ffe8cc', p.wall, 22, 1.50);
           setPoolPoint(7, [26.0,  7.6, 4.2], '#ffe8cc', p.wall, 22, 1.50);
-          setPoolPoint(5, [6.5, 0.0, 5.2], '#ffffff', 0.0, 16, 1.5);
+          // Lower-edge screen bounce on the VIP seats and first strip of carpet.
+          setPoolPoint(5, [10.9, 1.0, 2.40], screenSpill[1], 22.0, 15.0, 1.48);
+          setPoolPoint(6, [9.0, -5.4, 2.1], screenSpill[5], 17.2, 10, 1.58);
+          setPoolPoint(7, [3.4, 0.4, 2.75], '#fff1dc', 3.9, 7.6, 1.40);
           setPoolSpot(0, [3.2,  0.0, 5.65], [4.65,  0.0, 0.55], '#fff5e6', p.key * 1.15, 16.0, Math.PI * 0.24, 0.72, 1.40);
           setPoolSpot(1, [10.6, -15.0, 4.92], [5.0,  1.2, 1.20], '#fff0d8', p.wash, 26.0, Math.PI * 0.30, 0.68, 1.35);
           setPoolSpot(2, [11.8,   9.85, 4.92], [5.0, -1.2, 1.20], '#eef5ff', p.wash, 26.0, Math.PI * 0.30, 0.68, 1.35);
@@ -1289,18 +1349,18 @@
         setPoolPoint(2, [-7.2, -26.8, 3.8], '#ffebd0', hotelOn ? 14 : 10.5, 18, 1.40);
         setPoolPoint(3, [4.0, -24.5, 5.0], '#ffe8c8', hotelOn ? 14 : 9.0, 24, 1.38);
         setPoolPoint(4, [-24.5, -32.0, 4.1], '#ffe4ba', 16, 32, 1.35);
-        setPoolPoint(5, [10.0, -29.5, 2.8], '#ffd296', 14, 24, 1.35);
-        setPoolSpot(0, [-14.0, -34.0, 8.2], [-4.2, -26.8, 2.2], '#fff2e0', hotelOn ? 16 : 8.5, 26, Math.PI * 0.34, 0.72, 1.3);
+        setPoolPoint(5, [-6.8, -39.6, 5.3], '#b7d8fa', 16, 22, 1.38);
+        setPoolSpot(0, [-11.8, -30.5, 6.2], [-5.4, -26.8, 1.3], '#ffd0a2', hotelOn ? 24 : 18, 26, Math.PI * 0.34, 0.72, 1.3);
         setPoolSpot(1, [0, 0, 10], [0, 0, 0], '#ffffff', 0, 10);
       } else if (activeZone === 'foyer') {
-        setPoolPoint(0, [4.0, -20.5, 6.0], '#fff0dc', hotelOn ? 16 : 12, 26, 1.38);
+        setPoolPoint(0, [4.0, -26.2, 4.8], '#bbd9f6', hotelOn ? 17 : 14, 22, 1.38);
         setPoolPoint(1, [12.0, -21.2, 3.6], '#ffe6c4', hotelOn ? 15 : 11, 20, 1.40);
         setPoolPoint(2, [19.9, -19.8, 3.6], '#ffdfba', hotelOn ? 16 : 12.5, 20, 1.42);
         setPoolPoint(3, [27.5, -18.8, 5.8], '#fff2de', hotelOn ? 16 : 12, 26, 1.38);
         setPoolPoint(4, [10.0, -29.5, 2.8], '#ffd296', 14, 24, 1.35);
         setPoolPoint(5, [23.5, -27.5, 2.8], '#ffd296', 14, 24, 1.35);
-        setPoolSpot(0, [19.0, -24.0, 7.0], [29.0, -18.5, 2.0], '#fff0d6', 10, 28, Math.PI * 0.36, 0.72, 1.35);
-        setPoolSpot(1, [0, 0, 10], [0, 0, 0], '#ffffff', 0, 10);
+        setPoolSpot(0, [18.0, -25.8, 3.8], [27.2, -22.3, .6], '#ffd0a0', 18, 20, Math.PI*.26,.78,1.35);
+        setPoolSpot(1, [9.0, -21.8, 2.2], [13.1, -19.0, 1.65], '#fce0bf', 14, 8, Math.PI*.22,.74,1.4);
       } else if (activeZone === 'cocktail') {
         if (hotelOn) {
           setPoolPoint(0, [11.15, -53.8, -1.25], '#fff4e4', 16, 19, 1.42);
@@ -1309,15 +1369,17 @@
           setPoolPoint(3, [19.35, -60.2, -1.25], '#fff4e4', 14, 17, 1.48);
           setPoolPoint(4, [15.50, -46.2, -1.10], '#fff0da', 16, 16, 1.40);
           setPoolPoint(5, [15.25, -57.35, -2.35], '#fff4e4', 8.0, 18, 1.45);
+          setPoolSpot(2, [16.3, -45.6, -1.6], [14.1, -47.2, -3.1], '#ffe1bb', 8.5, 6, Math.PI*.29,.8);
           setPoolSpot(0, [15.25, -57.35, -1.05], [15.25, -57.35, -4.45], '#fff4e4', 0, 13);
           setPoolSpot(1, [20.2, -56.8, -1.15], [22.8, -56.8, -3.00], '#fff0d8', 8.0, 10, Math.PI * 0.32, 0.72, 1.45);
         } else {
-          setPoolPoint(0, [15.25, -57.35, -1.90], '#ffdca8', 8.5, 18, 1.48);
-          setPoolPoint(1, [11.15, -58.0, -1.20], '#ffc068', 5.4, 14, 1.65);
-          setPoolPoint(2, [19.35, -58.0, -1.20], '#6ad8ff', 4.8, 14, 1.65);
-          setPoolPoint(3, [11.15, -52.5, -1.20], '#70daff', 4.8, 14, 1.65);
-          setPoolPoint(4, [19.35, -52.5, -1.20], '#ffd288', 5.4, 14, 1.65);
-          setPoolPoint(5, [15.65, -46.2, -1.10], '#ffe6be', 12.5, 16, 1.42);
+          setPoolPoint(0, [13.0, -55.3, -2.3], '#ffcc94', 10.5, 8.6, 1.48);
+          setPoolPoint(1, [12.6, -57.7, -2.45], '#ffd2a2', 6.8, 6.4, 1.65);
+          setPoolPoint(2, [20.1, -55.5, -2.6], '#aedbdf', 3.3, 4.8, 1.65);
+          setPoolPoint(3, [11.5, -53.9, -2.6], '#b1dbe0', 2.5, 4.5, 1.65);
+          setPoolPoint(4, [18.7, -54, -2.45], '#ffd0a0', 6.6, 6.2, 1.65);
+          setPoolPoint(5, [16.9, -45.7, -2.4], '#ffd2a2', 7.5, 7, 1.42);
+          setPoolSpot(2, [16.3, -45.6, -1.6], [14.1, -47.2, -3.1], '#ffe1bb', 8.5, 6, Math.PI*.29,.8);
           setPoolSpot(0, [15.25, -57.35, -1.05], [15.25, -57.35, -3.45], '#ffdca6', 18, 13, Math.PI * 0.30, 0.78, 1.50);
           setPoolSpot(1, [19.8, -56.8, -1.15], [22.85, -56.8, -3.05], '#ffd8a2', 16, 12, Math.PI * 0.34, 0.72, 1.45);
         }
@@ -1533,29 +1595,32 @@
     // =========================================================================
     const texLoader = new THREE.TextureLoader();
     const texCache = new Map();
-    const kvPromiseCache = new Map();
+    const texInFlight = new Map();
 
-    async function loadTexAsync(url) {
-      if (texCache.has(url)) return texCache.get(url);
-      try {
-        const tex = await texLoader.loadAsync(url);
-        tex.colorSpace = THREE.SRGBColorSpace;
-        tex.flipY = false;
-        tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
-        texCache.set(url, tex);
-        return tex;
-      } catch (err) {
-        console.warn(`Optional texture skipped or failed: ${url}`, err);
-        return null;
+    function loadTexAsync(url) {
+      if (texCache.has(url)) return Promise.resolve(texCache.get(url));
+      if (!texInFlight.has(url)) {
+        const pending = texLoader.loadAsync(url).then(tex => {
+          tex.colorSpace = THREE.SRGBColorSpace;
+          tex.flipY = false;
+          tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+          texCache.set(url, tex);
+          return tex;
+        }).catch(err => {
+          console.warn('保留当前预览，下次进入展区时重试', url, err);
+          return null;
+        }).finally(() => texInFlight.delete(url));
+        texInFlight.set(url, pending);
       }
+      return texInFlight.get(url);
     }
 
+    // Embedded previews have their own identity. Only a successful HD load
+    // is allowed into texCache.
     function registerEmbeddedPrismatic(url, tex) {
-      if (tex && !texCache.has(url)) {
-        tex.colorSpace = THREE.SRGBColorSpace;
-        tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
-        texCache.set(url, tex);
-      }
+      tex.userData.previewFor = url;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
     }
 
     let dynamicSurroundEnabled = true;
@@ -1600,9 +1665,8 @@
       return false;
     }
 
-    function getZoneBucket(nm) {
-      return nm.startsWith('SM_Ext_') ? 'ext' : 'int';
-    }
+    let venueRooms = null, hotelBeams = null, syncBeniContacts = null;
+    let screenSpill = updateSpill('prismatic');
 
     const roofMeshes = [], nonStageMeshes = [], pickableMeshes = [], horizonMeshes = [];
     const heroScreenMeshes = [], wingScreenMeshes = [], ballroomSideVertMeshes = [], v11bSideRibbonMeshes = [];
@@ -1622,6 +1686,7 @@
 
     const currentScheme = 'v11b';
     let currentSlideIdx = 0;
+    let beniFollow = false;
     let currentIZ1Scheme = 'a';
     let currentWingStyle = 'burst';
     let currentSeating = '1v3';
@@ -1686,7 +1751,7 @@
       }
 
       for (const attrName of Object.keys(g.attributes)) {
-        if (attrName !== 'position' && attrName !== 'normal' && attrName !== 'uv') {
+        if (!['position','normal','uv','uv1'].includes(attrName)) {
           g.deleteAttribute(attrName);
         }
       }
@@ -1714,7 +1779,7 @@
         if (g.attributes.uv) anyUv = true;
         geoms.push(g);
       }
-      const needsUv = anyUv && !!(targetMat.map || targetMat.emissiveMap || targetMat.roughnessMap || targetMat.alphaMap);
+      const needsUv = anyUv && !!(targetMat.normalMap || targetMat.map || targetMat.emissiveMap || targetMat.roughnessMap || targetMat.alphaMap);
       for (const g of geoms) {
         if (needsUv && !g.attributes.uv) {
           g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
@@ -1746,9 +1811,14 @@
       return manifest;
     });
 
-    loader.load(
-      `./hyatt_lanxiong_11th.glb?v=${TEX_CACHE_TAG}`,
-      async (gltf) => {
+    const modelURL = `./hyatt_lanxiong_11th.glb?v=${TEX_CACHE_TAG}`;
+    const modelCache = 'hyatt-v11b-cache-v20261211a';
+    const retryModel = document.getElementById('retry-model');
+    const modelMessage = document.getElementById('loader-msg');
+    let loadingModel = false;
+    retryModel.addEventListener('click', () => startModelLoad(true));
+
+    async function prepareVenue(gltf) {
         await manifestReadyPromise;
         const root = gltf.scene;
         glbRoot = root;
@@ -1761,14 +1831,26 @@
         };
 
         const rawMeshes = [];
-        const contactAoMatrices = [];
+        const roomAO = new Map();
+        const aoAt = (room, position, width, depth) => {
+          const m = new THREE.Matrix4().compose(position,
+            new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0), -Math.PI/2),
+            new THREE.Vector3(width,depth,1));
+          if (!roomAO.has(room)) roomAO.set(room, []);
+          roomAO.get(room).push(m);
+        };
+        const beniGround = [], beniStaticFoot = new THREE.Vector3();
+        optimizerStats.seatContacts=0;
+        optimizerStats.seatTypes={};
+        const sourceMeshes=[];
         const contactAoSeen = new Set();
 
         root.traverse((obj) => {
           if (!obj.isMesh || !obj.geometry || !obj.material) return;
-          rawMeshes.push(obj);
+          sourceMeshes.push(obj);
         });
-        optimizerStats.rawMeshes = rawMeshes.length;
+        optimizerStats.rawMeshes = sourceMeshes.length;
+        for (const mesh of sourceMeshes) rawMeshes.push(...unpackLegacyRooms(mesh));
 
         const configuredMats = new Set();
         const protectItems = [];
@@ -1797,7 +1879,10 @@
           else if (STAGE_KEEP_PREFIXES.some(p => nm.startsWith(p) || hasAncestorPrefix(obj, p))) visGrp = 'stage';
 
           const isRoofCut = ROOF_PREFIXES.some(p => nm.startsWith(p) || hasAncestorPrefix(obj, p));
-          const zoneBucket = getZoneBucket(nm);
+          const zoneBucket = locateRoom(obj);
+          const seat = seatIdentity(obj);
+          const isBeniGround = /^SM_Beni_(?:Ramp|Bump_|JumpBlock|RubberMat)/.test(nm) || hasAncestorPrefix(obj,'SM_Beni_RubberMat');
+          if(hasAncestorPrefix(obj,'SM_Beni_Robot_02')) obj.getWorldPosition(beniStaticFoot);
 
           const isBeniRobotDynamic = nm.startsWith('SM_Beni_Robot_01') || hasAncestorPrefix(obj, 'SM_Beni_Robot_01');
           const isMagFrontGlass = nm.startsWith('SM_Foyer_MagFrontGlass') || hasAncestorPrefix(obj, 'SM_Foyer_MagFrontGlass') || mname.includes('MagFrontGlass');
@@ -1815,13 +1900,14 @@
               side: THREE.DoubleSide,
               toneMapped: false,
             });
+            acrylicInk(glassMat);
             glassMat.name = mname || 'M_Foyer_MagFrontGlass';
             obj.material = glassMat;
             obj.renderOrder = 4;
             foyerMagFrontGlassMeshes.push(obj);
             screenSlotUrl = `./chapters/mag_cover_front_prismatic.png`;
             isScreen = true;
-          } else if (mname.includes('M_Hero_LED') || (hasAncestorPrefix(obj, 'Hero_LED') && (mname.includes('LED') || nm.includes('Hero_LED')))) {
+          } else if (mname.includes('M_Hero_LED') || (hasAncestorPrefix(obj, 'Hero_LED') && mname !== 'M_LED_CabinetBack' && nm.includes('Hero_LED'))) {
             cloneMatUnique(obj);
             heroScreenMeshes.push(obj);
             screenSlotUrl = `./chapters/kv_prismatic_main.webp`;
@@ -1829,14 +1915,14 @@
           } else if (nm === 'IZ1A_LED_Screen' || mname === 'M_IZ1A_LED_Screen') {
             cloneMatUnique(obj);
             iz1aScreenMeshes.push(obj);
-            screenSlotUrl = `./chapters/kv_prismatic_main.webp`;
+            screenSlotUrl = `./chapters/kv_prismatic_iz1a_led.webp`;
             isScreen = true;
           } else if (nm === 'IZ1B_LED_BuzzWall' || mname === 'M_IZ1B_BuzzWall') {
             cloneMatUnique(obj);
             iz1bBuzzWallMeshes.push(obj);
             screenSlotUrl = `./chapters/kv_prismatic_buzzwall.webp`;
             isScreen = true;
-          } else if (mname.startsWith('M_V11B_SoftLED_') || /V11B_([LR])_Wing([1-4]).*SoftLED/i.test(nm)) {
+          } else if (mname !== 'M_LED_CabinetBack' && (mname.startsWith('M_V11B_SoftLED_') || /V11B_([LR])_Wing([1-4]).*SoftLED/i.test(nm))) {
             const mWing = nm.match(/V11B_([LR])_Wing([1-4]).*SoftLED/i);
             const tag = mname.startsWith('M_V11B_SoftLED_')
               ? mname.replace('M_V11B_SoftLED_', '').slice(0, 2)
@@ -1919,17 +2005,22 @@
             const emb = obj.material.emissiveMap || obj.material.map;
             if (emb && screenSlotUrl) registerEmbeddedPrismatic(screenSlotUrl, emb);
             const ledGain = isSideVert ? 0.90 : 0.96;
-            const ledMat = new THREE.MeshBasicMaterial({
+            const isPrint = /BuzzWall|Foyer_Totem_/.test(mname);
+            const ledMat = isPrint ? new THREE.MeshStandardMaterial({
+              map:emb || null, emissiveMap:emb || null, emissive:'#ffffff',
+              emissiveIntensity:mname.includes('BuzzWall') ? .39 : .65, roughness:.56, metalness:0,
+            }) : new THREE.MeshBasicMaterial({
               map: emb || null,
               color: new THREE.Color().setScalar(ledGain),
               toneMapped: false,
             });
+            if (isPrint) ledMat.userData.printGain = mname.includes('BuzzWall') ? .39 : .65;
             ledMat.name = mname || 'M_PureLED_Screen';
             obj.material = ledMat;
           }
 
-          if (nm === 'SM_Beni_RubberMat' || nm.startsWith('SM_Beni_RubberMat_') || mname === 'M_Beni_RubberMat') beniMatMeshes.push(obj);
-          if (nm === 'SM_Beni_Plaque' || nm.startsWith('SM_Beni_Plaque_') || mname === 'M_Beni_Plaque') beniPlaqueMeshes.push(obj);
+          if (mname === 'M_Beni_RubberMat') beniMatMeshes.push(obj);
+          if (mname === 'M_Beni_Plaque') beniPlaqueMeshes.push(obj);
 
           // Theme-recolorable & special materials
           if (nm.startsWith('SM_HaloRing_') && nm.includes('_GlowRing')) {
@@ -1958,7 +2049,7 @@
               overheadHeroLensMats.push(lensMat);
             }
             obj.material = sharedSpecialMats.get('overheadHeroLens');
-            if (nm.includes('Backlight_Bar') && nm.includes('LensGlow')) {
+            if (obj.userData.fixtureCenters || (nm.includes('Backlight_Bar') && nm.includes('LensGlow'))) {
               realOverheadLensEntries.push({ mesh: obj, visGrp });
             }
           } else if (mname.includes('StageWash_LensGlow') || nm.includes('SM_StageWash_Lens_')) {
@@ -1983,26 +2074,23 @@
             obj.material.emissive = new THREE.Color('#ffb868');
             obj.material.emissiveIntensity = 0.14;
             if (!leafChandelierMats.includes(obj.material)) leafChandelierMats.push(obj.material);
-          } else if (nm.includes('Stage_Deck') || mname.includes('Stage_WarmObsidianSatin') || mname.includes('PianoLacquer')) {
+          } else if (nm === 'Stage_Deck') {
             if (!sharedSpecialMats.has('stageObsidianPBR')) {
               const pbrMat = new THREE.MeshPhysicalMaterial({
                 color: new THREE.Color('#070a12'),
-                roughness: 0.06,
-                metalness: 0.28,
-                clearcoat: 1.0,
-                clearcoatRoughness: 0.04,
-                reflectivity: 1.0,
-                envMapIntensity: 1.65,
+                roughness:.15, metalness:.04, clearcoat:.90, clearcoatRoughness:.11,
+                reflectivity:.50, envMapIntensity:.84, envMap:scene.environment,
               });
               pbrMat.name = 'M_Stage_ObsidianLacquer';
               sharedSpecialMats.set('stageObsidianPBR', pbrMat);
+              installScreenReflection(pbrMat,obj.geometry);
               stageObsidianMats.push(pbrMat);
             }
             obj.material = sharedSpecialMats.get('stageObsidianPBR');
           }
 
           // Upgrade standard materials once
-          const mat = obj.material;
+          let mat = obj.material;
           if (!isScreen && !configuredMats.has(mat.uuid)) {
             configuredMats.add(mat.uuid);
             if (!mat.map && mat.color) {
@@ -2041,9 +2129,6 @@
               if (mat.emissive) mat.emissive.set('#000000');
               mat.emissiveIntensity = 0.0;
               mat.metalness = 0.58; mat.roughness = 0.56; mat.envMapIntensity = 0.38;
-            }
-            if (mat.normalMap || mat.bumpMap) {
-              mat.normalMap = null; mat.bumpMap = null;
             }
             if (typeof mat.roughness === 'number') {
               mat.roughness = Math.max(0.05, mat.roughness);
@@ -2096,23 +2181,31 @@
             mat.needsUpdate = true;
           }
 
+          if (!isScreen && nm !== 'Stage_Deck') {
+            finishMaterial(obj, mname, zoneBucket);
+            mat=obj.material;
+            addDetailUV(obj);
+          }
           if (nm.startsWith('SM_Atrium_GlassWall_') || (mname.includes('Glass') && !mname.includes('Reeded') && !mname.includes('Fluted') && !mname.includes('TowerGlass') && !mname.includes('CarGlass') && !isMagFrontGlass)) {
             obj.renderOrder = 1;
           }
 
-          if (nm.startsWith('SM_Seat_') || (nm.includes('HighTop') && nm.includes('Base')) || nm.match(/SM_Foyer_Totem\d{1,2}_Plinth/)) {
-            const wp = new THREE.Vector3();
-            obj.getWorldPosition(wp);
-            const key = `${Math.round(wp.x * 10)}_${Math.round(wp.z * 10)}`;
-            if (!contactAoSeen.has(key)) {
-              contactAoSeen.add(key);
-              const sz = nm.includes('HighTop') ? 0.82 : (nm.includes('Totem') ? 0.95 : 0.54);
-              const yPlane = wp.y < -1.5 ? -4.495 : 0.004;
-              contactAoMatrices.push(new THREE.Matrix4().compose(
-                new THREE.Vector3(wp.x, yPlane, wp.z),
-                new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2),
-                new THREE.Vector3(sz, sz, 1)
-              ));
+          if (seat || (nm.includes('HighTop') && nm.includes('Base')) || /SM_Foyer_Totem\d{1,2}_Plinth/.test(nm)) {
+            const origin = seat ? seat.node : obj;
+            if (!contactAoSeen.has(origin.uuid)) {
+              contactAoSeen.add(origin.uuid);
+              const bbox=new THREE.Box3().setFromObject(origin);
+              const foot=bbox.getCenter(new THREE.Vector3());
+              foot.y=bbox.min.y+.004;
+              const size=bbox.getSize(new THREE.Vector3());
+              aoAt(zoneBucket,foot,Math.max(.50,size.x*1.16),Math.max(.50,size.z*1.16));
+              if (seat) {
+                optimizerStats.seatContacts++;
+                const meshId = gltf.parser.associations.get(obj)?.meshes ?? gltf.parser.associations.get(seat.node)?.meshes;
+                const assetName = gltf.parser.json.meshes[meshId]?.name || obj.name;
+                const type = assetName.match(/Seat_(Conference|VIPSofa|Companion|Wheelchair)/)?.[1] || 'Other';
+                optimizerStats.seatTypes[type]=(optimizerStats.seatTypes[type]||0)+1;
+              }
             }
           }
 
@@ -2134,7 +2227,7 @@
             isScreen ||
             isHumanNode ||
             isRealOpticalLens ||
-            isBeniRobotDynamic ||
+            isBeniRobotDynamic || isBeniGround ||
             isMagFrontGlass ||
             nm.startsWith('SM_Atrium_GlassWall_') ||
             nm.startsWith('SM_Ext_HuangpuRiver') ||
@@ -2145,11 +2238,11 @@
           );
 
           if (isProtectedNode) {
-            protectItems.push({ mesh: obj, visGrp, isRoofCut, zoneBucket, nm, isHumanNode, isBeniRobotDynamic });
+            protectItems.push({ mesh: obj, visGrp, isRoofCut, zoneBucket, nm, isHumanNode, isBeniRobotDynamic, isBeniGround });
           } else if (nm.startsWith('SM_Seat_') || !isRoofCut) {
-            const instKey = `${obj.geometry.uuid}|${mat.uuid}|${visGrp}|${isRoofCut ? 1 : 0}`;
+            const instKey = `${zoneBucket}|${seat?.segment ?? ''}|${obj.geometry.uuid}|${mat.uuid}|${visGrp}|${isRoofCut ? 1 : 0}`;
             if (!instanceBuckets.has(instKey)) {
-              instanceBuckets.set(instKey, { geo: obj.geometry, mat, visGrp, isRoofCut, zoneBucket, items: [] });
+              instanceBuckets.set(instKey, { geo: obj.geometry, mat, visGrp, isRoofCut, zoneBucket, seat: Boolean(seat), items: [] });
             }
             instanceBuckets.get(instKey).items.push({ mesh: obj, visGrp, isRoofCut, zoneBucket, nm });
           } else {
@@ -2157,9 +2250,10 @@
           }
         }
 
-        const registerObject = (obj, { visGrp, isRoofCut, isRiver, isHorizon, isPickable }) => {
+        const registerObject = (obj, { visGrp, isRoofCut, zoneBucket, isRiver, isHorizon, isPickable }) => {
           obj.matrixAutoUpdate = false;
           obj.updateMatrix();
+          venueRooms.add(obj,zoneBucket);
           if (visGrp === 'v11b') schemeObjects.v11b.push(obj);
           else if (visGrp === 'iz1a') iz1SchemeObjects.a.push(obj);
           else if (visGrp === 'iz1b') iz1SchemeObjects.b.push(obj);
@@ -2176,6 +2270,7 @@
 
         const optRoot = new THREE.Group();
         optRoot.name = 'OptimizedVenueRoot';
+        venueRooms=new VenueRooms(optRoot);
 
         const sanitizeGeoNormals = (geo) => {
           if (!geo || !geo.attributes.normal) return;
@@ -2214,13 +2309,14 @@
           obj.position.set(0, 0, 0); obj.rotation.set(0, 0, 0); obj.scale.set(1, 1, 1);
           obj.applyMatrix4(worldMat);
 
+          if (p.isBeniGround) beniGround.push(obj);
           if (p.isBeniRobotDynamic) {
             beniDynamicItems.push(obj);
             continue;
           }
 
           if (p.isHumanNode && hKey) {
-            if (!humanGroups.has(hKey)) humanGroups.set(hKey, { key: hKey, visGrp: p.visGrp, items: [] });
+            if (!humanGroups.has(hKey)) humanGroups.set(hKey, { key: hKey, visGrp: p.visGrp, zone: p.zoneBucket, items: [] });
             humanGroups.get(hKey).items.push({ obj, p });
             continue;
           }
@@ -2257,7 +2353,7 @@
           const beniPivot = new THREE.Group();
           beniPivot.name = 'AnimBeniRobot_01';
           beniPivot.position.copy(beniFoot);
-          scene.add(beniPivot);
+          venueRooms.add(beniPivot,'corridor');
           for (const bm of beniDynamicItems) {
             bm.position.sub(beniFoot);
             bm.castShadow = true;
@@ -2287,7 +2383,7 @@
           const pivot = new THREE.Group();
           pivot.name = `AnimHuman_${hKey}`;
           pivot.position.copy(footPos);
-          optRoot.add(pivot);
+          venueRooms.add(pivot,hg.zone);
           const isStageHuman = hKey.startsWith('Stage_');
           const isSeatedHuman = hKey.startsWith('Stage_1v');
           for (const it of hg.items) {
@@ -2319,12 +2415,12 @@
 
         // Auto-Instancing
         for (const [, bkt] of instanceBuckets.entries()) {
-          const forceInstance = bkt.items.some(it => it.nm.startsWith('SM_Seat_'));
+          const forceInstance = bkt.seat;
           const vtxCount = bkt.geo.attributes.position ? bkt.geo.attributes.position.count : 0;
           if (forceInstance || (bkt.items.length >= 16 && vtxCount >= 400)) {
             sanitizeGeoNormals(bkt.geo);
             const im = new THREE.InstancedMesh(bkt.geo, bkt.mat, bkt.items.length);
-            im.name = `Instanced_${bkt.visGrp}_${bkt.items[0].nm.slice(0, 20)}`;
+            im.name = `Instanced_${bkt.zoneBucket}_${bkt.visGrp}_${bkt.items[0].nm.slice(0, 20)}`;
             bkt.items.forEach((it, idx) => {
               im.setMatrixAt(idx, it.mesh.matrixWorld);
               if (it.mesh.parent) it.mesh.parent.remove(it.mesh);
@@ -2358,7 +2454,7 @@
           const em = mat.emissive;
           const isEm = em && (em.r > 0.001 || em.g > 0.001 || em.b > 0.001) && (mat.emissiveIntensity !== 0);
           const isTransp = mat.transparent || mat.opacity < 0.99;
-          const isSpecial = (
+          const isSpecial = (mat.userData.keepPBR || mat.transmission>0 ||
             mname.includes('LeafPaper') || mname.includes('B1_HotelCove') ||
             mname.includes('StepLED') || mname.includes('SideVertHalo') ||
             mname.includes('StageWash_LensGlow') ||
@@ -2415,7 +2511,7 @@
             matKey = `exact_${mat.uuid}`;
           }
 
-          const bKey = `${item.visGrp}|${item.isRoofCut ? 1 : 0}|${matKey}`;
+          const bKey = `${item.zoneBucket}|${item.visGrp}|${item.isRoofCut ? 1 : 0}|${matKey}`;
           if (!mergeBuckets.has(bKey)) {
             mergeBuckets.set(bKey, {
               visGrp: item.visGrp, isRoofCut: item.isRoofCut, zoneBucket: item.zoneBucket,
@@ -2473,67 +2569,44 @@
           }
         }
 
-        contactAoMatrices.push(new THREE.Matrix4().compose(
-          b2t(-10.8, -32.0, 0.026),
-          new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2),
-          new THREE.Vector3(3.4, 3.4, 1)
-        ));
-        if (contactAoMatrices.length > 0) {
-          const aoGeo = new THREE.PlaneGeometry(1, 1);
-          const aoMat = new THREE.MeshBasicMaterial({
-            map: makeContactAoTexture(), transparent: true, depthWrite: false,
-            polygonOffset: true, polygonOffsetFactor: -1,
-          });
-          const aoIM = new THREE.InstancedMesh(aoGeo, aoMat, contactAoMatrices.length);
-          aoIM.name = 'Instanced_ContactAO';
-          aoIM.renderOrder = 1;
-          contactAoMatrices.forEach((m, i) => aoIM.setMatrixAt(i, m));
-          aoIM.instanceMatrix.needsUpdate = true;
-          aoIM.matrixAutoUpdate = false; aoIM.updateMatrix();
-          optRoot.add(aoIM);
-          nonStageMeshes.push(aoIM);
+        aoAt('lobby',b2t(-10.8,-32,.026),3.4,3.4);
+        const aoTexture=makeContactAoTexture();
+        const aoMat=new THREE.MeshBasicMaterial({map:aoTexture,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
+        const aoGeo=new THREE.PlaneGeometry(1,1);
+        for (const [room, matrices] of roomAO) {
+          const im=new THREE.InstancedMesh(aoGeo,aoMat,matrices.length);
+          im.name='Instanced_ContactAO_'+room;
+          im.renderOrder=1;
+          matrices.forEach((m,i)=>im.setMatrixAt(i,m));
+          im.computeBoundingSphere();
+          venueRooms.add(im,room);
+          nonStageMeshes.push(im);
         }
-
-        // Real overhead optical halos (16x Backlight_Bar_00..15_LensGlow)
-        if (realOverheadLensEntries.length > 0) {
-          const ohHaloGeo = new THREE.PlaneGeometry(0.56, 0.14);
-          const audCenter = b2t(18.0, 0.0, 1.6);
-          for (const entry of realOverheadLensEntries) {
-            entry.mesh.updateMatrixWorld(true);
-            const b = new THREE.Box3().setFromObject(entry.mesh);
-            const c = new THREE.Vector3();
-            b.getCenter(c);
-            const dir = audCenter.clone().sub(c).normalize();
-            const halo = new THREE.Mesh(ohHaloGeo, lampHaloMat);
-            halo.position.copy(c).addScaledVector(dir, 0.032);
-            halo.lookAt(audCenter);
-            overheadHeroFixtureGroup.add(halo);
-            if (entry.visGrp === 'v11b') schemeObjects.v11b.push(halo);
-          }
+        const rotor=activeManifest.beniRamp.rot;
+        if (beniGround.length && beniDynamicState) {
+          syncBeniContacts=createWheelContacts(beniGround,aoTexture,venueRooms.groups.corridor);
+          const staticContacts=createWheelContacts(beniGround,aoTexture,venueRooms.groups.corridor);
+          optRoot.updateMatrixWorld(true);
+          staticContacts(beniStaticFoot, rotor);
         }
-
-        // Side-wall optical lens-bloom halos
-        if (sideWashLensMeshes.length > 0) {
-          const swHaloGeo = new THREE.PlaneGeometry(0.42, 0.42);
-          const swHaloMat = new THREE.MeshBasicMaterial({
-            map: makeLampHaloTex(),
-            color: new THREE.Color(2.25, 2.00, 1.65),
-            transparent: true, opacity: 0.90, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
-            toneMapped: false,
+        const opticalCenters=[];
+        for (const e of realOverheadLensEntries) {
+          const centers=e.mesh.userData.fixtureCenters;
+          if(centers) opticalCenters.push(...centers);
+          else opticalCenters.push(new THREE.Box3().setFromObject(e.mesh).getCenter(new THREE.Vector3()));
+        }
+        instancedHalos(overheadHeroFixtureGroup,new THREE.PlaneGeometry(.56,.14),lampHaloMat,opticalCenters,b2t(18,0,1.6),.032);
+        hotelBeams=buildBeams(opticalCenters,overheadHeroFixtureGroup);
+        optimizerStats.overheadLenses=opticalCenters.length;
+        if(sideWashLensMeshes.length) {
+          const swMat=new THREE.MeshBasicMaterial({
+            map:makeLampHaloTex(),color:new THREE.Color(2.25,2,1.65),transparent:true,opacity:.74,
+            blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,toneMapped:false,
           });
-          washLensMats.push(swHaloMat);
-          const stageAimThree = b2t(5.2, 0.0, 1.35);
-          for (const lensMesh of sideWashLensMeshes) {
-            lensMesh.updateMatrixWorld(true);
-            const b = new THREE.Box3().setFromObject(lensMesh);
-            const c = new THREE.Vector3();
-            b.getCenter(c);
-            const dir = stageAimThree.clone().sub(c).normalize();
-            const halo = new THREE.Mesh(swHaloGeo, swHaloMat);
-            halo.position.copy(c).addScaledVector(dir, 0.035);
-            halo.lookAt(stageAimThree);
-            sideWashFixtureGroup.add(halo);
-          }
+          washLensMats.push(swMat);
+          const centers=sideWashLensMeshes.map(m=>new THREE.Box3().setFromObject(m).getCenter(new THREE.Vector3()));
+          optimizerStats.sideWashHalos = centers.length;
+          instancedHalos(sideWashFixtureGroup,new THREE.PlaneGeometry(.42,.42),swMat,centers,b2t(5.2,0,1.35),.035);
         }
 
         glbRoot = optRoot;
@@ -2547,40 +2620,70 @@
         rebuildObstacles();
         markShadowsDirty();
 
-        firstInteractiveMs = Math.round(performance.now() - navStartMs);
         document.getElementById('loader-bar').style.width = '100%';
         setTimeout(() => {
           const el = document.getElementById('loader');
-          if (el) { el.style.opacity = '0'; setTimeout(() => el.remove(), 360); }
+          if (el) { el.style.opacity = '0'; el.style.pointerEvents = 'none'; firstInteractiveMs = Math.round(performance.now()); setTimeout(() => el.remove(), 360); }
         }, 120);
 
         goToSlide(0, true);
-        // Zone-priority progressive texture upgrade: keep exterior first frame 100% unblocked,
-        // then politely prefetch indoor 4K textures one zone at a time (instant priority interrupt on zone click)
-        requestAnimationFrame(() => setTimeout(() => {
-          scheduleIdleZonePrefetch(currentKV);
-        }, 280));
+        if (firstUncontrolledVisit && window.isSecureContext) {
+          navigator.serviceWorker.ready.then(registration => {
+            const visited = performance.getEntriesByType('resource').map(entry => entry.name)
+              .filter(name => name.startsWith(location.origin + '/'));
+            registration.active?.postMessage({ type: 'prime-first-visit', urls: visited });
+          });
+        }
         window.__viewerDebug = {
           THREE, scene, camera, controls, renderer,
           glbRoot, AREAS, SLIDES, goToSlide, goToArea, nextSlide, prevSlide,
           setKV, setIZ1Scheme, setSeating, setWingStyle, setRoofCut, toggleOverviewMode,
           setWallLess, roofMeshes, optimizerStats, activeManifest,
         };
-      },
-      (xhr) => {
-        if (xhr.loaded) glbBytesLoaded = xhr.loaded;
-        if (xhr.total) {
-          glbBytesLoaded = xhr.total;
-          const pct = Math.min(95, Math.round((xhr.loaded / xhr.total) * 100));
-          document.getElementById('loader-bar').style.width = pct + '%';
-          document.getElementById('loader-msg').textContent = `正在极速加载 1:1 实景模型... ${pct}%`;
+    }
+
+    function updateModelProgress(xhr) {
+      if (xhr.loaded) glbBytesLoaded = xhr.loaded;
+      if (!xhr.total) return;
+      glbBytesLoaded = xhr.total;
+      const pct = Math.min(95, Math.round(xhr.loaded / xhr.total * 100));
+      document.getElementById('loader-bar').style.width = pct + '%';
+      modelMessage.textContent = `正在加载展厅模型… ${pct}%`;
+    }
+
+    async function startModelLoad(refresh = false) {
+      if (loadingModel) return;
+      loadingModel = true;
+      retryModel.hidden = true;
+      modelMessage.textContent = '正在加载展厅模型…';
+      try {
+        let gltf;
+        if (refresh) {
+          const response = await fetch(modelURL, { cache: 'reload' });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const bytes = await response.arrayBuffer();
+          glbBytesLoaded = bytes.byteLength;
+          gltf = await loader.parseAsync(bytes, new URL('.', location.href).href);
+        } else {
+          gltf = await loader.loadAsync(modelURL, updateModelProgress);
         }
-      },
-      (err) => {
-        document.getElementById('loader-msg').textContent = '模型加载失败：请通过本地 HTTP 服务打开 (http://127.0.0.1:8766/index.html)';
-        console.error(err);
+        await prepareVenue(gltf);
+      } catch (err) {
+        let cacheState = '此浏览器无法读取缓存';
+        try {
+          if ('caches' in window) {
+            const hasModel = await caches.has(modelCache) && await (await caches.open(modelCache)).match(modelURL);
+            cacheState = hasModel ? '本版本已有模型缓存' : '本版本尚无模型缓存';
+          }
+        } catch { /* Private browsing may limit Cache Storage. */ }
+        modelMessage.textContent = `模型加载失败 · ${navigator.onLine ? '网络已连接' : '设备离线'} · ${cacheState} · ${TEX_CACHE_TAG}`;
+        retryModel.hidden = false;
+        console.warn('展厅模型加载失败', err);
+      } finally {
+        loadingModel = false;
       }
-    );
+    }
+    startModelLoad();
 
     // =========================================================================
     // 6. SHOWCASE SLIDE ENGINE, IZ1 A/B SWITCH & STATE MANAGEMENT
@@ -2599,6 +2702,7 @@
     function scaledVec(v) { return v.clone().multiplyScalar(spatialScale); }
 
     function stopAllAuto() {
+      beniFollow = false;
       anim = null;
       if (arrivalTour) stopArrivalTour();
       if (orbit360) stopOrbit360();
@@ -2676,7 +2780,6 @@
     function flyTo(posT, tgtT, zone = 'overview', title = '', desc = '', opts = {}) {
       stopAllAuto();
       currentZone = zone;
-      if (glbRoot) ensureZoneKVLoaded(zone, currentKV);
       const isOverview = Boolean(opts.overview || zone === 'overview');
       setOverviewUI(isOverview);
       camera.fov = LOCKED_FOV;
@@ -2689,6 +2792,7 @@
       else if (zone === 'exterior' || zone === 'cocktail' || isOverview) setWallLess(false, { keepView: true });
 
       applyZoneLightIsolation(zone);
+      if (glbRoot) ensureZoneKVLoaded(zone);
 
       if (opts.pinMode) activePinMode = opts.pinMode;
       else activePinMode = (zone === 'exterior' ? 'geo' : (zone === 'overview' ? 'complex' : 'none'));
@@ -2744,7 +2848,8 @@
         btn.classList.toggle('active', aIdx === s.areaIdx);
       });
 
-      const numStr = String(safeIdx + 1).padStart(2, '0');
+      document.getElementById('area-select').value = String(s.areaIdx);
+      const numStr = String(slideOrder.indexOf(safeIdx) + 1).padStart(2, '0');
       const cntEl = document.getElementById('slide-counter');
       if (cntEl) cntEl.innerHTML = `<b>${numStr}</b>/${total} · ${s.short}`;
 
@@ -2755,6 +2860,8 @@
     }
 
     function goToSlide(idx, instant = false) {
+      if (!Number.isInteger(idx)) return;
+      if (walkerMode.active) exitWalkerMode(true);
       const safeIdx = syncHudSlideState(idx);
       const s = SLIDES[safeIdx];
       if (!s) return;
@@ -2766,14 +2873,15 @@
 
       // Keep wallLessMode if already toggled ON and target slide supports wallLessMode
       const nextWallLess = s.wallLessAllowed ? wallLessMode : false;
-      ensureZoneKVLoaded(s.zone, currentKV);
-      flyTo(s.pos, s.tgt, s.zone, '', '', {
+      const portrait = camera.aspect < 0.74 && s.portraitPos && s.portraitTgt;
+      flyTo(portrait ? s.portraitPos : s.pos, portrait ? s.portraitTgt : s.tgt, s.zone, '', '', {
         roofCut: s.roofCut,
         wallLess: nextWallLess,
         pinMode: s.pinMode,
         overview: Boolean(s.overview),
         instant,
       });
+      beniFollow = s.code === '04B';
       updateBrandSub();
     }
     window.goToSlide = goToSlide;
@@ -2788,8 +2896,13 @@
         goToSlide(area.slideIds[0]);
       }
     }
-    const nextSlide = () => goToSlide(currentSlideIdx + 1);
-    const prevSlide = () => goToSlide(currentSlideIdx - 1);
+    const slideOrder = AREAS.flatMap(area => area.slideIds);
+    function advanceSlide(step) {
+      const cursor = slideOrder.indexOf(currentSlideIdx);
+      goToSlide(slideOrder[(cursor + step + slideOrder.length) % slideOrder.length]);
+    }
+    const nextSlide = () => advanceSlide(1);
+    const prevSlide = () => advanceSlide(-1);
     const goToStop = (idx, instant = false) => {
       if (idx >= 0 && idx < AREAS.length) goToSlide(AREAS[idx].slideIds[0], instant);
       else goToSlide(idx, instant);
@@ -2798,7 +2911,7 @@
 
     function toggleOverviewMode(forceState, instant = false) {
       const next = (typeof forceState === 'boolean') ? forceState : !overviewMode;
-      if (next) goToSlide(SLIDES.length - 1, instant);
+      if (next) goToSlide(AREAS.find(a => a.id === 'overview').slideIds[0], instant);
       else goToSlide(10, instant);
     }
 
@@ -2894,7 +3007,7 @@
       });
       // Keep bottom dock & slide counter synced if user switched A/B from drawer while at IZ1
       const targetSlide = currentIZ1Scheme === 'b' ? 5 : 4;
-      if (!walkerMode.active && (currentSlideIdx === 4 || currentSlideIdx === 5) && currentSlideIdx !== targetSlide) {
+      if ((currentSlideIdx === 4 || currentSlideIdx === 5) && currentSlideIdx !== targetSlide) {
         syncHudSlideState(targetSlide);
       }
       rebuildObstacles();
@@ -2926,15 +3039,15 @@
       return c;
     }
 
-    async function applyV11bSideRibbonTextures(kvKey = currentKV, wingStyle = currentWingStyle) {
-      if (!v11bSideRibbonMeshes.length) return;
+    async function applyV11bSideRibbonTextures(kvKey = currentKV, wingStyle = currentWingStyle, seq = kvSeq, styleSeq = wingSeq) {
+      if (!v11bSideRibbonMeshes.length) return true;
       const topKey = wingStyle === 'solid_blue' ? 'prismatic' : (wingStyle === 'solid_arena' ? 'vortex' : kvKey);
       const botKey = kvKey;
       const [topBase, botBase] = await Promise.all([
         loadTexAsync(`./chapters/ribbon_top_${topKey}.webp?v=${TEX_CACHE_TAG}`),
         loadTexAsync(`./chapters/ribbon_bot_${botKey}.webp?v=${TEX_CACHE_TAG}`),
       ]);
-      if (currentKV !== kvKey || currentWingStyle !== wingStyle) return;
+      if (kvSeq !== seq || styleSeq !== wingSeq || currentKV !== kvKey || currentWingStyle !== wingStyle) return false;
       if (topBase) {
         const oldL = ribbonScrollTex.topL, oldR = ribbonScrollTex.topR;
         ribbonScrollTex.topL = makeRepeatingScrollClone(topBase, oldL);
@@ -2955,31 +3068,36 @@
           : (item.side === 'L' ? ribbonScrollTex.botL : ribbonScrollTex.botR);
         if (tex) applyTextureDirect([item.mesh], tex, 0.86);
       }
+      return Boolean(topBase && botBase);
     }
 
-    async function applyWingStyleTextures(wingStyle = currentWingStyle, kvKey = currentKV) {
-      if (!wingScreenMeshes.length) return;
+    async function applyWingStyleTextures(wingStyle = currentWingStyle, kvKey = currentKV, seq = kvSeq, styleSeq = wingSeq) {
+      if (!wingScreenMeshes.length) return true;
       document.querySelectorAll('[data-wing-style]').forEach(b => {
         b.classList.toggle('loading', b.dataset.wingStyle === wingStyle && wingStyle !== 'burst');
       });
-      await Promise.all([
+      const results = await Promise.all([
         ...wingScreenMeshes.map(async ({ mesh, tag }) => {
           const url = getWingTextureUrl(kvKey, tag, wingStyle);
           const tex = await loadTexAsync(url);
-          if (!tex || currentWingStyle !== wingStyle) return;
-          if (wingStyle === 'burst' && currentKV !== kvKey) return;
+          if (!tex || seq !== kvSeq || styleSeq !== wingSeq || currentKV !== kvKey || currentWingStyle !== wingStyle) return false;
           applyTextureDirect([mesh], tex, 0.88);
+          return true;
         }),
-        applyV11bSideRibbonTextures(kvKey, wingStyle),
+        applyV11bSideRibbonTextures(kvKey, wingStyle, seq, styleSeq),
       ]);
+      if (seq !== kvSeq || styleSeq !== wingSeq) return false;
       document.querySelectorAll('[data-wing-style]').forEach(b => b.classList.remove('loading'));
+      return results.every(Boolean);
     }
 
     async function setWingStyle(style) {
+      wingSeq++;
+      zoneKVApplied.delete('ballroom');
       currentWingStyle = WING_STYLES.includes(style) ? style : 'burst';
       updateWingStyleUI();
       updateBrandSub();
-      await applyWingStyleTextures(currentWingStyle, currentKV);
+      if (currentZone === 'ballroom' || currentZone === 'overview' || wallLessMode) return loadZoneKV('ballroom', currentKV);
     }
 
     function setSeating(mode) {
@@ -2995,65 +3113,101 @@
       markShadowsDirty();
     }
 
+    const previewBindings = new Map();
+    let releaseTimer;
+    function rememberPreview(mesh, mat) {
+      if (previewBindings.has(mat)) return;
+      let node = mesh;
+      while (node && !node.userData.room) node = node.parent;
+      const room = node?.userData.room;
+      if (!room) return;
+      previewBindings.set(mat, {
+        zone: room === 'corridor' ? 'foyer' : room,
+        map: mat.map, emissiveMap: mat.emissiveMap,
+      });
+    }
+
+    // The two adjacent public spaces share sight lines. Keep their HD surfaces
+    // when appropriate, and restore the embedded images in distant rooms.
+    function releaseDistantTextures() {
+      clearTimeout(releaseTimer);
+      releaseTimer = setTimeout(() => {
+        if (zoneKVInFlight.size || texInFlight.size) { releaseDistantTextures(); return; }
+        const keep = wallLessMode || overviewMode ? ['lobby', 'foyer', 'ballroom', 'cocktail']
+          : { exterior: ['lobby'], lobby: ['lobby', 'foyer'], foyer: ['foyer', 'lobby', 'ballroom'],
+              ballroom: ['ballroom', 'foyer'], cocktail: ['cocktail', 'lobby'] }[currentZone] || [];
+        const used = new Set();
+        for (const [mat, original] of previewBindings) {
+          if (!keep.includes(original.zone)) {
+            mat.map = original.map;
+            if ('emissiveMap' in mat) mat.emissiveMap = original.emissiveMap;
+            zoneKVApplied.delete(original.zone);
+          }
+          if (mat.map) used.add(mat.map.source);
+          if (mat.emissiveMap) used.add(mat.emissiveMap.source);
+        }
+        if (!keep.includes('ballroom')) {
+          for (const side of Object.keys(ribbonScrollTex)) {
+            ribbonScrollTex[side]?.dispose();
+            ribbonScrollTex[side] = null;
+          }
+        }
+        for (const [url, tex] of texCache) {
+          if (used.has(tex.source)) continue;
+          texCache.delete(url);
+          tex.dispose();
+        }
+      }, 2200);
+    }
+
     function applyTextureDirect(meshes, tex, emissiveIntensity = null) {
       if (!tex || !meshes.length) return;
+      if(meshes===heroScreenMeshes) {
+        screenSpill=updateSpill(currentKV,tex);
+        if(currentZone==='ballroom') applyZoneLightIsolation(currentZone);
+      }
       meshes.forEach(m => {
         const targetMat = (whiteClayMode && origMatMap.has(m)) ? origMatMap.get(m) : m.material;
         if (!targetMat) return;
+        rememberPreview(m, targetMat);
         targetMat.map = tex;
         if ('emissiveMap' in targetMat) targetMat.emissiveMap = tex;
         if (typeof emissiveIntensity === 'number') {
           if (targetMat.isMeshBasicMaterial) {
             targetMat.color.setScalar(emissiveIntensity);
           } else {
-            targetMat.emissiveIntensity = emissiveIntensity;
+            targetMat.emissiveIntensity = emissiveIntensity * (targetMat.userData.printGain ?? 1);
           }
         }
         targetMat.needsUpdate = true;
       });
     }
 
-    const staticExhibitLoaded = { b1Sign: false, beniMat: false, beniPlaque: false };
-    async function loadStaticExhibitTextures(zoneFilter = 'all') {
-      const jobs = [];
-      if ((zoneFilter === 'all' || zoneFilter === 'cocktail') && !staticExhibitLoaded.b1Sign && b1CheckinSignMeshes.length) {
-        staticExhibitLoaded.b1Sign = true;
-        jobs.push(loadTexAsync(`./chapters/b1_checkin_sign.webp?v=${TEX_CACHE_TAG}`).then(tex => {
-          if (tex) applyTextureDirect(b1CheckinSignMeshes, tex, 0.96);
-        }));
-      }
-      if ((zoneFilter === 'all' || zoneFilter === 'foyer') && !staticExhibitLoaded.beniMat && beniMatMeshes.length) {
-        staticExhibitLoaded.beniMat = true;
-        jobs.push(loadTexAsync(`./chapters/beni_track_mat.webp?v=${TEX_CACHE_TAG}`).then(tex => {
-          if (!tex) return;
-          for (const m of beniMatMeshes) {
-            const targetMat = (whiteClayMode && origMatMap.has(m)) ? origMatMap.get(m) : m.material;
-            if (!targetMat) continue;
-            targetMat.map = tex;
-            if (targetMat.emissiveMap) targetMat.emissiveMap = tex;
-            targetMat.needsUpdate = true;
-          }
-        }));
-      }
-      if ((zoneFilter === 'all' || zoneFilter === 'foyer') && !staticExhibitLoaded.beniPlaque && beniPlaqueMeshes.length) {
-        staticExhibitLoaded.beniPlaque = true;
-        jobs.push(loadTexAsync(`./chapters/beni_plaque.webp?v=${TEX_CACHE_TAG}`).then(tex => {
-          if (!tex) return;
-          for (const m of beniPlaqueMeshes) {
-            const targetMat = (whiteClayMode && origMatMap.has(m)) ? origMatMap.get(m) : m.material;
-            if (!targetMat) continue;
-            targetMat.map = tex;
-            if (targetMat.emissiveMap) targetMat.emissiveMap = tex;
-            targetMat.needsUpdate = true;
-          }
-        }));
-      }
-      await Promise.all(jobs);
+    async function loadStaticExhibitTextures(zone) {
+      const items = zone === 'cocktail'
+        ? [[b1CheckinSignMeshes, 'b1_checkin_sign', 0.96]]
+        : [[beniMatMeshes, 'beni_track_mat'], [beniPlaqueMeshes, 'beni_plaque']];
+      const successes = await Promise.all(items.map(async ([meshes, key, gain]) => {
+        if (!meshes.length) return true;
+        const tex = await loadTexAsync(`./chapters/${key}.webp?v=${TEX_CACHE_TAG}`);
+        if (!tex) return false;
+        if (gain) applyTextureDirect(meshes, tex, gain);
+        else for (const mesh of meshes) {
+          const mat = whiteClayMode && origMatMap.has(mesh) ? origMatMap.get(mesh) : mesh.material;
+          rememberPreview(mesh, mat);
+          mat.map = tex;
+          if (mat.emissiveMap) mat.emissiveMap = tex;
+          mat.needsUpdate = true;
+        }
+        return true;
+      }));
+      return successes.every(Boolean);
     }
 
     function applyBallroomTheme(themeKey) {
       const th = THEME_PRESETS[themeKey] || THEME_PRESETS.prismatic_aurora;
       activeThemeKey = themeKey;
+      screenSpill=updateSpill(currentKV);
 
       const cHaloC = new THREE.Color(th.haloC);
       const cHaloS = new THREE.Color(th.haloSide);
@@ -3082,21 +3236,26 @@
       document.querySelectorAll('[data-theme]').forEach(b => b.classList.toggle('active', b.dataset.theme === themeKey));
     }
 
-    // Zone-priority progressive KV texture engine:
-    // Loads ONLY the active visible zone first (~150-250ms), then politely prefetches other zones in idle background.
-    const zoneKVApplied = new Set();
-    let prefetchGen = 0;
+    // A completed stamp belongs to the active theme generation and wing style.
+    const zoneKVApplied = new Map();
+    const zoneKVInFlight = new Map();
+    let kvSeq = 0, wingSeq = 0;
 
     function loadZoneKV(zoneName, safeKey) {
-      const zKey = `${safeKey}:${zoneName}:${zoneName === 'ballroom' ? currentWingStyle : 'std'}`;
-      if (zoneKVApplied.has(zKey)) return Promise.resolve();
+      const seq = kvSeq;
+      const styleGeneration = zoneName === 'ballroom' ? wingSeq : 0;
+      const stamp = `${seq}:${safeKey}:${styleGeneration}`;
+      const taskKey = `${zoneName}:${stamp}`;
+      if (zoneKVApplied.get(zoneName) === stamp) return Promise.resolve(true);
+      if (zoneKVInFlight.has(taskKey)) return zoneKVInFlight.get(taskKey);
+      const current = () => kvSeq === seq && currentKV === safeKey &&
+        (zoneName !== 'ballroom' || styleGeneration === wingSeq);
       const tasks = [];
-      const enqueue = (url, applyFn, fallbackUrl = null) => {
-        tasks.push(loadTexAsync(url).then(async (tex) => {
-          let finalTex = tex;
-          if (!finalTex && fallbackUrl) finalTex = await loadTexAsync(fallbackUrl);
-          if (currentKV !== safeKey || !finalTex) return;
-          applyFn(finalTex);
+      const enqueue = (url, applyFn) => {
+        tasks.push(loadTexAsync(url).then(tex => {
+          if (!tex || !current()) return false;
+          applyFn(tex);
+          return true;
         }));
       };
       const screenEm = 0.98;
@@ -3110,15 +3269,14 @@
         if (lobbyCheckinMeshes.length) enqueue(`./chapters/kv_${safeKey}_checkin_wall.webp?v=${TEX_CACHE_TAG}`, tex => applyTextureDirect(lobbyCheckinMeshes, tex, screenEm));
         if (lobbySteleMeshes.length) enqueue(`./chapters/kv_${safeKey}_stele.webp?v=${TEX_CACHE_TAG}`, tex => applyTextureDirect(lobbySteleMeshes, tex, screenEm));
       } else if (zoneName === 'foyer') {
-        if (iz1aScreenMeshes.length) enqueue(`./chapters/kv_${safeKey}_main.webp?v=${TEX_CACHE_TAG}`, tex => applyTextureDirect(iz1aScreenMeshes, tex, screenEm));
+        if (iz1aScreenMeshes.length) enqueue(`./chapters/kv_${safeKey}_iz1a_led.webp?v=${TEX_CACHE_TAG}`, tex => applyTextureDirect(iz1aScreenMeshes, tex, screenEm));
         if (iz1bBuzzWallMeshes.length) enqueue(`./chapters/kv_${safeKey}_buzzwall.webp?v=${TEX_CACHE_TAG}`, tex => applyTextureDirect(iz1bBuzzWallMeshes, tex, screenEm));
         foyerCheckinZoneMeshes.forEach(({ mesh, idx }) => enqueue(`./chapters/kv_${safeKey}_foyer_checkin_0${idx}.webp?v=${TEX_CACHE_TAG}`, tex => applyTextureDirect([mesh], tex, screenEm)));
         if (foyerVipEntryMeshes.length) enqueue(`./chapters/kv_${safeKey}_foyer_vip.webp?v=${TEX_CACHE_TAG}`, tex => applyTextureDirect(foyerVipEntryMeshes, tex, screenEm));
         if (foyerEndMeshes.length) {
           enqueue(
             `./chapters/kv_${safeKey}_mag_back.webp?v=${TEX_CACHE_TAG}`,
-            tex => applyTextureDirect(foyerEndMeshes, tex, screenEm),
-            `./chapters/kv_${safeKey}_foyer_end.webp?v=${TEX_CACHE_TAG}`
+            tex => applyTextureDirect(foyerEndMeshes, tex, screenEm)
           );
         }
         if (foyerMagFrontGlassMeshes.length) {
@@ -3126,6 +3284,7 @@
             foyerMagFrontGlassMeshes.forEach(m => {
               const targetMat = (whiteClayMode && origMatMap.has(m)) ? origMatMap.get(m) : m.material;
               if (!targetMat) return;
+              rememberPreview(m, targetMat);
               targetMat.map = tex;
               targetMat.transparent = true;
               targetMat.depthWrite = false;
@@ -3144,66 +3303,51 @@
         if (b1WayfindingMeshes.length) {
           enqueue(
             `./chapters/kv_${safeKey}_b1_wayfinding.webp?v=${TEX_CACHE_TAG}`,
-            tex => applyTextureDirect(b1WayfindingMeshes, tex, 0.98),
-            `./chapters/kv_${safeKey}_stele.webp?v=${TEX_CACHE_TAG}`
+            tex => applyTextureDirect(b1WayfindingMeshes, tex, 0.98)
           );
         }
         tasks.push(loadStaticExhibitTextures('cocktail'));
       }
 
-      return Promise.all(tasks).then(() => {
-        if (currentKV === safeKey) zoneKVApplied.add(zKey);
-      });
+      const pending = Promise.all(tasks).then(results => {
+        const complete = current() && results.every(Boolean);
+        if (complete) zoneKVApplied.set(zoneName, stamp);
+        return complete;
+      }).finally(() => zoneKVInFlight.delete(taskKey));
+      zoneKVInFlight.set(taskKey, pending);
+      return pending;
     }
 
     function ensureZoneKVLoaded(zoneName, safeKey = currentKV) {
-      if (!glbRoot || !zoneName || zoneName === 'exterior') return Promise.resolve();
-      if (zoneName === 'overview') {
-        return Promise.all(['lobby', 'ballroom', 'foyer', 'cocktail'].map(z => loadZoneKV(z, safeKey)));
+      releaseDistantTextures();
+      if (!glbRoot || !zoneName || zoneName === 'exterior') return Promise.resolve(true);
+      if (zoneName === 'overview' || wallLessMode) {
+        return Promise.all(['lobby', 'ballroom', 'foyer', 'cocktail'].map(z => loadZoneKV(z, safeKey)))
+          .then(results => results.every(Boolean));
       }
       return loadZoneKV(zoneName, safeKey);
     }
 
-    async function scheduleIdleZonePrefetch(safeKey) {
-      const myGen = ++prefetchGen;
-      const baseOrder = ['lobby', 'ballroom', 'foyer', 'cocktail'];
-      const order = baseOrder.includes(currentZone)
-        ? [currentZone, ...baseOrder.filter(z => z !== currentZone)]
-        : baseOrder;
-      for (const z of order) {
-        if (myGen !== prefetchGen || currentKV !== safeKey) return;
-        await loadZoneKV(z, safeKey);
-        if (myGen !== prefetchGen || currentKV !== safeKey) return;
-        await new Promise(r => setTimeout(r, 140));
-      }
-      if (myGen === prefetchGen && currentKV === safeKey) {
-        kvPromiseCache.set(safeKey, Promise.resolve());
-      }
-    }
-
     async function setKV(kvKey) {
       const safeKey = KV_KEYS.includes(kvKey) ? kvKey : 'prismatic';
-      const cfg = KV_CONFIG[safeKey];
-      const changed = (currentKV !== safeKey);
+      const seq = ++kvSeq;
       currentKV = safeKey;
-      if (changed) zoneKVApplied.clear();
-      document.querySelectorAll('[data-kv]').forEach(b => {
+      const buttons = document.querySelectorAll('[data-kv]');
+      buttons.forEach(b => {
         b.classList.toggle('active', b.dataset.kv === safeKey);
-        b.classList.toggle('loading', b.dataset.kv === safeKey && !kvPromiseCache.has(safeKey));
+        b.classList.toggle('loading', b.dataset.kv === safeKey && currentZone !== 'exterior');
+        b.setAttribute('aria-pressed', String(b.dataset.kv === safeKey));
       });
       updateBrandSub();
-
-      if (autoThemeSync) applyBallroomTheme(cfg.defaultTheme);
-
-      // Immediately upgrade ONLY the currently visible zone (~150-250ms), then prefetch the rest politely!
-      const activeZone = (currentZone && currentZone !== 'exterior') ? currentZone : 'lobby';
-      const activeP = ensureZoneKVLoaded(activeZone, safeKey);
-      await activeP;
-      document.querySelectorAll('[data-kv]').forEach(b => b.classList.remove('loading'));
-      scheduleIdleZonePrefetch(safeKey);
+      if (autoThemeSync) applyBallroomTheme(KV_CONFIG[safeKey].defaultTheme);
+      const complete = await ensureZoneKVLoaded(currentZone, safeKey);
+      if (kvSeq === seq) buttons.forEach(b => b.classList.remove('loading'));
+      return complete && kvSeq === seq;
     }
 
     function applyLightingCue(cue) {
+      if (cue === 'lit') cue = 'day';
+      if (!Object.hasOwn(CUE_PRESETS, cue)) throw new RangeError('未知灯光场景');
       currentCue = cue;
       const isDay = (cue === 'day');
       if (!wallLessMode && !whiteClayMode) {
@@ -3220,12 +3364,14 @@
       const hlBtn = document.getElementById('btn-hotel-lights');
       if (hlBtn) {
         hlBtn.textContent = isDay ? '☀️ 酒店灯：已开' : '🌙 酒店灯：已关';
-        hlBtn.classList.toggle('active', !isDay);
+        hlBtn.classList.toggle('active', isDay);
+        hlBtn.setAttribute('aria-pressed', String(isDay));
       }
       const ctxHlBtn = document.getElementById('btn-ctx-lights');
       if (ctxHlBtn) {
         ctxHlBtn.textContent = isDay ? '☀️ 已开灯' : '💡 开灯效果';
         ctxHlBtn.classList.toggle('active', isDay);
+        ctxHlBtn.setAttribute('aria-pressed', String(isDay));
       }
       document.querySelectorAll('[data-cue]').forEach(b => b.classList.toggle('active', b.dataset.cue === cue));
       updateBrandSub();
@@ -3233,12 +3379,16 @@
     }
 
     function setSpatialScale(newScale) {
+      if (!Number.isFinite(newScale) || newScale <= 0) throw new RangeError('空间比例必须为正数');
       const ratio = newScale / spatialScale;
       spatialScale = newScale;
       if (glbRoot) {
         glbRoot.scale.setScalar(spatialScale);
         glbRoot.updateMatrixWorld(true);
       }
+      for (const group of [overheadHeroFixtureGroup, sideWashFixtureGroup, flowGroup]) group.scale.setScalar(spatialScale);
+      lastFullTarget.multiplyScalar(ratio);
+      applyZoneLightIsolation(currentZone);
       camera.position.multiplyScalar(ratio);
       controls.target.multiplyScalar(ratio);
       controls.update();
@@ -3254,6 +3404,7 @@
       flowGroup.visible = !wallLessMode && (document.getElementById('btn-flow')?.classList.contains('active') ?? true) && overviewMode;
 
       if (wallLessMode) {
+        if (!opts.keepView) ensureZoneKVLoaded('overview');
         activePinMode = 'none';
         skyMat.map = skyTexStudio; skyMat.needsUpdate = true;
         scene.background.set('#080d18'); scene.fog.color.set('#080d18');
@@ -3449,7 +3600,7 @@
         pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
         pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
         raycaster.setFromCamera(pointer, camera);
-        const hits = raycaster.intersectObjects(pickableMeshes, false);
+        const hits = raycaster.intersectObjects(pickableMeshes.filter(visibleFromRoot), false);
         if (hits.length > 0) {
           const bp = t2b(hits[0].point.clone().divideScalar(spatialScale));
           const wDest = findNearestWalkableTarget(bp.x, bp.y, bp.z);
@@ -3474,7 +3625,7 @@
       pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
       pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
-      const hits = raycaster.intersectObjects(pickableMeshes, false);
+      const hits = raycaster.intersectObjects(pickableMeshes.filter(visibleFromRoot), false);
       if (hits.length > 0) {
         const act = resolveHitAction(hits[0]);
         if (act) {
@@ -3532,7 +3683,7 @@
         pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
         pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
         raycaster.setFromCamera(pointer, camera);
-        const hits = raycaster.intersectObjects(pickableMeshes, false);
+        const hits = raycaster.intersectObjects(pickableMeshes.filter(visibleFromRoot), false);
         if (hits.length > 0) {
           const bp = t2b(hits[0].point.clone().divideScalar(spatialScale));
           const wDest = findNearestWalkableTarget(bp.x, bp.y, bp.z);
@@ -3546,7 +3697,7 @@
       pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
       pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
-      const hits = raycaster.intersectObjects(pickableMeshes, false);
+      const hits = raycaster.intersectObjects(pickableMeshes.filter(visibleFromRoot), false);
       if (hits.length > 0) {
         const act = resolveHitAction(hits[0]);
         if (act) { pickTip.classList.remove('show'); act.run(); }
@@ -3560,6 +3711,8 @@
         return;
       }
       if (!isIndoorLookMode()) return;
+      if (beniFollow) syncIndoorLookFromVecs(camera.position, controls.target);
+      beniFollow = false;
       e.preventDefault();
       const step = -Math.sign(e.deltaY) * Math.min(1.4, Math.abs(e.deltaY) * 0.0065);
       const lookDir = new THREE.Vector3().subVectors(controls.target, camera.position);
@@ -3581,6 +3734,7 @@
       if (det && det.zone && det.zone !== currentZone && det.zone !== 'exterior') {
         currentZone = det.zone;
         applyZoneLightIsolation(currentZone);
+        ensureZoneKVLoaded(currentZone);
       }
     }, { passive: false });
 
@@ -4003,7 +4157,9 @@
       const shMat = new THREE.MeshBasicMaterial({ map: makeContactAoTexture(), transparent: true, opacity: 0.72, depthWrite: false });
       const shDisc = new THREE.Mesh(shGeo, shMat);
       shDisc.position.y = 0.015;
-      grp.add(shDisc);
+      shDisc.name = 'ExplorerGroundShadow';
+      shDisc.visible = false;
+      scene.add(shDisc);
 
       scene.add(grp);
 
@@ -4021,14 +4177,14 @@
               root.traverse((ch) => {
                 if (ch.name === 'Icosphere') { ch.visible = false; return; }
                 if (ch.isMesh) {
-                  ch.frustumCulled = false; ch.castShadow = false; ch.receiveShadow = false;
+                  ch.frustumCulled = false; ch.castShadow = false; ch.receiveShadow = true;
                   const mats = Array.isArray(ch.material) ? ch.material : [ch.material];
                   for (const m of mats) {
                     if (!m) continue;
-                    m.roughness = Math.min(0.46, Math.max(0.28, m.roughness ?? 0.38));
+                    m.roughness = 0.52;
                     m.metalness = 0.04; m.envMapIntensity = 0.72;
                     if (m.color && m.name !== 'Black' && m.name !== 'EyeColor') {
-                      m.emissive = m.color.clone(); m.emissiveIntensity = 0.16;
+                      m.emissive = m.color.clone(); m.emissiveIntensity = 0.02;
                     }
                     m.needsUpdate = true;
                   }
@@ -4043,11 +4199,17 @@
                 const clip = findClip(sfx);
                 if (clip) rig.actions[k] = rig.mixer.clipAction(clip);
               }
+              rig.loading = false;
               rig.loaded = true;
               rig.playState('idle', 0.05);
             },
             undefined,
-            (err) => console.error('Failed to load cute_explorer.glb:', err)
+            err => {
+              rig.loading = false;
+              console.warn('探索者加载失败', err);
+              if (walkerMode.active) setWalkerViewMode('1st');
+              document.getElementById('btn-walker-3rd').title = '重新加载蓝色探索者';
+            }
           );
         },
         playState(name, fade = 0.16) {
@@ -4087,7 +4249,6 @@
         },
       };
 
-      rig.loadIfNeeded();
       return rig;
     }
 
@@ -4167,7 +4328,7 @@
       };
       const startId = nearestId(sx, sy, sz);
       const endId = nearestId(tx, ty, tz);
-      if (!startId || !endId) return [{ x: tx, y: ty, z: tz }];
+      if (!startId || !endId) return [];
 
       const dist = new Map([[startId, 0]]);
       const prev = new Map();
@@ -4189,6 +4350,7 @@
           }
         }
       }
+      if (!dist.has(endId)) return [];
       const chain = [];
       let cur = endId;
       while (cur) {
@@ -4206,7 +4368,7 @@
     const walkerMode = {
       active: false, viewMode: '3rd',
       pos: { x: -14.8, y: -32.0, z: 0.0 },
-      facingYaw: 0.35, yaw: 0.35, pitch: 0.18, dist: 3.2,
+      facingYaw: 0.35, yaw: 0.35, pitch: 0.18, dist: 3.78,
       jumpY: 0, jumpVy: 0, walkPhase: 0, speed: 0, path: [],
       savedCamPos: null, savedTarget: null, savedZone: null,
     };
@@ -4224,12 +4386,65 @@
     function setWalkerViewMode(vMode) {
       walkerMode.viewMode = vMode === '1st' ? '1st' : '3rd';
       const is1st = walkerMode.viewMode === '1st';
-      ensureExplorerWalker().grp.visible = walkerMode.active && !is1st;
+      const rig = ensureExplorerWalker();
+      if (walkerMode.active && !is1st) rig.loadIfNeeded();
+      rig.grp.visible = walkerMode.active && !is1st;
+      rig.shDisc.visible = rig.loaded && rig.grp.visible;
       document.getElementById('btn-walker-3rd').classList.toggle('active', !is1st);
       document.getElementById('btn-walker-1st').classList.toggle('active', is1st);
     }
 
-    function teleportWalker(x, y, z, yaw = null) {
+    // Numeric destinations use the same zero-based station index as goToArea.
+    function walkerDestination(args) {
+      if (args.length === 1 && Number.isInteger(args[0])) {
+        const area = args[0];
+        if (area >= 0 && area < WALKER_STOP_SPAWNS.length) return { ...WALKER_STOP_SPAWNS[area], area };
+        throw new RangeError('漫游站点索引越界');
+      }
+      let coords = args;
+      if (args.length === 1 && args[0] && typeof args[0] === 'object') {
+        const p = args[0];
+        coords = Array.isArray(p) ? p : [p.x, p.y, p.z, p.yaw];
+      }
+      const [x, y, z, yaw = null] = coords;
+      if (coords.length < 3 || coords.length > 4 || ![x, y, z].every(Number.isFinite) ||
+          (yaw !== null && !Number.isFinite(yaw))) throw new TypeError('漫游目的地需要有效站点或有限的 x、y、z 坐标及可选朝向');
+      if (!isInWalkableUnion(x, y, z, true, false)) throw new RangeError('坐标超出展厅步行范围');
+      return { x, y, z, yaw };
+    }
+
+    function syncWalkerLocation(preferredArea) {
+      const { x, y, z } = walkerMode.pos;
+      const det = detectZoneAt(x, y, z);
+      if (currentZone !== det.zone) {
+        currentZone = det.zone;
+        applyZoneLightIsolation(currentZone);
+        ensureZoneKVLoaded(currentZone);
+      }
+      let area = preferredArea;
+      const previous = SLIDES[currentSlideIdx]?.areaIdx;
+      if (area == null || area === 10) {
+        let best = Infinity;
+        WALKER_STOP_SPAWNS.slice(0, 10).forEach((sp, i) => {
+          if (sp.zone !== det.zone || (sp.iz1Scheme && sp.iz1Scheme !== currentIZ1Scheme)) return;
+          const distance = Math.hypot(x - sp.x, y - sp.y) - (i === previous ? 0.75 : 0);
+          if (distance < best) { best = distance; area = i; }
+        });
+      }
+      if (area != null && area !== previous) syncHudSlideState(AREAS[area].slideIds[0]);
+      const label = `📍 正在逛 · ${det.label} · ${AREAS[area]?.name || ''}`;
+      const el = document.getElementById('walker-zone-label');
+      if (el.textContent !== label) el.textContent = label;
+    }
+
+    function teleportWalker(...args) {
+      const destination = walkerDestination(args);
+      applyWalkerDestination(destination);
+      return true;
+    }
+
+    function applyWalkerDestination({x, y, z, yaw = null, iz1Scheme, area}) {
+      if (iz1Scheme && iz1Scheme !== currentIZ1Scheme) setIZ1Scheme(iz1Scheme);
       const safe = findNearestWalkableTarget(x, y, z);
       walkerMode.pos.x = safe.x;
       walkerMode.pos.y = safe.y;
@@ -4241,13 +4456,8 @@
         walkerMode.facingYaw = yaw;
         walkerMode.yaw = yaw;
       }
-      const det = detectZoneAt(safe.x, safe.y, safe.z);
-      if (currentZone !== det.zone) {
-        currentZone = det.zone;
-        applyZoneLightIsolation(currentZone);
-      }
-      ensureZoneKVLoaded(det.zone, currentKV);
-      document.getElementById('walker-zone-label').textContent = `📍 正在逛 · ${det.label}`;
+      syncWalkerLocation(area);
+      ensureZoneKVLoaded(currentZone);
     }
 
     function walkToTarget(tx, ty, tz) {
@@ -4255,7 +4465,7 @@
       walkerMode.path = computeMultiFloorPath(walkerMode.pos.x, walkerMode.pos.y, walkerMode.pos.z, tx, ty, tz);
       walkTargetRing.position.copy(scaledVec(b2t(tx, ty, tz + 0.03)));
       walkTargetRing.scale.setScalar(spatialScale);
-      walkTargetRing.visible = true;
+      walkTargetRing.visible = walkerMode.path.length > 0;
     }
 
     function triggerWalkerJump() {
@@ -4263,7 +4473,8 @@
       if (walkerMode.jumpY <= 0.01) walkerMode.jumpVy = 4.6;
     }
 
-    function enterWalkerMode(spawnIdx = null) {
+    function enterWalkerMode(...args) {
+      const destination = walkerDestination(args.length ? args : [SLIDES[currentSlideIdx]?.areaIdx ?? 1]);
       stopAllAuto();
       setOverviewUI(false);
       setWallLess(false, { keepView: true });
@@ -4291,15 +4502,7 @@
         document.getElementById('walker-pad').classList.remove('show');
       }
 
-      let sp = null;
-      if (typeof spawnIdx === 'number' && WALKER_STOP_SPAWNS[spawnIdx]) {
-        sp = WALKER_STOP_SPAWNS[spawnIdx];
-      } else {
-        const activeAreaIdx = (SLIDES[currentSlideIdx]?.areaIdx) ?? 1;
-        sp = WALKER_STOP_SPAWNS[activeAreaIdx] || WALKER_STOP_SPAWNS[1];
-      }
-      if (sp?.iz1Scheme) setIZ1Scheme(sp.iz1Scheme);
-      teleportWalker(sp.x, sp.y, sp.z, sp.yaw);
+      applyWalkerDestination(destination);
       setWalkerViewMode(walkerMode.viewMode);
       ensureExplorerWalker().triggerGreetingWave();
       camera.fov = LOCKED_FOV;
@@ -4311,7 +4514,7 @@
       walkerMode.active = false;
       walkerMode.path = [];
       walkTargetRing.visible = false;
-      if (explorerRig) explorerRig.grp.visible = false;
+      if (explorerRig) { explorerRig.grp.visible = false; explorerRig.shDisc.visible = false; }
       controls.enabled = true;
       document.body.classList.remove('walker-active');
       document.getElementById('btn-walker')?.classList.remove('active');
@@ -4402,21 +4605,17 @@
         if (walkerMode.jumpY <= 0) { walkerMode.jumpY = 0; walkerMode.jumpVy = 0; }
       }
 
-      const det = detectZoneAt(walkerMode.pos.x, walkerMode.pos.y, walkerMode.pos.z);
-      if (det.zone !== currentZone) {
-        currentZone = det.zone;
-        applyZoneLightIsolation(currentZone);
-      }
-      const zLblEl = document.getElementById('walker-zone-label');
-      if (zLblEl) zLblEl.textContent = `📍 正在逛 · ${det.label}`;
+      if (moving) syncWalkerLocation();
 
       const rig = ensureExplorerWalker();
       rig.grp.scale.setScalar(spatialScale);
       rig.grp.position.copy(scaledVec(b2t(walkerMode.pos.x, walkerMode.pos.y, walkerMode.pos.z + walkerMode.jumpY)));
       rig.grp.rotation.y = Math.PI * 0.5 + walkerMode.facingYaw;
       rig.updateAnim(dt, moving, walkerKeys.run, walkerMode.jumpY > 0.05);
-      rig.shDisc.position.y = Math.max(0.015, 0.015 - walkerMode.jumpY);
-      rig.shDisc.scale.setScalar(Math.max(0.45, 1.0 - walkerMode.jumpY * 0.55));
+      rig.shDisc.position.copy(scaledVec(b2t(walkerMode.pos.x, walkerMode.pos.y, walkerMode.pos.z + 0.012)));
+      const contact = Math.max(0.22, 1 - walkerMode.jumpY * 0.88);
+      rig.shDisc.scale.setScalar(spatialScale * (0.55 + 0.45 * contact));
+      rig.shDisc.material.opacity = 0.72 * contact;
 
       if (walkTargetRing.visible) {
         const s = 1.0 + 0.18 * Math.sin(elapsed * 6.0);
@@ -4473,6 +4672,7 @@
           finalCamB.z = Math.max(0.42, finalCamB.z);
           rig.grp.visible = true;
         }
+        rig.shDisc.visible = rig.loaded && rig.grp.visible;
         camera.position.copy(scaledVec(b2t(finalCamB.x, finalCamB.y, finalCamB.z)));
         controls.target.copy(scaledVec(b2t(lookAtB.x, lookAtB.y, lookAtB.z)));
         camera.lookAt(controls.target);
@@ -4554,6 +4754,7 @@
       specs: DIMENSION_SPECS,
       scaledVec,
       getCurrentZone: () => currentZone,
+      getCurrentSlide: () => SLIDES[currentSlideIdx]?.code,
       getCurrentSubZone: () => {
         if (currentZone !== 'cocktail') return null;
         const camB = t2b(camera.position.clone().divideScalar(spatialScale));
@@ -4563,7 +4764,7 @@
       flyToSpec: (sp) => {
         if (sp.iz1Scheme && sp.iz1Scheme !== currentIZ1Scheme) setIZ1Scheme(sp.iz1Scheme);
         if (typeof sp.slideIdx === 'number') goToSlide(sp.slideIdx);
-        else flyTo(b2t(...sp.camB), b2t(...sp.tgtB), sp.zone, `${sp.id} · ${sp.name}`, `${sp.size} | ${sp.px} | ${sp.craft}`);
+        else flyTo(b2t(...sp.camB), b2t(...sp.tgtB), sp.zone, `${sp.id} · ${sp.name}`, [sp.netSize, sp.master, sp.notes].filter(Boolean).join(' · '));
       },
       onToggleWhiteClay: (val) => setWhiteClayMode(val),
       getWhiteClayState: () => whiteClayMode,
@@ -4597,36 +4798,25 @@
     }
 
     const dock = document.getElementById('dock');
+    const areaSelect = document.getElementById('area-select');
+    function selectArea(aIdx) {
+      const area = AREAS[aIdx];
+      if (!area) return;
+      if (walkerMode.active && area.id !== 'overview') {
+        teleportWalker(aIdx);
+        return;
+      }
+      if (walkerMode.active) exitWalkerMode(true);
+      goToArea(aIdx);
+    }
+    areaSelect.addEventListener('change', () => selectArea(Number(areaSelect.value)));
     AREAS.forEach((area, aIdx) => {
+      areaSelect.add(new Option(`${area.num} ${area.name}`, String(aIdx)));
       const btn = document.createElement('button');
       btn.className = 'stop-btn';
       btn.dataset.areaIdx = String(aIdx);
       btn.innerHTML = `<span class="stop-num">${area.num}</span><span>${area.name}</span>`;
-      btn.addEventListener('click', () => {
-        if (walkerMode.active) {
-          if (area.id === 'overview') {
-            exitWalkerMode(true);
-            goToArea(aIdx, false);
-            return;
-          }
-          if (area.iz1Scheme) setIZ1Scheme(area.iz1Scheme);
-          const sp = WALKER_STOP_SPAWNS[aIdx];
-          if (sp) {
-            teleportWalker(sp.x, sp.y, sp.z, sp.yaw);
-            document.querySelectorAll('.stop-btn').forEach((b, i) => b.classList.toggle('active', i === aIdx));
-            const sIdx = area.slideIds[0];
-            const s = SLIDES[sIdx];
-            if (s) {
-              currentSlideIdx = sIdx;
-              const cntEl = document.getElementById('slide-counter');
-              if (cntEl) cntEl.innerHTML = `<b>${String(sIdx + 1).padStart(2, '0')}</b>/${SLIDES.length} · ${s.short}`;
-              updateBrandSub();
-            }
-          }
-          return;
-        }
-        goToArea(aIdx, false);
-      });
+      btn.addEventListener('click', () => selectArea(aIdx));
       dock.appendChild(btn);
     });
 
@@ -4769,11 +4959,21 @@
     document.getElementById('btn-pins').addEventListener('click', togglePinsDisplay);
     document.getElementById('btn-ctx-pins').addEventListener('click', togglePinsDisplay);
 
+    let restoreTimer;
+    function showCleanRestore() {
+      if (!document.body.classList.contains('clean-hud')) return;
+      document.body.classList.remove('restore-idle');
+      clearTimeout(restoreTimer);
+      restoreTimer = setTimeout(() => document.body.classList.add('restore-idle'), 2800);
+    }
+    window.addEventListener('pointermove', showCleanRestore, { passive: true });
+    window.addEventListener('pointerdown', showCleanRestore, { passive: true });
     const toggleClean = (force) => {
       const next = (typeof force === 'boolean') ? force : !document.body.classList.contains('clean-hud');
       document.body.classList.toggle('clean-hud', next);
       document.getElementById('btn-clean')?.classList.toggle('active', next);
-      if (next) setDrawerOpen(false);
+      if (next) { setDrawerOpen(false); showCleanRestore(); }
+      else { clearTimeout(restoreTimer); document.body.classList.remove('restore-idle'); }
     };
     document.getElementById('btn-clean').addEventListener('click', () => toggleClean());
     document.getElementById('restore-hud').addEventListener('click', () => toggleClean(false));
@@ -4801,7 +5001,7 @@
 
     // Keyboard Shortcuts
     window.addEventListener('keydown', (e) => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
       const tag = (e.target && e.target.tagName) || '';
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
@@ -4830,6 +5030,11 @@
       }
 
       if (walkerMode.active) {
+        if (e.code === 'PageDown' || e.code === 'PageUp') {
+          const station = SLIDES[currentSlideIdx].areaIdx;
+          selectArea((station + (e.code === 'PageDown' ? 1 : 9)) % 10);
+          e.preventDefault(); return;
+        }
         if (e.code === 'KeyW' || e.code === 'ArrowUp') { walkerKeys.fwd = true; e.preventDefault(); }
         else if (e.code === 'KeyS' || e.code === 'ArrowDown') { walkerKeys.back = true; e.preventDefault(); }
         else if (e.code === 'KeyA' || e.code === 'ArrowLeft') { walkerKeys.left = true; e.preventDefault(); }
@@ -4871,10 +5076,13 @@
     });
 
     window.addEventListener('resize', () => {
+      const wasPortrait = camera.aspect < 0.74;
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       renderer.setPixelRatio(getLockedDpr());
       renderer.setSize(window.innerWidth, window.innerHeight);
+      if (glbRoot && !walkerMode.active && !wallLessMode && SLIDES[currentSlideIdx]?.portraitPos &&
+          wasPortrait !== (camera.aspect < 0.74)) goToSlide(currentSlideIdx, true);
     });
 
     window.__V4_METRICS__ = {
@@ -4883,7 +5091,7 @@
       activeKV: 'prismatic', scheme: 'v11b', iz1Scheme: 'a', wingStyle: 'burst', seating: '1v3',
       slideIdx: 0, qualityMode: 'silky', overviewMode: false, walkerMode: false,
       dimensionsVisible: false, wallLessMode: false,
-      fov: LOCKED_FOV, optimizer: optimizerStats,
+      fov: LOCKED_FOV, optimizer: optimizerStats, drawCallsScope: 'all-render-passes',
     };
     window.__V5_METRICS__ = window.__V4_METRICS__;
     window.__V6_METRICS__ = window.__V4_METRICS__;
@@ -4906,10 +5114,14 @@
       getWalkerState: () => ({
         active: walkerMode.active, viewMode: walkerMode.viewMode, pos: { ...walkerMode.pos },
         yaw: walkerMode.yaw, facingYaw: walkerMode.facingYaw, pitch: walkerMode.pitch, dist: walkerMode.dist,
+        loaded: explorerRig?.loaded ?? false, loading: explorerRig?.loading ?? false, jumpY: walkerMode.jumpY,
         pathLen: walkerMode.path.length, zone: currentZone, camB: t2b(camera.position.clone().divideScalar(spatialScale)),
       }),
       isIndoorCamValid: (x, y, z, zName) => isIndoorCamValid(x, y, z, zName || currentZone),
       getStats: () => ({
+        version: TEX_CACHE_TAG, cue: currentCue, hotelLightsOn: currentCue === 'day', kvSeq,
+        loadedZones: [...zoneKVApplied.entries()].filter(([,stamp]) => stamp.startsWith(kvSeq + ':')),
+        hdTextures: texCache.size, pendingTextures: texInFlight.size,
         kv: currentKV, iz1Scheme: currentIZ1Scheme, seating: currentSeating, scheme: currentScheme,
         wingStyle: currentWingStyle, theme: activeThemeKey,
         slideIdx: currentSlideIdx, slideCode: SLIDES[currentSlideIdx]?.code,
@@ -4956,7 +5168,7 @@
       if (!allow) return;
       const w = window.innerWidth, h = window.innerHeight;
       for (const p of pinEntries) {
-        const matchKind = (activePinMode === 'geo' && p.kind === 'geo') || (activePinMode === 'complex' && p.kind === 'zone');
+        const matchKind = (activePinMode === 'arrival' && p.kind === 'geo' && p.cls === 'primary') || (activePinMode === 'geo' && p.kind === 'geo') || (activePinMode === 'complex' && p.kind === 'zone');
         if (!matchKind) { p.el.style.display = 'none'; continue; }
         p.el.style.display = 'flex';
         projV.copy(scaledVec(p.pos)).project(camera);
@@ -4994,7 +5206,7 @@
         for (let i = 0; i < flowPulses.length; i++) {
           const p = flowPulses[i];
           const u = (elapsed * p.speed + p.offset) % 1.0;
-          tmpMat.compose(scaledVec(p.curve.getPointAt(u)), tmpQuat.identity(), tmpScale);
+          tmpMat.compose(p.curve.getPointAt(u), tmpQuat.identity(), tmpScale);
           allPulsesIM.setMatrixAt(i, tmpMat);
         }
         allPulsesIM.instanceMatrix.needsUpdate = true;
@@ -5018,8 +5230,9 @@
       }
 
       // Beni All-Terrain Robot smooth undulating ramp cruise + 16cm jump obstacle hop
-      if (beniDynamicState && !whiteClayMode) {
-        updateBeniRobot(beniDynamicState, activeManifest, elapsed, spatialScale);
+      if (beniDynamicState && !whiteClayMode && venueRooms.groups.corridor.visible) {
+        updateBeniRobot(beniDynamicState, activeManifest, elapsed, 1);
+        if (syncBeniContacts) syncBeniContacts(beniDynamicState.pivot.position,activeManifest.beniRamp.rot);
       }
 
       // Living Human Micro-Motions
@@ -5031,7 +5244,7 @@
         const kG = 1.0 - Math.exp(-3.8 * dt);
         for (let i = 0; i < animatedHumans.length; i++) {
           const h = animatedHumans[i];
-          if (!h.pivot.visible) continue;
+          if (!visibleFromRoot(h.pivot)) continue;
           const ph = h.phase;
           const breathY = 1.0 + Math.sin(elapsed * 1.45 + ph) * 0.008;
           h.pivot.scale.set(1.0, breathY, 1.0);
@@ -5067,7 +5280,7 @@
           for (const [p0, p1, lbl, zMode, pMode, tSlideIdx] of TOUR_PHASES) {
             if (u >= p0 && u < p1) {
               document.getElementById('tour-label').textContent = lbl;
-              if (currentZone !== zMode) { currentZone = zMode; applyZoneLightIsolation(zMode); }
+              if (currentZone !== zMode) { currentZone = zMode; applyZoneLightIsolation(zMode); ensureZoneKVLoaded(zMode); }
               activePinMode = pMode;
               if (typeof tSlideIdx === 'number' && arrivalTour.lastSlideIdx !== tSlideIdx) {
                 arrivalTour.lastSlideIdx = syncHudSlideState(tSlideIdx);
@@ -5112,6 +5325,8 @@
             syncIndoorLookFromVecs(camera.position, controls.target);
           }
           if (u >= 1) anim = null;
+        } else if (beniFollow && isIndoorLookMode() && beniDynamicState && !whiteClayMode) {
+          followBeniCamera(camera, controls, beniDynamicState.pivot, spatialScale, dt);
         } else if (isIndoorLookMode()) {
           const kLerp = 1.0 - Math.exp(-14.0 * dt);
           indoorLook.yaw += (indoorLook.targetYaw - indoorLook.yaw) * kLerp;
@@ -5129,6 +5344,8 @@
           applyOrbitAntiClip();
         }
       }
+      if (venueRooms?.update(currentZone,camera,spatialScale,
+        wallLessMode || overviewMode,Boolean(anim || arrivalTour),whiteClayMode)) markShadowsDirty();
       updatePins();
       dimCtrl.update();
 
@@ -5139,6 +5356,7 @@
       m.fps = Math.round(instFps);
       m.avgFps = Math.round(1000 / avgMs);
       m.drawCalls = renderer.info.render.calls;
+      // Legacy consumers read this as the total, including shadow and transmission passes.
       m.sceneDrawCalls = renderer.info.render.calls;
       m.mirrorDrawCalls = 0;
       m.triangles = renderer.info.render.triangles;
@@ -5147,6 +5365,11 @@
       m.glbBytes = glbBytesLoaded;
       m.firstInteractiveMs = firstInteractiveMs;
       m.activeKV = currentKV;
+      m.frameTime = performance.timeOrigin + performance.now();
+      m.cue = currentCue;
+      m.hotelLightsOn = currentCue === 'day';
+      m.zone = currentZone;
+      m.version = TEX_CACHE_TAG;
       m.scheme = currentScheme;
       m.iz1Scheme = currentIZ1Scheme;
       m.wingStyle = currentWingStyle;
@@ -5157,7 +5380,7 @@
       m.wallLessMode = wallLessMode;
       m.dimensionsVisible = dimCtrl.isVisible();
       m.animatedHumans = animatedHumans.length;
-      m.sideWashHalos = sideWashFixtureGroup.children.length;
+      m.sideWashHalos = optimizerStats.sideWashHalos || 0;
       m.walkerMode = walkerMode.active;
       m.fov = camera.fov;
     }

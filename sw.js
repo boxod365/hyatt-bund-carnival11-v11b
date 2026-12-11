@@ -1,65 +1,84 @@
-// Service Worker for V11-B Hyatt Bund Carnival 3D Exhibition
-// Strategy:
-//  - HTML navigation: Network-First (2.5s timeout -> Cache fallback) so updates deploy immediately
-//  - Immutable 3D assets (.glb, .webp, .png, .wasm, .js, .json): Cache-First for instant <0.6s repeat opens & offline resilience
-const CACHE_NAME = 'hyatt-v11b-cache-v20261210e';
+// V11-B uses a network-first document and cache-first, same-origin assets.
+const CACHE_NAME = 'hyatt-v11b-cache-v20261211a';
+const shellURL = new URL('./index.html', self.location.href).href;
 
-self.addEventListener('install', () => {
-  self.skipWaiting();
+self.addEventListener('install', event => {
+  event.waitUntil(self.skipWaiting());
 });
 
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((k) => k.startsWith('hyatt-v11b-cache-') && k !== CACHE_NAME)
-          .map((k) => caches.delete(k))
-      )
-    ).then(() => self.clients.claim())
-  );
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const names = await caches.keys();
+    await Promise.all(names.filter(name => name.startsWith('hyatt-v11b-cache-') && name !== CACHE_NAME)
+      .map(name => caches.delete(name)));
+    await self.clients.claim();
+  })());
 });
 
-function isCacheableAsset(url) {
-  return /\.(glb|webp|png|wasm|js|mjs|json|css)(\?.*)?$/i.test(url.pathname + url.search);
-}
+const isAsset = url => /\.(glb|webp|png|wasm|m?js|json|css)$/i.test(url.pathname);
 
-self.addEventListener('fetch', (event) => {
+// Prime only resources already used by the first uncontrolled page. The HTTP
+// cache can supply their bodies without starting another cold transfer.
+self.addEventListener('message', event => {
+  if (event.data?.type !== 'prime-first-visit' || !Array.isArray(event.data.urls)) return;
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const urls = new Set([shellURL, ...event.data.urls]);
+    await Promise.allSettled([...urls].map(async value => {
+      const url = new URL(value);
+      if (url.origin !== location.origin || !url.href.startsWith(self.registration.scope)) return;
+      if (url.href !== shellURL && !isAsset(url)) return;
+      if (await cache.match(url.href)) return;
+      const response = await fetch(url.href, { cache: 'force-cache' });
+      if (response.ok) await cache.put(url.href, response);
+    }));
+  })());
+});
+
+self.addEventListener('fetch', event => {
   const req = event.request;
-  if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
+  if (req.method !== 'GET' || url.origin !== location.origin || req.headers.has('Range')) return;
+  const navigation = req.mode === 'navigate';
+  const scope = new URL(self.registration.scope);
+  if (navigation && url.pathname !== scope.pathname && url.pathname !== new URL(shellURL).pathname) return;
+  if (!navigation && (!url.href.startsWith(scope.href) || !isAsset(url))) return;
 
-  // 1. HTML document: Network-First with timeout fallback to cache
-  if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html')) {
-    event.respondWith(
-      Promise.race([
-        fetch(req).then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, copy));
-          }
-          return res;
-        }),
-        new Promise((_, reject) => setTimeout(() => reject(new Error('net-timeout')), 2500)),
-      ]).catch(() => caches.match(req).then((hit) => hit || fetch(req)))
-    );
+  const cache = caches.open(CACHE_NAME);
+  const key = navigation ? shellURL : req;
+  const hit = cache.then(store => store.match(key)).catch(() => undefined);
+  // Register the write lifetime synchronously, even for a response that
+  // finishes after a navigation timeout and cached fallback.
+  const request = (async () => {
+    if (!navigation && req.cache !== 'reload') {
+      const cached = await hit;
+      if (cached) return { response: cached };
+    }
+    const response = await fetch(req);
+    return { response, copy: response.ok ? response.clone() : null };
+  })();
+  event.waitUntil(request.then(async ({copy}) => {
+    if (copy) await (await cache).put(key, copy);
+  }).catch(() => {}));
+
+  const network = request.then(({response}) => response);
+  if (!navigation) {
+    event.respondWith(network);
     return;
   }
-
-  // 2. 3D GLB, textures, Draco WASM, vendor scripts: Cache-First
-  if (isCacheableAsset(url)) {
-    event.respondWith(
-      caches.match(req).then((cached) => {
-        if (cached) return cached;
-        return fetch(req).then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, copy));
-          }
-          return res;
-        });
-      })
-    );
-  }
+  event.respondWith((async () => {
+    let timer;
+    try {
+      const timeout = new Promise(resolve => { timer = setTimeout(resolve, 2500); });
+      const first = await Promise.race([network, timeout]);
+      if (first?.ok) return first;
+      return (await hit) || first || (await network);
+    } catch (error) {
+      const cached = await hit;
+      if (cached) return cached;
+      throw error;
+    } finally {
+      clearTimeout(timer);
+    }
+  })());
 });
