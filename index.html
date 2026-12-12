@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="data:," />
-  <title>懒熊体育第十一届嘉年华 · V11-B 八翼纯净演示版 V2</title>
+  <title>懒熊体育第十一届嘉年华 · 成为不可替代 · 上海外滩茂悦</title>
   <!-- Import map MUST precede modulepreload & module scripts per HTML spec -->
   <script type="importmap">
     {
@@ -17,20 +17,21 @@
   <script>
     const firstUncontrolledVisit = 'serviceWorker' in navigator && !navigator.serviceWorker.controller;
     if (window.isSecureContext && 'serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js?v=v11b-20261211c', { updateViaCache: 'none' }).catch(console.warn);
+      navigator.serviceWorker.register('./sw.js?v=v11b-20261213u', { updateViaCache: 'none' }).catch(console.warn);
     }
   </script>
   <!-- Zero-loss parallel preload: overlap HTML parsing with Three.js + GLB + Draco WASM -->
-  <link rel="preload" as="fetch" href="./hyatt_lanxiong_11th.glb?v=v11b-20261211c" crossorigin fetchpriority="high" />
+  <link rel="preload" as="fetch" href="./hyatt_lanxiong_11th_CX.glb?v=v11b-20261213u" crossorigin fetchpriority="high" />
   <link rel="preload" as="fetch" href="./vendor/three/examples/jsm/libs/draco/draco_decoder.wasm" crossorigin fetchpriority="high" />
   <link rel="preload" as="fetch" href="./vendor/three/examples/jsm/libs/draco/draco_wasm_wrapper.js" crossorigin />
   <link rel="modulepreload" href="./vendor/three/build/three.module.js" />
   <link rel="modulepreload" href="./vendor/three/examples/jsm/loaders/GLTFLoader.js" />
   <link rel="modulepreload" href="./vendor/three/examples/jsm/loaders/DRACOLoader.js" />
-  <link rel="modulepreload" href="./scripts/v11b_data.js?v=v11b-20261211c" />
-  <link rel="modulepreload" href="./scripts/v11b_extras.js?v=v11b-20261211c" />
-  <link rel="modulepreload" href="./scripts/v11b_render.js?v=v11b-20261211c" />
-  <link rel="modulepreload" href="./scripts/v11b_beni_circuit.js?v=v11b-20261211c" />
+  <link rel="modulepreload" href="./scripts/v11b_data.js?v=v11b-20261213u" />
+  <link rel="modulepreload" href="./scripts/v11b_extras.js?v=v11b-20261213u" />
+  <link rel="modulepreload" href="./scripts/v11b_uv_CX.js?v=v11b-20261213u" />
+  <link rel="modulepreload" href="./scripts/v11b_render.js?v=v11b-20261213u" />
+  <link rel="modulepreload" href="./scripts/v11b_beni_circuit.js?v=v11b-20261213u" />
   <style>
     :root {
       --bg: #050c18;
@@ -646,17 +647,53 @@
       #walker-pad { left: 6px; bottom: 6px; max-width: 230px; }
       #walker-hud { top: 59px; }
     }
+    #shot-title { display:none }
+    #canvas-container canvas { display:block; touch-action:none }
+    .dim-badge:hover { transform:translate(-50%,-100%); border-top-color: #fff }
+    @media (max-aspect-ratio: 74/100) {
+      body.framed { background:linear-gradient(165deg,#102039,#050b15 37%,#081325); }
+      .framed #shot-title { display:flex; position:fixed; top:63px; bottom:calc(100dvh - var(--gate-top));
+        flex-direction:column; left:5.2vw; right:5.2vw; justify-content:center; gap:5px; pointer-events:none }
+      #shot-title h2 { font-size:clamp(17px,5.3vw,26px); font-weight:650; letter-spacing:.035em; display:flex; align-items:baseline; gap:12px; }
+      #shot-title b { font:500 12px ui-monospace,monospace; color:#79d5ff; letter-spacing:.045em }
+      #shot-title p { font-size:clamp(11px,3.2vw,15px); color:#a2b9d2; letter-spacing:.03em }
+      .framed #canvas-container { top:var(--gate-top); bottom:auto; height:var(--gate-height); box-shadow:0 0 0 1px #87b8dd30; }
+      #ctx-bar { flex-wrap:wrap; justify-content:center; column-gap:5px; row-gap:5px; padding:4px; background:#0c1729; border:none; overflow-x:hidden; }
+      #ctx-bar .ctx-sep, #ctx-bar .ctx-lbl { display:none }
+      #ctx-bar .ctx-btn { font-size:12px; padding:3px 7px; }
+      #ctx-bar [data-ctx-group="views"],#ctx-bar [data-ctx-group="overview"] { width:100%; justify-content:center; }
+      #ctx-views-slot { overflow-x:auto; max-width:100%; scrollbar-width:none }
+      #ctx-views-slot button { flex-shrink:0 }
+      .framed .presenter-stack { bottom:max(10px,env(safe-area-inset-bottom)); gap:10px }
+      .framed .spatial-pin:not(.zone):not(.primary) { display:none !important }
+      .framed .zone .pin-pill { font-size:10.5px; padding:5px 8px; gap:2px }
+      .framed .zone .pin-pill>span:first-child { display:none }
+      .framed .zone .pin-stem { height:7px }
+      .framed .zone .pin-dot {width:5px;height:5px}
+      .framed #overview-legend .ol-foot {display:none}
+      .framed #overview-legend { top:calc(var(--gate-top) + var(--gate-height) + 9px); left:12px; padding:8px 12px; width:calc(100vw - 24px);max-height:calc(100dvh - var(--gate-top) - var(--gate-height) - 200px); overflow:auto; }
+      .framed .spatial-pin .pin-sub { display:none }
+      .framed.dims-active #shot-title { visibility:hidden }
+      .framed #dim-drawer, .framed #ctrl-drawer { max-height:calc(100dvh - 286px) }
+      #walker-hud .wh-keys-hint {display:none}
+    }
+    @media (max-aspect-ratio: 74/100) and (max-height:730px), (max-width:355px) {
+      #ctx-bar { justify-content:flex-start; flex-wrap:nowrap; overflow-x:auto }
+      #ctx-bar [data-ctx-group="views"],#ctx-bar [data-ctx-group="overview"] { width:auto; }
+    }
   </style>
+  <link rel="stylesheet" href="./scripts/visit_CX.css?v=v11b-20261213u">
 </head>
 <body>
   <div id="loader">
-    <div class="loader-title">懒熊第十一届体育产业嘉年华 · V11-B 八翼纯净演示版 V2</div>
+    <div class="loader-title">成为不可替代　/　第十一届体育产业嘉年华</div>
     <div class="loader-bar-wrap"><div id="loader-bar"></div></div>
-    <div id="loader-msg">正在加载 1:1 实景建筑与 V11-B 八翼定稿舞台（极速丝滑 60FPS 直出引擎）...</div>
+    <div id="loader-msg">正在准备大堂、策展长廊、八翼主会场与 B1 酒会…</div>
     <button type="button" hidden id="retry-model">重新加载模型</button>
   </div>
 
   <div id="canvas-container"></div>
+  <div id="shot-title" class="hud"><h2><span></span><b></b></h2><p></p></div>
   <div id="pins-layer"></div>
   <div id="dim-pins-layer">
     <svg id="dim-leaders-svg" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"></svg>
@@ -667,8 +704,8 @@
   <div id="dim-drawer" class="hud">
     <div class="dd-hdr">
       <div>
-        <div class="dd-title">📐 V11-B V2 全馆实景工程尺寸清单</div>
-        <div class="dd-sub" id="dd-summary-sub">370 席（2排白色VIP 24席 + 标准 342席 + 无障碍 4席）· 点击条目直达</div>
+        <div class="dd-title">📐 V11-B 全馆实景工程尺寸清单</div>
+        <div class="dd-sub" id="dd-summary-sub">370 席（24 贵宾 + 342 标准 + 2 轮椅 + 2 陪同）· 点击条目直达</div>
       </div>
       <button class="btn" id="btn-dim-close" style="padding:3px 8px;font-size:10px;">收起</button>
     </div>
@@ -730,16 +767,18 @@
     <div class="brand-pill">
       <div class="brand-dot"></div>
       <div>
-        <div class="brand-title">第十一届体育产业嘉年华 · V11-B 八翼版</div>
-        <div class="brand-sub" id="brand-sub-text">01A 城市天际线 · 破浪炽峰 · 暗场实景</div>
+        <div class="brand-title">懒熊体育  /  第十一届体育产业嘉年华</div>
+        <div class="brand-sub" id="brand-sub-text">01A 黄浦路街景 · 破浪炽峰 · 暗场实景</div>
       </div>
     </div>
     <div class="top-kv-pill" id="top-kv-switcher" title="随时切换全馆两套主视觉（快捷键 K），漫游模式下也生效！">
-      <span class="top-kv-lbl">换主题</span>
+      <span class="top-kv-lbl">全馆主题</span>
       <button class="kv-chip active" data-kv="prismatic"><span class="kv-dot prismatic"></span>破浪炽峰</button>
       <button class="kv-chip" data-kv="vortex"><span class="kv-dot vortex"></span>潮流现场</button>
     </div>
     <div class="top-actions">
+      <button class="btn" id="show-menu" aria-expanded="false" aria-label="舞台预演，切换主视觉和灯光">舞台</button>
+      <button class="btn" id="show-tour" aria-label="自动播放全馆导览">导览</button>
       <button class="btn top-icon-btn" id="btn-drawer" title="展开更多专业控制 (C)">⚙ 控制台</button>
       <button class="btn top-icon-btn" id="btn-clean" title="一键全净屏 (H)">⛶ 纯净屏</button>
     </div>
@@ -753,17 +792,17 @@
     </div>
     <div class="ol-row">
       <div class="ol-swatch vip"></div>
-      <div><b>VIP 嘉宾动线（暖金色）</b>：1F 大堂 → Bay 1 迎宾吧台 → 柱2翼墙北通道 → <b>IZ1 后方通道</b> → <b>F1 VIP 专口</b> → 前排 VIP 席</div>
+      <div><b>嘉宾</b>　大堂 → 吧台 → 展位后方 → F1 → 前排</div>
     </div>
     <div class="ol-row">
       <div class="ol-swatch aud"></div>
-      <div><b>观众主游览动线（电青色）</b>：1F 纯净 4×3m 签到 → <b>互动区一 (A/B)</b> → <b>Beni 坡道体验区</b> → <b>11 座立牌</b> → <b>杂志封面打卡</b> → <b>F3 主入口</b></div>
+      <div><b>观众</b>　签到 → 互动区 → 立牌 → 封面盒 → F3</div>
     </div>
     <div class="ol-row">
       <div class="ol-swatch b1"></div>
-      <div><b>LL(B1) 单入口酒会动线（珊瑚橙）</b>：26 级旋转楼梯 → <b>西侧唯一入口</b>（东门封闭 + 2.6m 签到桌 + 导视立牌）→ 288㎡ 岛台酒会区</div>
+      <div><b>酒会</b>　旋梯 → 东侧签到 → 西门入场 → 岛台</div>
     </div>
-    <div class="ol-foot">点击画面任意彩色分区浮标直达 1.62m 人眼实景</div>
+    <div class="ol-foot">点击分区标签查看对应展项</div>
   </div>
 
   <!-- Collapsible Right-Side Control Drawer -->
@@ -803,7 +842,7 @@
       <div class="dr-row">
         <button class="btn gold active" data-seating="1v3">1v3 连续圆桌</button>
         <button class="btn gold" data-seating="1v1">1v1 对谈</button>
-        <button class="btn gold" data-seating="keynote">主旨清台</button>
+        <button class="btn gold" data-seating="keynote">主旨演讲</button>
       </div>
     </div>
 
@@ -816,6 +855,7 @@
       <div class="dr-row">
         <button class="btn gold" data-cue="dark">暗场蓄势</button>
         <button class="btn gold active" data-cue="opening">主持开场</button>
+        <button class="btn gold" data-cue="keynote">主旨演讲</button>
         <button class="btn gold" data-cue="forum">论坛对话</button>
         <button class="btn gold" data-cue="transition">换场炫光</button>
       </div>
@@ -839,7 +879,7 @@
         <button class="btn" id="btn-overview">🧭 动线总览</button>
         <button class="btn" id="btn-tour">▶ 全馆巡游</button>
         <button class="btn" id="btn-orbit360">🔄 360° 环绕</button>
-        <button class="btn jade" id="btn-wallless">✨ 无墙纯舞美</button>
+        <button class="btn jade" id="btn-wallless">仅看舞美</button>
         <button class="btn active" id="btn-flow">动线光轨</button>
         <button class="btn active" id="btn-pins">空间标牌</button>
         <button class="btn" id="btn-fullscreen">🖥 全屏 (F)</button>
@@ -851,7 +891,7 @@
       <div class="dr-row">
         <button class="btn active" data-scale="1.00">1.00× 实尺</button>
         <button class="btn" data-scale="1.12">1.12× 空间感</button>
-        <span class="dr-lock-pill">⚡ 极致丝滑 60FPS · 52° 宏阔锁定</span>
+        <span class="dr-lock-pill">52° 视野 · 流畅模式</span>
       </div>
     </div>
 
@@ -872,13 +912,22 @@
 
   <!-- Gentle First-Time 3-Second Onboarding Pill -->
   <div id="welcome-toast" class="hud" title="点击关闭提示">
-    <span>👋 <b>3秒上手</b>：顶部一键换两套主题 · 底部逛 11 大区域 · 点右下角<b>蓝色小玩偶</b>用方向键自己走！</span>
+    <span><b>滚轮</b> 上下换景　·　拖动画面环视　·　点 <b>目录</b> 看全部 25 景</span>
     <span style="opacity:0.65;font-size:11px;">✕</span>
   </div>
 
   <!-- Presenter Bottom Navigation Stack (Slim Scene Micro-Bar + 11-Module Dock + Mini Blue Doll) -->
+  <div id="forum-choices" class="hud" role="group" aria-label="论坛主视觉，点选画面与灯光" hidden></div>
+  <dialog id="all-stops" aria-labelledby="catalog-title">
+    <article>
+      <header><div><h2 id="catalog-title">全部视角</h2><p>11 个区域　/　点图直达，向下滚动查看更多</p></div><button id="close-stops" aria-label="关闭目录">×</button></header>
+      <div id="stop-cards"></div>
+    </article>
+  </dialog>
+  <output id="stop-live" aria-live="polite"></output>
   <div class="presenter-stack hud">
     <div id="ctx-bar">
+      <button id="wheel-mode" class="ctx-btn" aria-pressed="true" title="点击切换为滚轮拉近或拉远。也可以按住 Alt 再滚动。">滚轮换景</button>
       <div class="ctx-grp hidden" data-ctx-group="views">
         <span class="ctx-lbl">视角</span>
         <span id="ctx-views-slot" style="display:inline-flex;gap:3px;"></span>
@@ -886,7 +935,7 @@
       <div class="ctx-sep hidden" data-ctx-sep="wing"></div>
       <div class="ctx-grp hidden" data-ctx-group="wing">
         <span class="ctx-lbl">八翼</span>
-        <button class="ctx-btn gold active" data-wing-style="burst">主K延展</button>
+        <button class="ctx-btn gold active" data-wing-style="burst">随主屏</button>
         <button class="ctx-btn" data-wing-style="solid_blue">深蓝字</button>
         <button class="ctx-btn jade" data-wing-style="solid_arena">潮流字</button>
       </div>
@@ -895,7 +944,7 @@
         <span class="ctx-lbl">桌椅</span>
         <button class="ctx-btn gold active" data-seating="1v3">圆桌</button>
         <button class="ctx-btn gold" data-seating="1v1">对谈</button>
-        <button class="ctx-btn gold" data-seating="keynote">清台</button>
+        <button class="ctx-btn gold" data-seating="keynote">演讲</button>
       </div>
       <div class="ctx-sep" data-ctx-sep="lights"></div>
       <div class="ctx-grp" data-ctx-group="lights">
@@ -903,7 +952,7 @@
       </div>
       <div class="ctx-sep hidden" data-ctx-sep="wallLess"></div>
       <div class="ctx-grp hidden" data-ctx-group="wallLess">
-        <button class="ctx-btn jade" id="btn-ctx-wallless" title="原地隐藏建筑墙体，单独看舞美装置">✨ 无墙纯舞美</button>
+        <button class="ctx-btn jade" id="btn-ctx-wallless" title="原地隐藏建筑墙体，单独看舞美装置">仅看舞美</button>
       </div>
       <div class="ctx-sep hidden" data-ctx-sep="overview"></div>
       <div class="ctx-grp hidden" data-ctx-group="overview">
@@ -912,18 +961,19 @@
       </div>
       <div class="ctx-sep"></div>
       <div class="ctx-grp">
-        <button class="ctx-btn white" id="btn-ctx-dim" title="全彩实景大号尺寸标注 (D / W)">📐 看尺寸</button>
-        <button class="ctx-btn" id="btn-info-card" title="展开/收起本区简介 (I)">ℹ</button>
+        <button class="ctx-btn white" id="btn-ctx-dim" title="全彩实景大号尺寸标注 (D / W)">看尺寸</button>
+        <button class="ctx-btn" id="btn-info-card" title="展开/收起本区简介 (I)">简介</button>
       </div>
     </div>
 
     <div class="dock-row">
       <div id="presenter-dock">
-        <button class="nav-arrow" id="btn-prev-slide" title="上一页 (← / PageUp)">‹</button>
+        <button id="open-stops" aria-haspopup="dialog" aria-expanded="false" title="点开全部 25 个视角"><svg viewBox="0 0 20 20" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><path d="M2 2h6v6H2z M12 2h6v6h-6z M2 12h6v6H2z M12 12h6v6h-6z"/></svg>目录 <small id="path-count">01 / 25</small></button>
+        <button class="nav-arrow" id="btn-prev-slide" title="上一景 (← / PageUp)">‹<span>上一景</span></button>
         <select id="area-select" aria-label="选择展区"></select>
         <div id="dock"></div>
-        <div class="slide-counter" id="slide-counter"><b>01</b>/18 · 城市天际线</div>
-        <button class="nav-arrow" id="btn-next-slide" title="下一页 (→ / PageDown / Space)">›</button>
+        <div class="slide-counter" id="slide-counter"><b>01</b>/25 · 黄浦路街景</div>
+        <button class="nav-arrow" id="btn-next-slide" title="下一景 (→ / PageDown / Space)"><span>下一景</span>›</button>
       </div>
       <button id="btn-doll-dock" class="doll-dock-btn" title="点我召唤蓝色小玩偶！用键盘 WASD / 方向键逛全场（再点一次回到看展模式）">
         <img src="./assets/blue_doll_mini.png" alt="蓝色小玩偶" />
@@ -939,9 +989,9 @@
     import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
     import {
       locateRoom, unpackLegacyRooms, seatIdentity, visibleFromRoot, VenueRooms,
-      finishMaterial, addDetailUV, useProbe, updateSpill, installScreenReflection,
-      acrylicInk, instancedHalos, buildBeams, createWheelContacts,
-    } from './scripts/v11b_render.js?v=v11b-20261211c';
+      bindMirror, finishMaterial, addDetailUV, useProbe, updateSpill, installScreenReflection,
+      lineLowerAtrium, alcoveFinish, acrylicInk, instancedHalos, buildBeams, createWheelContacts,
+    } from './scripts/v11b_render.js?v=v11b-20261213u';
     import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     import {
       b2t, t2b, KV_KEYS, KV_TAGS, KV_CONFIG, WING_STYLES, WING_STYLE_LABELS,
@@ -950,13 +1000,21 @@
       DIMENSION_SPECS, DEFAULT_MANIFEST, STAIR_CX, STAIR_CY, STAIR_ANG0, STAIR_SPAN,
       NAV_POLY_BALLROOM, NAV_POLY_FOYER, WALK_SHAPES_1F, WALK_SHAPES_LL,
       NAV_WAYPOINTS, NAV_EDGES_DEF, WALKER_STOP_SPAWNS,
-    } from './scripts/v11b_data.js?v=v11b-20261211c';
+    } from './scripts/v11b_data.js?v=v11b-20261213u';
     import {
-      loadSceneManifest, applyManifestToData, updateBeniRobot, followBeniCamera, createDimensionController,
-    } from './scripts/v11b_extras.js?v=v11b-20261211c';
-    import { createBeniSportsCircuit } from './scripts/v11b_beni_circuit.js?v=v11b-20261211c';
+      loadSceneManifest, applyManifestToData, followBeniCamera, createDimensionController,
+    } from './scripts/v11b_extras.js?v=v11b-20261213u';
+    import {installPeopleCX} from './scripts/people_CX.js?v=v11b-20261213u';
+    import {refineDoll} from './scripts/characters_CX.js?v=v11b-20261213u';
+    import { mountStage,programs,productionTheme } from './scripts/stage_CX.js?v=v11b-20261213u';
+    import { createCoverBrand } from './scripts/cover_brand_CX.js?v=v11b-20261213u';
+    import {installArrivalCX} from './scripts/arrival_CX.js?v=v11b-20261213u';
+    import { installPath } from './scripts/path_CX.js?v=v11b-20261213u';
+    import { installShow } from './scripts/visit_CX.js?v=v11b-20261213u';
+    import { fitExhibitTexture } from './scripts/v11b_uv_CX.js?v=v11b-20261213u';
+    import { createBeniSportsCircuit } from './scripts/v11b_beni_circuit.js?v=v11b-20261213u';
 
-    const TEX_CACHE_TAG = 'v11b-20261211c';
+    const TEX_CACHE_TAG = 'v11b-20261213u';
     const LOCKED_FOV = 52;
     const getLockedDpr = () => Math.min(window.devicePixelRatio || 1, 1.5);
 
@@ -1119,8 +1177,8 @@
     const studioFloor = new THREE.Mesh(
       new THREE.CircleGeometry(105, 64),
       new THREE.MeshPhysicalMaterial({
-        color: '#0b101c', roughness: 0.14, metalness: 0.28,
-        clearcoat: 0.75, clearcoatRoughness: 0.08, envMapIntensity: 1.35,
+        color: '#0c111c', roughness: 0.64, metalness: 0.10,
+        clearcoat: 0.11, clearcoatRoughness: 0.49, envMapIntensity: 0.32,
       })
     );
     studioFloor.rotation.x = -Math.PI / 2;
@@ -1163,11 +1221,12 @@
     });
 
     const CUE_PRESETS = {
-      dark:       { hemi: 0.32, sun: 0.50, house: 7.00, dome: 0.22, wall: 0.45, wash: 16, key: 64, leaf: 0.045, cove: 0.0 },
-      opening:    { hemi: 0.33, sun: 0.85, house: 7.20, dome: 0.28, wall: 0.60, wash: 20, key: 70, leaf: 0.060, cove: 0.0 },
+      dark:       { hemi: 0.32, sun: 0.50, house: 7.00, dome: 0.22, wall: 0.45, wash: 16, key: 64, leaf: 0.077, cove: 0.22 },
+      opening:    { hemi: 0.33, sun: 0.85, house: 7.20, dome: 0.28, wall: 0.60, wash: 20, key: 70, leaf: 0.098, cove: 0.30 },
+      keynote:    { hemi:.27,sun:.22,house:3.6,dome:.13,wall:.35,wash:19,key:61,leaf:.049,cove:.12 },
       forum:      { hemi: 0.35, sun: 0.88, house: 8.0, dome: 0.44, wall: 0.85, wash: 22, key: 76, leaf: 0.080, cove: 0.0 },
       transition: { hemi: 0.25, sun: 0.80, house: 5.40, dome: 0.24, wall: 0.52, wash: 18, key: 66, leaf: 0.050, cove: 0.0 },
-      day:        { hemi: 0.52,  sun: 1.45, house: 19.0, dome: 3.0, wall: 6.8, wash: 16, key: 34, leaf: 0.58,  cove: 1.4 },
+      day:        { hemi: 0.52,  sun: 1.45, house: 15.8, dome: 2.5, wall: 7.4, wash: 14, key: 28, leaf: 0.72,  cove: 1.18 },
     };
 
     const stageObsidianMats = [];
@@ -1204,7 +1263,7 @@
 
     function updateEnvironmentForZone() {
       const p = CUE_PRESETS[currentCue] || CUE_PRESETS.opening;
-      const th = THEME_PRESETS[activeThemeKey] || THEME_PRESETS.prismatic_aurora;
+      const th = productionTheme(THEME_PRESETS[activeThemeKey] || THEME_PRESETS.prismatic_aurora,stageArt,currentCue);
       const isDay = (currentCue === 'day');
       const isDarkInterior = (!wallLessMode) && !isDay && (currentZone === 'ballroom' || currentZone === 'cocktail');
 
@@ -1224,7 +1283,7 @@
         const darkEnvTex = getDarkShowEnvRT().texture;
         if (scene.environment !== darkEnvTex) scene.environment = darkEnvTex;
         scene.environmentIntensity = wallLessMode ? 0.68 : (currentZone === 'cocktail' ? 0.36 : 0.24);
-        renderer.toneMappingExposure = wallLessMode ? 1.12 : (currentZone === 'cocktail' ? 1.07 : 1.04);
+        renderer.toneMappingExposure = wallLessMode ? 1.12 : (currentZone === 'cocktail' ? 1.12 : 1.04);
       } else if (isDay) {
         const dayEnvTex = getHotelDayEnvRT().texture;
         if (scene.environment !== dayEnvTex) scene.environment = dayEnvTex;
@@ -1233,30 +1292,30 @@
       } else {
         if (scene.environment !== warmHotelEnvRT.texture) scene.environment = warmHotelEnvRT.texture;
         scene.environmentIntensity = (currentZone === 'lobby' || currentZone === 'foyer') ? 0.66 : 0.72;
-        renderer.toneMappingExposure = (currentZone === 'lobby' || currentZone === 'foyer') ? 1.12 : 1.04;
+        renderer.toneMappingExposure = (currentZone === 'lobby' || currentZone === 'foyer') ? 1.025 : 1.02;
       }
 
       useProbe(scene.environment);
       for (const m of stageObsidianMats) {
         m.envMap = scene.environment;
-        m.envMapIntensity = isDay ? .64 : .84;
+        m.envMapIntensity = isDay ? .34 : stageArt ? .16 : .51;
       }
 
       if (!wallLessMode && !isDay && (currentZone === 'ballroom' || currentZone === 'cocktail')) {
         hemiLight.color.set(currentZone === 'ballroom' ? th.hemiSky : '#dcc8aa');
         hemiLight.groundColor.set(currentZone === 'ballroom' ? th.hemiGnd : '#2e241b');
         sunLight.intensity = 0.0;
-        hemiLight.intensity = (currentZone === 'cocktail') ? 0.18 : p.hemi;
+        hemiLight.intensity = (currentZone === 'cocktail') ? 0.225 : p.hemi;
       } else if (!wallLessMode && !isDay && (currentZone === 'lobby' || currentZone === 'foyer')) {
-        hemiLight.color.set('#dce8f2');
+        hemiLight.color.set('#d2e3f4');
         hemiLight.groundColor.set('#46382c');
         sunLight.intensity = 0.08;
-        hemiLight.intensity = 0.30;
+        hemiLight.intensity = 0.245;
       } else if (!wallLessMode && isDay && (currentZone === 'ballroom' || currentZone === 'cocktail')) {
         hemiLight.color.set('#f4ece0');
         hemiLight.groundColor.set('#3e3832');
         sunLight.intensity = 0.0;
-        hemiLight.intensity = currentZone === 'cocktail' ? 0.44 : 0.48;
+        hemiLight.intensity = currentZone === 'cocktail' ? 0.40 : 0.405;
       } else {
         hemiLight.color.set(wallLessMode ? '#d4e4f7' : (isDay && currentZone !== 'exterior' ? '#ffe8ca' : '#a4dcd6'));
         hemiLight.groundColor.set(wallLessMode ? '#2b3240' : '#483a2e');
@@ -1266,14 +1325,21 @@
     }
 
     function applyZoneLightIsolation(activeZone) {
+      if (scene.fog) {
+        const outside = activeZone === 'exterior';
+        scene.fog.near = outside ? 66 : 175;
+        scene.fog.far = outside ? 365 : 520;
+        if (outside) scene.fog.color.set(currentCue === 'day' ? '#b3d0e7' : '#20395a');
+      }
       const hotelOn = (currentCue === 'day');
+      const th = productionTheme(THEME_PRESETS[activeThemeKey] || THEME_PRESETS.prismatic_aurora,stageArt,currentCue);
       const p = CUE_PRESETS[currentCue] || CUE_PRESETS.opening;
 
       setPoolPoint(6, [0, 0, 10], '#ffffff', 0, 10);
       setPoolPoint(7, [0, 0, 10], '#ffffff', 0, 10);
       setPoolSpot(2, [0, 0, 10], [0, 0, 0], '#ffffff', 0, 10);
 
-      if (hotelBeams) hotelBeams.visible = hotelOn && !whiteClayMode;
+      if(stageRig)Object.assign(stageRig.state,{theme:th,cue:currentCue});
       if (whiteClayMode) {
         setPoolPoint(0, [16.0, 0.0, 6.2], '#ffffff', 16, 46, 1.3);
         setPoolPoint(1, [30.0, 0.0, 6.2], '#ffffff', 14, 46, 1.3);
@@ -1290,7 +1356,7 @@
         return;
       }
 
-      const showStageFixtures = (activeZone === 'ballroom' || wallLessMode);
+      const showStageFixtures = activeZone === 'ballroom';
       if (overheadHeroFixtureGroup) overheadHeroFixtureGroup.visible = showStageFixtures;
       if (sideWashFixtureGroup) sideWashFixtureGroup.visible = showStageFixtures;
 
@@ -1308,13 +1374,13 @@
         setPoolSpot(1, [27.0, -21.5, 5.2], mbTgt, '#fff0d8', 22, 22, Math.PI * 0.34, 0.70, 1.35);
       } else if (activeZone === 'ballroom' || wallLessMode) {
         if (hotelOn) {
-          setPoolPoint(0, [16.5, 0.0, 4.45], '#fff4e4', p.house, 38, 1.38);
-          setPoolPoint(1, [30.5, 0.0, 4.45], '#f2f6ff', p.house * 0.86, 38, 1.38);
+          setPoolPoint(0, [16.5, 0.0, 4.45], '#ffdbac', p.house, 38, 1.38);
+          setPoolPoint(1, [30.5, 0.0, 4.45], '#ffe2bf', p.house * 0.86, 38, 1.38);
           setPoolPoint(2, [22.0, 0.0, 4.90], '#ffebd2', p.dome, 36, 1.35);
-          setPoolPoint(3, [16.0, -8.0, 5.7], '#ffebd0', p.wall * 1.10, 28, 1.38);
-          setPoolPoint(4, [16.0,  8.0, 5.7], '#ffebd0', p.wall * 1.10, 28, 1.38);
-          setPoolPoint(6, [30.0, -8.2, 5.7], '#ffe6c8', p.wall * 1.02, 28, 1.38);
-          setPoolPoint(7, [30.0,  8.0, 5.7], '#ffe6c8', p.wall * 1.02, 28, 1.38);
+          setPoolPoint(3, [16.0, -8.0, 5.7], '#ffd5a8', p.wall * 1.10, 28, 1.38);
+          setPoolPoint(4, [16.0,  8.0, 5.7], '#ffd5a8', p.wall * 1.10, 28, 1.38);
+          setPoolPoint(6, [30.0, -8.2, 5.7], '#ffdab2', p.wall * 1.02, 28, 1.38);
+          setPoolPoint(7, [30.0,  8.0, 5.7], '#ffdab2', p.wall * 1.02, 28, 1.38);
           setPoolPoint(5, [7.2, 0.0, 5.2], '#eef4ff', 5.5, 20, 1.4);
           setPoolSpot(0, [12.2, 0.0, 5.5], [4.8, 0.0, 1.25], '#fff6ea', p.key, 28, Math.PI * 0.28, 0.62, 1.3);
           setPoolSpot(1, [10.8, -11.4, 4.92], [5.4,  1.2, 1.6], '#fff0dc', p.wash, 28, Math.PI * 0.32, 0.68, 1.35);
@@ -1328,14 +1394,13 @@
           setPoolPoint(0, [16.5,  0.0, 4.4], '#dbe6ff', p.house, 36, 1.42);
           setPoolPoint(1, [31.5,  0.0, 4.4], '#d4e0fa', p.house * (5.8/7), 36, 1.42);
           setPoolPoint(2, [22.0,  0.0, 5.8], '#ffebd2', p.dome, 28, 1.50);
-          setPoolPoint(3, [10.6, -13.6, 4.92], '#fff0d6', 2.2, 16, 1.55);
-          setPoolPoint(4, [11.8,   9.6, 4.92], '#eef5ff', 2.2, 16, 1.55);
-          setPoolPoint(6, [26.0, -7.8, 4.2], '#ffe8cc', p.wall, 22, 1.50);
-          setPoolPoint(7, [26.0,  7.6, 4.2], '#ffe8cc', p.wall, 22, 1.50);
+          setPoolPoint(3, [17.0, -9.12, 3.18], th.sideGraze, 4.1, 14, 1.6);
+          setPoolPoint(4, [16.0, 9.02, 3.08], th.sideGraze, 3.6, 14, 1.6);
+          // Lamps 5–7 are reserved for LED bounce.
           // Lower-edge screen bounce on the VIP seats and first strip of carpet.
           setPoolPoint(5, [10.9, 1.0, 2.40], screenSpill[1], 22.0, 15.0, 1.48);
-          setPoolPoint(6, [9.0, -5.4, 2.1], screenSpill[5], 17.2, 10, 1.58);
-          setPoolPoint(7, [3.4, 0.4, 2.75], '#fff1dc', 3.9, 7.6, 1.40);
+          setPoolPoint(6, [8.35, -5.4, 1.94], screenSpill[5], 13.0, 10, 1.58);
+          setPoolPoint(7, [6.6, 5.6, 2.25], screenSpill[0], 11.5, 9, 1.52);
           setPoolSpot(0, [3.2,  0.0, 5.65], [4.65,  0.0, 0.55], '#fff5e6', p.key * 1.15, 16.0, Math.PI * 0.24, 0.72, 1.40);
           setPoolSpot(1, [10.6, -15.0, 4.92], [5.0,  1.2, 1.20], '#fff0d8', p.wash, 26.0, Math.PI * 0.30, 0.68, 1.35);
           setPoolSpot(2, [11.8,   9.85, 4.92], [5.0, -1.2, 1.20], '#eef5ff', p.wash, 26.0, Math.PI * 0.30, 0.68, 1.35);
@@ -1348,22 +1413,28 @@
       } else if (activeZone === 'lobby') {
         setPoolPoint(0, [-10.8, -32.0, 7.2], '#fff0da', hotelOn ? 12 : 6.0, 28, 1.35);
         setPoolPoint(1, [-2.4, -32.0, 4.0], '#ffe4c2', hotelOn ? 14 : 10.5, 18, 1.38);
-        setPoolPoint(2, [-7.2, -26.8, 3.8], '#ffebd0', hotelOn ? 14 : 10.5, 18, 1.40);
+        setPoolPoint(2, [-7.2, -26.8, 3.8], '#ffe2bc', hotelOn ? 12 : 7.8, 18, 1.40);
         setPoolPoint(3, [4.0, -24.5, 5.0], '#ffe8c8', hotelOn ? 14 : 9.0, 24, 1.38);
         setPoolPoint(4, [-24.5, -32.0, 4.1], '#ffe4ba', 16, 32, 1.35);
+        setPoolPoint(6, [-10.2, -31.5, 9.2], '#92c9ff', hotelOn ? 22 : 18, 16, 1.5);
+        setPoolPoint(7, [-5.3, -26.61, 1.7], screenSpill[1], hotelOn ? 2.3 : 4.3, 4.9, 1.65);
         setPoolPoint(5, [-6.8, -39.6, 5.3], '#b7d8fa', 16, 22, 1.38);
-        setPoolSpot(0, [-11.8, -30.5, 6.2], [-5.4, -26.8, 1.3], '#ffd0a2', hotelOn ? 24 : 18, 26, Math.PI * 0.34, 0.72, 1.3);
+        setPoolSpot(0, [-11.8, -30.5, 6.2], [-5.4, -26.8, 1.3], '#ffe4c0', hotelOn ? 18 : 12, 26, Math.PI * 0.34, 0.72, 1.3);
         setPoolSpot(1, [0, 0, 10], [0, 0, 0], '#ffffff', 0, 10);
       } else if (activeZone === 'foyer') {
         setPoolPoint(0, [4.0, -26.2, 4.8], '#bbd9f6', hotelOn ? 17 : 14, 22, 1.38);
-        setPoolPoint(1, [12.0, -21.2, 3.6], '#ffe6c4', hotelOn ? 15 : 11, 20, 1.40);
-        setPoolPoint(2, [19.9, -19.8, 3.6], '#ffdfba', hotelOn ? 16 : 12.5, 20, 1.42);
+        setPoolPoint(1, [11.0, -20.9, 3.45], '#ffddb8', hotelOn ? 12.5 : 8, 20, 1.40);
+        setPoolPoint(2, [18.7, -20.2, 3.4], '#ffe4c4', hotelOn ? 13.5 : 9, 20, 1.42);
         setPoolPoint(3, [27.5, -18.8, 5.8], '#fff2de', hotelOn ? 16 : 12, 26, 1.38);
-        setPoolPoint(4, [10.0, -29.5, 2.8], '#ffd296', 14, 24, 1.35);
-        setPoolPoint(5, [23.5, -27.5, 2.8], '#ffd296', 14, 24, 1.35);
+        setPoolPoint(4, [10.0, -26.35, 5.3], '#b4d7ff', 16, 21, 1.35);
+        setPoolPoint(5, [23.5, -24.65, 5.3], '#b4d7ff', 16, 21, 1.35);
+        setPoolPoint(6, [21.0, -17.75, 2.65], '#ffd2a4', hotelOn ? 8 : 4.8, 7, 1.6);
+        setPoolPoint(7, [31.6, -19.4, 2.45], '#ffecd6', hotelOn ? 5.6 : 3.6, 5, 1.45);
         setPoolSpot(0, [18.0, -25.8, 3.8], [27.2, -22.3, .6], '#ffd0a0', 18, 20, Math.PI*.26,.78,1.35);
         setPoolSpot(1, [9.0, -21.8, 2.2], [13.1, -19.0, 1.65], '#fce0bf', 14, 8, Math.PI*.22,.74,1.4);
       } else if (activeZone === 'cocktail') {
+        setPoolPoint(6, [15.25,-63.56,-2.40], screenSpill[2], hotelOn ? 7 : 9.8, 7.8, 1.56);
+        setPoolPoint(7, [11.95,-40.35,-1.45], '#ffb96f', hotelOn ? 9.8 : 7.4, 7.7, 1.38);
         if (hotelOn) {
           setPoolPoint(0, [11.15, -53.8, -1.25], '#fff4e4', 16, 19, 1.42);
           setPoolPoint(1, [19.35, -53.8, -1.25], '#fff4e4', 16, 19, 1.42);
@@ -1375,12 +1446,12 @@
           setPoolSpot(0, [15.25, -57.35, -1.05], [15.25, -57.35, -4.45], '#fff4e4', 0, 13);
           setPoolSpot(1, [20.2, -56.8, -1.15], [22.8, -56.8, -3.00], '#fff0d8', 8.0, 10, Math.PI * 0.32, 0.72, 1.45);
         } else {
-          setPoolPoint(0, [13.0, -55.3, -2.3], '#ffcc94', 10.5, 8.6, 1.48);
-          setPoolPoint(1, [12.6, -57.7, -2.45], '#ffd2a2', 6.8, 6.4, 1.65);
-          setPoolPoint(2, [20.1, -55.5, -2.6], '#aedbdf', 3.3, 4.8, 1.65);
-          setPoolPoint(3, [11.5, -53.9, -2.6], '#b1dbe0', 2.5, 4.5, 1.65);
+          setPoolPoint(0, [13.0, -55.3, -2.0], '#ffcc94', 8.8, 8.6, 1.48);
+          setPoolPoint(1, [10.8, -60.4, -1.70], '#ffd2a2', 7.8, 6.4, 1.65);
+          setPoolPoint(2, [19.9, -60.6, -1.85], '#ffd8ac', 7.0, 8, 1.65);
+          setPoolPoint(3, [11.4, -50.5, -2.3], '#fcdcb7', 4.2, 6, 1.65);
           setPoolPoint(4, [18.7, -54, -2.45], '#ffd0a0', 6.6, 6.2, 1.65);
-          setPoolPoint(5, [16.9, -45.7, -2.4], '#ffd2a2', 7.5, 7, 1.42);
+          setPoolPoint(5, [17.9, -45.65, -2.32], '#ffdfb8', 8.6, 7, 1.42);
           setPoolSpot(2, [16.3, -45.6, -1.6], [14.1, -47.2, -3.1], '#ffe1bb', 8.5, 6, Math.PI*.29,.8);
           setPoolSpot(0, [15.25, -57.35, -1.05], [15.25, -57.35, -3.45], '#ffdca6', 18, 13, Math.PI * 0.30, 0.78, 1.50);
           setPoolSpot(1, [19.8, -56.8, -1.15], [22.85, -56.8, -3.05], '#ffd8a2', 16, 12, Math.PI * 0.34, 0.72, 1.45);
@@ -1406,6 +1477,21 @@
         setPoolSpot(1, [0, 0, 10], [0, 0, 0], '#ffffff', 0, 10);
       }
 
+      if(activeZone==='ballroom'&&!hotelOn){
+        // Keep faces neutral under a warm key. Independent lateral lighting and LED spill.
+        const talk=currentCue==='forum', single=currentCue==='keynote',quiet=currentCue==='dark';
+        const gain=talk?1.19:single?.57:quiet?.35:currentCue==='transition'?.58:.74;
+        POINT_POOL[0].intensity*=gain;POINT_POOL[1].intensity*=gain;
+        POINT_POOL[0].color.set(talk?'#ffdfb0':'#b6caed');
+        POINT_POOL[1].color.set(talk?'#ffe4c1':th.washR);
+        setPoolPoint(2,[13.1,0,5.05],talk?'#ffd68a':th.beam1,talk?2.1:4.6,17,1.46);
+        for(const [i,side] of [[3,-1],[4,1]]){
+          setPoolPoint(i,[14.4,side*8.95,3.85],i===3?th.washL:th.washR,talk?5:quiet?3.4:11.5,16,1.46);
+        }
+        setPoolSpot(0,[10.5,-1.2,5.92],[5.05,0,1.38],talk?'#fff3df':'#fff6ec',quiet?32:single?104:talk?128:79,15,single?.32:.611,.76,1.43);
+        setPoolSpot(1,[5.52,-7.85,5.38],[5,-.8,1.22],talk?'#ffdeb4':th.washL,quiet?8:talk?30:59,17,.55,.78,1.41);
+        setPoolSpot(2,[5.52,7.85,5.38],[5,.8,1.22],talk?'#fff1df':th.washR,quiet?9:talk?38:69,17,.55,.78,1.41);
+      }
       horizonMeshes.forEach(m => { m.visible = (!wallLessMode) && (activeZone !== 'cocktail') && (!roofHidden); });
       const flowBtnActive = document.getElementById('btn-flow')?.classList.contains('active') ?? true;
       flowGroup.visible = flowBtnActive && !wallLessMode && overviewMode;
@@ -1578,6 +1664,7 @@
     scene.add(hoverReticle);
 
     const pinsLayer = document.getElementById('pins-layer');
+    const mapLabels = ['大堂签到','迎宾吧台','互动一','贵宾 F1','Beni','11 座立牌','控台','封面盒','观众 F3','主会场','B1 酒会'];
     const pinEntries = [...GEO_PINS, ...COMPLEX_PINS].map(lm => {
       const el = document.createElement('div');
       el.className = 'spatial-pin' + (lm.cls ? ` ${lm.cls}` : '') + (lm.kind === 'zone' ? ' zone' : '');
@@ -1588,6 +1675,11 @@
         if (typeof lm.slideIdx === 'number') goToSlide(lm.slideIdx);
         else if (lm.fly) flyTo(b2t(...lm.fly[0]), b2t(...lm.fly[1]), lm.fly[2], lm.fly[3]);
       });
+      if (lm.kind === 'zone') {
+        el.querySelector('.pin-pill span:nth-child(2)').textContent=mapLabels[COMPLEX_PINS.indexOf(lm)];
+        el.title=lm.label+' · '+lm.sub;
+        el.setAttribute('aria-label',el.title);
+      }
       pinsLayer.appendChild(el);
       return { ...lm, el };
     });
@@ -1670,6 +1762,7 @@
     let venueRooms = null, hotelBeams = null, syncBeniContacts = null;
     let screenSpill = updateSpill('prismatic');
 
+    const exhibitParts = {beni:[], totems:[], cover:[]};
     const roofMeshes = [], nonStageMeshes = [], pickableMeshes = [], horizonMeshes = [];
     const heroScreenMeshes = [], wingScreenMeshes = [], ballroomSideVertMeshes = [], v11bSideRibbonMeshes = [];
     const ribbonScrollTex = { topL: null, topR: null, botL: null, botR: null };
@@ -1685,13 +1778,14 @@
     const seatingObjects = { '1v1': [], '1v3': [], 'keynote': [] };
     const haloGlowBySide = { center: [], side: [] };
     let beniDynamicState = null;
-    let beniCircuit = null;
+    let beniCircuit = null, beniStart = 0;
     let beniDebugElapsed = null;
 
     const currentScheme = 'v11b';
     let currentSlideIdx = 0;
     let beniFollow = false;
     let currentIZ1Scheme = 'a';
+    let stageArt='',stageRig=null, showUI=null, pathCX=null, arrivalCX=null;
     let currentWingStyle = 'burst';
     let currentSeating = '1v3';
     let currentKV = 'prismatic';
@@ -1815,8 +1909,8 @@
       return manifest;
     });
 
-    const modelURL = `./hyatt_lanxiong_11th.glb?v=${TEX_CACHE_TAG}`;
-    const modelCache = 'hyatt-v11b-cache-v20261211a';
+    const modelURL = `./hyatt_lanxiong_11th_CX.glb?v=${TEX_CACHE_TAG}`;
+    const modelCache = 'hyatt-v11b-cache-v'+TEX_CACHE_TAG.slice(6);
     const retryModel = document.getElementById('retry-model');
     const modelMessage = document.getElementById('loader-msg');
     let loadingModel = false;
@@ -1851,6 +1945,7 @@
 
         root.traverse((obj) => {
           if (!obj.isMesh || !obj.geometry || !obj.material) return;
+          if (obj.name.startsWith('SM_Batch_foyer_M_Carpet_Foyer')) alcoveFinish(obj,mergeGeometries);
           sourceMeshes.push(obj);
         });
         optimizerStats.rawMeshes = sourceMeshes.length;
@@ -1878,9 +1973,12 @@
           if (hasAncestorPrefix(obj, 'IZ1A_') || nm.startsWith('IZ1A_')) visGrp = 'iz1a';
           else if (hasAncestorPrefix(obj, 'IZ1B_') || nm.startsWith('IZ1B_') || nm.startsWith('SM_IZ1_') || nm === 'LED_Foyer_CheckIn_01' || nm.startsWith('SM_ScaleHuman_Foyer_IZ1')) visGrp = 'iz1b';
           else if (hasAncestorPrefix(obj, 'V11B_')) visGrp = 'v11b';
-          else if (hasAncestorPrefix(obj, 'StageSeating_1v1') || nm.includes('Stage_1v1_')) visGrp = 'seat_1v1';
-          else if (hasAncestorPrefix(obj, 'StageSeating_1v3') || nm.includes('Stage_1v3_')) visGrp = 'seat_1v3';
-          else if (hasAncestorPrefix(obj, 'StageSeating_Keynote') || nm.includes('Stage_Keynote_')) visGrp = 'seat_keynote';
+          else if (hasAncestorPrefix(obj, 'StageSeating_1v1') || hasAncestorPrefix(obj, 'Stage_1v1_')) visGrp = 'seat_1v1';
+          else if (hasAncestorPrefix(obj, 'StageSeating_1v3') || hasAncestorPrefix(obj, 'Stage_1v3_')) visGrp = 'seat_1v3';
+          else if (hasAncestorPrefix(obj, 'StageSeating_Keynote') || hasAncestorPrefix(obj, 'Stage_Keynote_')) visGrp = 'seat_keynote';
+          else if (['SM_Beni_', 'SM_ScaleHuman_Beni'].some(n=>hasAncestorPrefix(obj,n))) visGrp = 'beni';
+          else if (['LED_Foyer_Totem_', 'SM_Foyer_Totem'].some(n=>hasAncestorPrefix(obj,n))) visGrp = 'totems';
+          else if (['SM_Foyer_MagBox_', 'LED_Foyer_EndScreen', 'SM_Foyer_MagFrontGlass', 'SM_Foyer_EndLED_', 'SM_ScaleHuman_MagCover'].some(n=>hasAncestorPrefix(obj,n))) visGrp = 'cover';
           else if (STAGE_KEEP_PREFIXES.some(p => nm.startsWith(p) || hasAncestorPrefix(obj, p))) visGrp = 'stage';
 
           const isRoofCut = ROOF_PREFIXES.some(p => nm.startsWith(p) || hasAncestorPrefix(obj, p));
@@ -2076,14 +2174,14 @@
             if (!b1HotelCoveMats.includes(obj.material)) b1HotelCoveMats.push(obj.material);
           } else if (mname.includes('LeafPaper')) {
             obj.material = getSharedClone('leafPaper', obj.material);
-            obj.material.emissive = new THREE.Color('#ffb868');
+            obj.material.emissive = new THREE.Color('#ffcf92');
             obj.material.emissiveIntensity = 0.14;
             if (!leafChandelierMats.includes(obj.material)) leafChandelierMats.push(obj.material);
           } else if (nm === 'Stage_Deck') {
             if (!sharedSpecialMats.has('stageObsidianPBR')) {
               const pbrMat = new THREE.MeshPhysicalMaterial({
                 color: new THREE.Color('#070a12'),
-                roughness:.15, metalness:.04, clearcoat:.90, clearcoatRoughness:.11,
+                roughness:.19, metalness:.055, clearcoat:.86, clearcoatRoughness:.135,
                 reflectivity:.50, envMapIntensity:.84, envMap:scene.environment,
               });
               pbrMat.name = 'M_Stage_ObsidianLacquer';
@@ -2215,7 +2313,7 @@
           }
 
           const isHumanNode = (
-            nm.startsWith('SM_ScaleHuman_') || nm.startsWith('SM_B1_Human_') ||
+            nm.startsWith('SM_ScaleHuman_') || nm.startsWith('SM_B1_Human_') || nm.startsWith('SM_FOH_Tech_') || hasAncestorPrefix(obj,'SM_FOH_Tech_') ||
             nm.startsWith('Stage_1v3_Guest_') || nm.startsWith('Stage_1v1_Guest_') ||
             nm.startsWith('Stage_Keynote_Speaker') ||
             hasAncestorPrefix(obj, 'SM_ScaleHuman_') || hasAncestorPrefix(obj, 'SM_B1_Human_') ||
@@ -2267,6 +2365,7 @@
           else if (visGrp === 'seat_keynote') seatingObjects['keynote'].push(obj);
 
           if (isRoofCut) roofMeshes.push(obj);
+          if (exhibitParts[visGrp]) exhibitParts[visGrp].push(obj);
           if (visGrp === 'static') nonStageMeshes.push(obj);
           if (isHorizon) horizonMeshes.push(obj);
           if (isRiver) riverMeshes.push(obj);
@@ -2295,9 +2394,10 @@
           let cur = meshObj;
           while (cur) {
             const n = cur.name || '';
-            if (/^(SM_ScaleHuman_|SM_B1_Human_|Stage_1v3_Guest_|Stage_1v1_Guest_|Stage_Keynote_Speaker)/.test(n)) {
+            if (/^(SM_ScaleHuman_|SM_B1_Human_|SM_FOH_Tech_|Stage_1v[13]_Guest_|Stage_Keynote_Speaker)/.test(cur.parent?.name||'')) return cur.parent.name;
+            if (/^(SM_ScaleHuman_|SM_B1_Human_|SM_FOH_Tech_|Stage_1v3_Guest_|Stage_1v1_Guest_|Stage_Keynote_Speaker)/.test(n)) {
               const stripped = n.replace(/(_\d+|\.\d+)$/, '');
-              const mGuest = n.match(/^(Stage_1v[13]_Guest_\d+|Stage_Keynote_Speaker|SM_ScaleHuman_[A-Za-z0-9_]+?_\d+|SM_B1_Human_\d+)/);
+              const mGuest = n.match(/^(Stage_1v[13]_Guest_\d+|Stage_Keynote_Speaker|SM_ScaleHuman_[A-Za-z0-9_]+?_\d+|SM_B1_Human_(?:Guest_|Bartender_)?\d+|SM_FOH_Tech_(?:Audio|Lighting))/);
               return mGuest ? mGuest[1] : stripped;
             }
             cur = cur.parent;
@@ -2388,9 +2488,23 @@
           const pivot = new THREE.Group();
           pivot.name = `AnimHuman_${hKey}`;
           pivot.position.copy(footPos);
+          // Shift the walking scale reference clear of the column-2 return.
+          if (hKey.includes('Foyer_VIP_Stroll')) pivot.position.set(6.18,footPos.y,17.39);
           venueRooms.add(pivot,hg.zone);
           const isStageHuman = hKey.startsWith('Stage_');
           const isSeatedHuman = hKey.startsWith('Stage_1v');
+          if (hg.visGrp.startsWith('iz1')) {
+            const shadow=new THREE.Mesh(new THREE.PlaneGeometry(.72,.5),
+              new THREE.MeshBasicMaterial({map:makeContactAoTexture(),transparent:true, depthWrite:false}));
+            shadow.rotation.x=-Math.PI/2;
+            shadow.position.y=.008;
+            pivot.add(shadow);
+          }
+          if (!isStageHuman && !hg.visGrp.startsWith('iz1')) {
+            const ground = pivot.position.clone();
+            ground.y += .007;
+            aoAt(hg.zone,ground,.72,.52);
+          }
           for (const it of hg.items) {
             const mObj = it.obj;
             mObj.position.sub(footPos);
@@ -2406,9 +2520,10 @@
           else if (hg.visGrp === 'seat_keynote') seatingObjects['keynote'].push(pivot);
           else if (hg.visGrp === 'iz1a') iz1SchemeObjects.a.push(pivot);
           else if (hg.visGrp === 'iz1b') iz1SchemeObjects.b.push(pivot);
+          else if (exhibitParts[hg.visGrp]) exhibitParts[hg.visGrp].push(pivot);
           else if (hg.visGrp !== 'stage') nonStageMeshes.push(pivot);
 
-          const basePosB = t2b(footPos);
+          const basePosB = t2b(pivot.position);
           animatedHumans.push({
             key: hKey, pivot, basePosB,
             phase: humanIdx * 1.17 + (basePosB.x * 0.37 + basePosB.y * 0.29),
@@ -2418,6 +2533,7 @@
           humanIdx++;
         }
 
+        installPeopleCX({animatedHumans,pickableMeshes,optRoot});
         // Auto-Instancing
         for (const [, bkt] of instanceBuckets.entries()) {
           const forceInstance = bkt.seat;
@@ -2574,6 +2690,17 @@
           }
         }
 
+        const photoMark=document.createElement('canvas');
+        photoMark.width=512;photoMark.height=256;
+        const pm=photoMark.getContext('2d');
+        pm.fillStyle='#182439';pm.fillRect(0,0,512,256);pm.fillStyle='#ffba72';pm.textAlign='center';pm.font='bold 78px Arial';pm.fillText('PHOTO',256,112);pm.font='bold 65px PingFang SC';pm.fillText('拍摄点',256,206);
+        const ink=new THREE.CanvasTexture(photoMark);ink.colorSpace=THREE.SRGBColorSpace;
+        const photoFoot=new THREE.Mesh(new THREE.PlaneGeometry(.18,.09),new THREE.MeshBasicMaterial({map:ink,toneMapped:false}));
+        photoFoot.position.copy(b2t(28.485,-20.793,.005));photoFoot.rotation.set(-Math.PI/2,1.93534,0,'YXZ');photoFoot.name='F05_PhotoMark_CX';
+        venueRooms.add(photoFoot,'corridor');exhibitParts.cover.push(photoFoot);
+        const signCX=createCoverBrand(THREE,activeManifest.magBox);
+        venueRooms.add(signCX,'corridor');exhibitParts.cover.push(signCX);
+        lineLowerAtrium(venueRooms,nonStageMeshes,mergeGeometries);
         aoAt('lobby',b2t(-10.8,-32,.026),3.4,3.4);
         const aoTexture=makeContactAoTexture();
         const aoMat=new THREE.MeshBasicMaterial({map:aoTexture,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
@@ -2587,6 +2714,9 @@
           venueRooms.add(im,room);
           nonStageMeshes.push(im);
         }
+        bindMirror('ballroom', heroScreenMeshes[0]?.material.map);
+        bindMirror('lobby', lobbyCheckinMeshes[0]?.material.map);
+        bindMirror('cocktail', b1HeroWallMeshes[0]?.material.map);
         const beniPose = activeManifest.beniRamp || DEFAULT_MANIFEST.beniRamp;
         beniCircuit = createBeniSportsCircuit({
           parentGroup: venueRooms.groups.corridor,
@@ -2597,17 +2727,12 @@
         });
         if (beniGround.length && beniDynamicState) {
           syncBeniContacts = createWheelContacts(beniGround, aoTexture, venueRooms.groups.corridor);
+          exhibitParts.beni.push(venueRooms.groups.corridor.getObjectByName('BeniTyreContacts'));
           optRoot.updateMatrixWorld(true);
         }
-        const opticalCenters=[];
-        for (const e of realOverheadLensEntries) {
-          const centers=e.mesh.userData.fixtureCenters;
-          if(centers) opticalCenters.push(...centers);
-          else opticalCenters.push(new THREE.Box3().setFromObject(e.mesh).getCenter(new THREE.Vector3()));
-        }
-        instancedHalos(overheadHeroFixtureGroup,new THREE.PlaneGeometry(.56,.14),lampHaloMat,opticalCenters,b2t(18,0,1.6),.032);
-        hotelBeams=buildBeams(opticalCenters,overheadHeroFixtureGroup);
-        optimizerStats.overheadLenses=opticalCenters.length;
+        stageRig=mountStage(overheadHeroFixtureGroup,mergeGeometries);
+        optimizerStats.overheadLenses=16;
+        optimizerStats.legacyHousingsRemoved=sourceMeshes.reduce((n,m)=>n+(m.userData.replacedBars||0),0);
         if(sideWashLensMeshes.length) {
           const swMat=new THREE.MeshBasicMaterial({
             map:makeLampHaloTex(),color:new THREE.Color(2.25,2,1.65),transparent:true,opacity:.74,
@@ -2621,6 +2746,7 @@
 
         glbRoot = optRoot;
         scene.add(optRoot);
+        arrivalCX=installArrivalCX({THREE,scene,glbRoot,SLIDES,pinEntries});
 
         schemeObjects.v11b.forEach(o => { o.visible = true; });
         setIZ1Scheme(currentIZ1Scheme);
@@ -2645,8 +2771,8 @@
           });
         }
         window.__viewerDebug = {
-          THREE, scene, camera, controls, renderer,
-          glbRoot, AREAS, SLIDES, goToSlide, goToArea, nextSlide, prevSlide,
+          THREE, scene, camera, controls, renderer,stageRig,animatedHumans,
+          resolveWalkStep, isPointInObstacle, heroScreenMeshes, lobbyBannerMeshes, glbRoot, AREAS, SLIDES, goToSlide, goToArea, nextSlide, prevSlide,
           setKV, setIZ1Scheme, setSeating, setWingStyle, setRoofCut, toggleOverviewMode,
           setWallLess, roofMeshes, optimizerStats, activeManifest, beniCircuit,
           setBeniDebugTime: (t) => { beniDebugElapsed = (t === null || t === undefined) ? null : Number(t); },
@@ -2705,6 +2831,8 @@
     let roofHidden = false;
     let wallLessMode = false;
     let currentCue = 'opening';
+    const stageRates = {dark:.48,opening:1,keynote:.24,forum:.35,transition:1.65,day:.28};
+    const stageReduced = matchMedia('(prefers-reduced-motion: reduce)');
     let currentZone = 'exterior';
     let pinsEnabled = true;
     let activePinMode = 'geo';
@@ -2790,6 +2918,12 @@
 
     function flyTo(posT, tgtT, zone = 'overview', title = '', desc = '', opts = {}) {
       stopAllAuto();
+      // A straight camera chord between floors or across partitions would cut through walls.
+      const cut = !opts.instant && (zone !== currentZone || posT.distanceTo(camera.position.clone().divideScalar(spatialScale)) > 10);
+      if (cut) {
+        opts.instant = true;
+        renderer.domElement.animate([{opacity:.58},{opacity:1}], {duration:260,easing:'ease-out'});
+      }
       currentZone = zone;
       const isOverview = Boolean(opts.overview || zone === 'overview');
       setOverviewUI(isOverview);
@@ -2809,7 +2943,7 @@
       else activePinMode = (zone === 'exterior' ? 'geo' : (zone === 'overview' ? 'complex' : 'none'));
 
       if (title) {
-        setCard('点击直达视角 · 自由 360° 环视', title, desc || '鼠标左键 360° 环视，滚轮前后漫游，点击底部模块继续演示。');
+        setCard('点击直达视角 · 自由 360° 环视', title, desc || '拖动环视，滚动鼠标换景。按住 Alt 同时滚动可看远近。');
       }
       const pTarget = scaledVec(posT);
       let tTarget = scaledVec(tgtT);
@@ -2853,7 +2987,7 @@
       const safeIdx = ((idx % total) + total) % total;
       const s = SLIDES[safeIdx];
       if (!s) return safeIdx;
-      currentSlideIdx = safeIdx;
+      currentSlideIdx = safeIdx;showUI?.sync();
 
       document.querySelectorAll('.stop-btn').forEach((btn, aIdx) => {
         btn.classList.toggle('active', aIdx === s.areaIdx);
@@ -2864,16 +2998,40 @@
       const cntEl = document.getElementById('slide-counter');
       if (cntEl) cntEl.innerHTML = `<b>${numStr}</b>/${total} · ${s.short}`;
 
-      updateContextualBar(s.ctx || {}, s.areaIdx, safeIdx);
+      updateContextualBar(s.ctx || {}, s.areaIdx, safeIdx);pathCX?.sync();
       setCard(s.badge, s.title, s.desc, s.tip);
       updateBrandSub();
       return safeIdx;
     }
 
+    const portraitGate = () => innerWidth / innerHeight < .74;
+    let gateTop=0, gateHeight=innerHeight;
+    function fitGate(slide, full = false) {
+      const framed = portraitGate() && !full;
+      const bar = document.querySelector('.presenter-stack');
+      const budget = innerHeight - (bar?.offsetHeight || 124) - 167;
+      gateHeight = framed ? Math.round(Math.min(innerWidth / slide.ratio, Math.max(140,budget))) : innerHeight;
+      gateTop = framed ? Math.round(139 + Math.max(0,budget-gateHeight)*(slide.overview ? .04 : .48)) : 0;
+      document.body.classList.toggle('framed',framed);
+      document.body.style.setProperty('--gate-top',gateTop+'px');
+      document.body.style.setProperty('--gate-height',gateHeight+'px');
+      if (framed) {
+        document.querySelector('#shot-title span').textContent=slide.heading;
+        document.querySelector('#shot-title b').textContent=String(slideOrder.indexOf(SLIDES.indexOf(slide))+1).padStart(2,'0')+' / '+slideOrder.length;
+        document.querySelector('#shot-title p').textContent=slide.caption;pathCX?.sync();
+      }
+      camera.aspect=innerWidth/gateHeight;
+      camera.updateProjectionMatrix();
+      if (renderer.domElement.clientHeight!==gateHeight || renderer.domElement.clientWidth!==innerWidth)
+        renderer.setSize(innerWidth,gateHeight);
+    }
     function goToSlide(idx, instant = false) {
       if (!Number.isInteger(idx)) return;
       if (walkerMode.active) exitWalkerMode(true);
+      dimCtrl.clearSelection();
+      const previousArea = SLIDES[currentSlideIdx]?.areaIdx;
       const safeIdx = syncHudSlideState(idx);
+      if (SLIDES[safeIdx]?.areaIdx === 4 && previousArea !== 4) beniStart = elapsed;
       const s = SLIDES[safeIdx];
       if (!s) return;
 
@@ -2884,7 +3042,8 @@
 
       // Keep wallLessMode if already toggled ON and target slide supports wallLessMode
       const nextWallLess = s.wallLessAllowed ? wallLessMode : false;
-      const portrait = camera.aspect < 0.74 && s.portraitPos && s.portraitTgt;
+      fitGate(s);
+      const portrait = portraitGate() && s.portraitPos && s.portraitTgt;
       flyTo(portrait ? s.portraitPos : s.pos, portrait ? s.portraitTgt : s.tgt, s.zone, '', '', {
         roofCut: s.roofCut,
         wallLess: nextWallLess,
@@ -2892,6 +3051,7 @@
         overview: Boolean(s.overview),
         instant,
       });
+      pathCX?.sync();
       beniFollow = s.code === '04B';
       updateBrandSub();
     }
@@ -2909,6 +3069,7 @@
     }
     const slideOrder = AREAS.flatMap(area => area.slideIds);
     function advanceSlide(step) {
+      if(pathCX&&!walkerMode.active)return pathCX.step(step);
       const cursor = slideOrder.indexOf(currentSlideIdx);
       goToSlide(slideOrder[(cursor + step + slideOrder.length) % slideOrder.length]);
     }
@@ -2928,7 +3089,7 @@
 
     function updateBrandSub() {
       const s = SLIDES[currentSlideIdx] || SLIDES[0];
-      const kvName = (KV_CONFIG[currentKV] || KV_CONFIG.prismatic).name;
+      const kvName = (currentZone==='ballroom' && programs[stageArt]?.title) || (KV_CONFIG[currentKV] || KV_CONFIG.prismatic).name;
       const lightLbl = wallLessMode ? '无墙纯舞美' : (currentCue === 'day' ? '酒店开灯' : '暗场实景');
       const el = document.getElementById('brand-sub-text');
       if (!el) return;
@@ -3011,8 +3172,9 @@
 
     function setIZ1Scheme(scheme) {
       currentIZ1Scheme = (scheme === 'b') ? 'b' : 'a';
-      iz1SchemeObjects.a.forEach(o => { o.visible = (currentIZ1Scheme === 'a'); });
-      iz1SchemeObjects.b.forEach(o => { o.visible = (currentIZ1Scheme === 'b'); });
+      const allowBooth=!wallLessMode || [2,3].includes(SLIDES[currentSlideIdx]?.areaIdx);
+      iz1SchemeObjects.a.forEach(o => { o.visible = allowBooth && currentIZ1Scheme === 'a'; });
+      iz1SchemeObjects.b.forEach(o => { o.visible = allowBooth && currentIZ1Scheme === 'b'; });
       document.querySelectorAll('[data-iz1-scheme]').forEach(b => {
         b.classList.toggle('active', b.dataset.iz1Scheme === currentIZ1Scheme);
       });
@@ -3050,15 +3212,17 @@
       return c;
     }
 
-    async function applyV11bSideRibbonTextures(kvKey = currentKV, wingStyle = currentWingStyle, seq = kvSeq, styleSeq = wingSeq) {
+    async function applyV11bSideRibbonTextures(commit, kvKey = currentKV, wingStyle = currentWingStyle, seq = kvSeq, styleSeq = wingSeq) {
       if (!v11bSideRibbonMeshes.length) return true;
-      const topKey = wingStyle === 'solid_blue' ? 'prismatic' : (wingStyle === 'solid_arena' ? 'vortex' : kvKey);
-      const botKey = kvKey;
+      const topKey = stageArt || (wingStyle === 'solid_blue' ? 'prismatic' : (wingStyle === 'solid_arena' ? 'vortex' : kvKey));
+      const botKey = stageArt||kvKey;
       const [topBase, botBase] = await Promise.all([
-        loadTexAsync(`./chapters/ribbon_top_${topKey}.webp?v=${TEX_CACHE_TAG}`),
-        loadTexAsync(`./chapters/ribbon_bot_${botKey}.webp?v=${TEX_CACHE_TAG}`),
+        loadTexAsync(`./chapters/band_top_${topKey}_CX.webp?v=${TEX_CACHE_TAG}`),
+        loadTexAsync(`./chapters/band_bot_${botKey}_CX.webp?v=${TEX_CACHE_TAG}`),
       ]);
       if (kvSeq !== seq || styleSeq !== wingSeq || currentKV !== kvKey || currentWingStyle !== wingStyle) return false;
+      if (!topBase || !botBase) return false;
+      commit.push(() => {
       if (topBase) {
         const oldL = ribbonScrollTex.topL, oldR = ribbonScrollTex.topR;
         ribbonScrollTex.topL = makeRepeatingScrollClone(topBase, oldL);
@@ -3079,23 +3243,24 @@
           : (item.side === 'L' ? ribbonScrollTex.botL : ribbonScrollTex.botR);
         if (tex) applyTextureDirect([item.mesh], tex, 0.86);
       }
-      return Boolean(topBase && botBase);
+      });
+      return true;
     }
 
-    async function applyWingStyleTextures(wingStyle = currentWingStyle, kvKey = currentKV, seq = kvSeq, styleSeq = wingSeq) {
+    async function applyWingStyleTextures(commit, wingStyle = currentWingStyle, kvKey = currentKV, seq = kvSeq, styleSeq = wingSeq) {
       if (!wingScreenMeshes.length) return true;
       document.querySelectorAll('[data-wing-style]').forEach(b => {
         b.classList.toggle('loading', b.dataset.wingStyle === wingStyle && wingStyle !== 'burst');
       });
       const results = await Promise.all([
         ...wingScreenMeshes.map(async ({ mesh, tag }) => {
-          const url = getWingTextureUrl(kvKey, tag, wingStyle);
+          const url = getWingTextureUrl(stageArt||kvKey, tag, wingStyle);
           const tex = await loadTexAsync(url);
           if (!tex || seq !== kvSeq || styleSeq !== wingSeq || currentKV !== kvKey || currentWingStyle !== wingStyle) return false;
-          applyTextureDirect([mesh], tex, 0.88);
+          commit.push(() => applyTextureDirect([mesh], tex, 0.94));
           return true;
         }),
-        applyV11bSideRibbonTextures(kvKey, wingStyle, seq, styleSeq),
+        applyV11bSideRibbonTextures(commit, kvKey, wingStyle, seq, styleSeq),
       ]);
       if (seq !== kvSeq || styleSeq !== wingSeq) return false;
       document.querySelectorAll('[data-wing-style]').forEach(b => b.classList.remove('loading'));
@@ -3133,7 +3298,7 @@
       const room = node?.userData.room;
       if (!room) return;
       previewBindings.set(mat, {
-        zone: room === 'corridor' ? 'foyer' : room,
+        mesh, zone: room === 'corridor' ? 'foyer' : room,
         map: mat.map, emissiveMap: mat.emissiveMap,
       });
     }
@@ -3144,13 +3309,16 @@
       clearTimeout(releaseTimer);
       releaseTimer = setTimeout(() => {
         if (zoneKVInFlight.size || texInFlight.size) { releaseDistantTextures(); return; }
-        const keep = wallLessMode || overviewMode ? ['lobby', 'foyer', 'ballroom', 'cocktail']
+        const keep = overviewMode ? ['lobby', 'foyer', 'ballroom', 'cocktail']
           : { exterior: ['lobby'], lobby: ['lobby', 'foyer'], foyer: ['foyer', 'lobby', 'ballroom'],
               ballroom: ['ballroom', 'foyer'], cocktail: ['cocktail', 'lobby'] }[currentZone] || [];
         const used = new Set();
         for (const [mat, original] of previewBindings) {
           if (!keep.includes(original.zone)) {
+            fitExhibitTexture(original.mesh, null);
             mat.map = original.map;
+            if (heroScreenMeshes.includes(original.mesh) || lobbyCheckinMeshes.includes(original.mesh) || b1HeroWallMeshes.includes(original.mesh))
+              bindMirror(original.zone, original.map);
             if ('emissiveMap' in mat) mat.emissiveMap = original.emissiveMap;
             zoneKVApplied.delete(original.zone);
           }
@@ -3173,14 +3341,18 @@
 
     function applyTextureDirect(meshes, tex, emissiveIntensity = null) {
       if (!tex || !meshes.length) return;
+      if (meshes === heroScreenMeshes) bindMirror('ballroom', tex);
+      if (meshes === lobbyCheckinMeshes) bindMirror('lobby', tex);
+      if (meshes === b1HeroWallMeshes) bindMirror('cocktail', tex);
       if(meshes===heroScreenMeshes) {
-        screenSpill=updateSpill(currentKV,tex);
+        screenSpill=updateSpill(stageArt||currentKV,tex);
         if(currentZone==='ballroom') applyZoneLightIsolation(currentZone);
       }
       meshes.forEach(m => {
         const targetMat = (whiteClayMode && origMatMap.has(m)) ? origMatMap.get(m) : m.material;
         if (!targetMat) return;
         rememberPreview(m, targetMat);
+        fitExhibitTexture(m, tex);
         targetMat.map = tex;
         if ('emissiveMap' in targetMat) targetMat.emissiveMap = tex;
         if (typeof emissiveIntensity === 'number') {
@@ -3206,6 +3378,7 @@
         else for (const mesh of meshes) {
           const mat = whiteClayMode && origMatMap.has(mesh) ? origMatMap.get(mesh) : mesh.material;
           rememberPreview(mesh, mat);
+          fitExhibitTexture(mesh, tex);
           mat.map = tex;
           if (mat.emissiveMap) mat.emissiveMap = tex;
           mat.needsUpdate = true;
@@ -3216,9 +3389,9 @@
     }
 
     function applyBallroomTheme(themeKey) {
-      const th = THEME_PRESETS[themeKey] || THEME_PRESETS.prismatic_aurora;
+      const th = productionTheme(THEME_PRESETS[themeKey] || THEME_PRESETS.prismatic_aurora,stageArt,currentCue);
       activeThemeKey = themeKey;
-      screenSpill=updateSpill(currentKV);
+      screenSpill=updateSpill(stageArt||currentKV);
 
       const cHaloC = new THREE.Color(th.haloC);
       const cHaloS = new THREE.Color(th.haloSide);
@@ -3261,20 +3434,22 @@
       if (zoneKVInFlight.has(taskKey)) return zoneKVInFlight.get(taskKey);
       const current = () => kvSeq === seq && currentKV === safeKey &&
         (zoneName !== 'ballroom' || styleGeneration === wingSeq);
-      const tasks = [];
+      // Commit a full room in one microtask. A late response can never paint
+      // one wing or one totem over a newer selection, even on slow links.
+      const tasks = [], commit = [];
       const enqueue = (url, applyFn) => {
         tasks.push(loadTexAsync(url).then(tex => {
           if (!tex || !current()) return false;
-          applyFn(tex);
+          commit.push(() => applyFn(tex));
           return true;
         }));
       };
       const screenEm = 0.98;
 
       if (zoneName === 'ballroom') {
-        if (heroScreenMeshes.length) enqueue(`./chapters/kv_${safeKey}_main.webp?v=${TEX_CACHE_TAG}`, tex => applyTextureDirect(heroScreenMeshes, tex, screenEm));
-        if (wingScreenMeshes.length) tasks.push(applyWingStyleTextures(currentWingStyle, safeKey));
-        else if (v11bSideRibbonMeshes.length) tasks.push(applyV11bSideRibbonTextures(safeKey, currentWingStyle));
+        if (heroScreenMeshes.length) enqueue(`./chapters/kv_${stageArt||safeKey}_main.webp?v=${TEX_CACHE_TAG}`, tex => applyTextureDirect(heroScreenMeshes, tex, screenEm));
+        if (wingScreenMeshes.length) tasks.push(applyWingStyleTextures(commit, currentWingStyle, safeKey));
+        else if (v11bSideRibbonMeshes.length) tasks.push(applyV11bSideRibbonTextures(commit, safeKey, currentWingStyle));
       } else if (zoneName === 'lobby') {
         if (lobbyBannerMeshes.length) enqueue(`./chapters/kv_${safeKey}_lobby_banner.webp?v=${TEX_CACHE_TAG}`, tex => applyTextureDirect(lobbyBannerMeshes, tex, screenEm));
         if (lobbyCheckinMeshes.length) enqueue(`./chapters/kv_${safeKey}_checkin_wall.webp?v=${TEX_CACHE_TAG}`, tex => applyTextureDirect(lobbyCheckinMeshes, tex, screenEm));
@@ -3286,12 +3461,12 @@
         if (foyerVipEntryMeshes.length) enqueue(`./chapters/kv_${safeKey}_foyer_vip.webp?v=${TEX_CACHE_TAG}`, tex => applyTextureDirect(foyerVipEntryMeshes, tex, screenEm));
         if (foyerEndMeshes.length) {
           enqueue(
-            `./chapters/kv_${safeKey}_mag_back.webp?v=${TEX_CACHE_TAG}`,
+            `./chapters/kv_${safeKey}_mag_back_CX.webp?v=${TEX_CACHE_TAG}`,
             tex => applyTextureDirect(foyerEndMeshes, tex, screenEm)
           );
         }
         if (foyerMagFrontGlassMeshes.length) {
-          enqueue(`./chapters/mag_cover_front_${safeKey}.png?v=${TEX_CACHE_TAG}`, tex => {
+          enqueue(`./chapters/front_CX_${safeKey}.png?v=${TEX_CACHE_TAG}`, tex => {
             foyerMagFrontGlassMeshes.forEach(m => {
               const targetMat = (whiteClayMode && origMatMap.has(m)) ? origMatMap.get(m) : m.material;
               if (!targetMat) return;
@@ -3322,7 +3497,10 @@
 
       const pending = Promise.all(tasks).then(results => {
         const complete = current() && results.every(Boolean);
-        if (complete) zoneKVApplied.set(zoneName, stamp);
+        if (complete) {
+          for (const apply of commit) apply();
+          zoneKVApplied.set(zoneName, stamp);
+        }
         return complete;
       }).finally(() => zoneKVInFlight.delete(taskKey));
       zoneKVInFlight.set(taskKey, pending);
@@ -3332,17 +3510,27 @@
     function ensureZoneKVLoaded(zoneName, safeKey = currentKV) {
       releaseDistantTextures();
       if (!glbRoot || !zoneName || zoneName === 'exterior') return Promise.resolve(true);
-      if (zoneName === 'overview' || wallLessMode) {
+      if (zoneName === 'overview') {
         return Promise.all(['lobby', 'ballroom', 'foyer', 'cocktail'].map(z => loadZoneKV(z, safeKey)))
           .then(results => results.every(Boolean));
       }
       return loadZoneKV(zoneName, safeKey);
     }
 
+    async function setStageArt(key=''){
+      if(key&&!Object.hasOwn(programs,key)) throw new RangeError('未知舞台画面');
+      stageArt=key;currentWingStyle='burst';wingSeq++;
+      zoneKVApplied.delete('ballroom');updateWingStyleUI();showUI?.sync();pathCX?.sync();
+      const requested=wingSeq;
+      const ok=await ensureZoneKVLoaded(currentZone);
+      if(ok && requested===wingSeq){applyBallroomTheme(activeThemeKey);updateBrandSub()}
+      return ok && requested===wingSeq;
+    }
     async function setKV(kvKey) {
+      if(stageArt){ stageArt='';wingSeq++;currentWingStyle='burst';updateWingStyleUI(); }
       const safeKey = KV_KEYS.includes(kvKey) ? kvKey : 'prismatic';
       const seq = ++kvSeq;
-      currentKV = safeKey;
+      currentKV = safeKey;showUI?.sync();pathCX?.sync();
       const buttons = document.querySelectorAll('[data-kv]');
       buttons.forEach(b => {
         b.classList.toggle('active', b.dataset.kv === safeKey);
@@ -3350,8 +3538,8 @@
         b.setAttribute('aria-pressed', String(b.dataset.kv === safeKey));
       });
       updateBrandSub();
-      if (autoThemeSync) applyBallroomTheme(KV_CONFIG[safeKey].defaultTheme);
       const complete = await ensureZoneKVLoaded(currentZone, safeKey);
+      if (kvSeq === seq && autoThemeSync && complete) applyBallroomTheme(KV_CONFIG[safeKey].defaultTheme);
       if (kvSeq === seq) buttons.forEach(b => b.classList.remove('loading'));
       return complete && kvSeq === seq;
     }
@@ -3359,7 +3547,7 @@
     function applyLightingCue(cue) {
       if (cue === 'lit') cue = 'day';
       if (!Object.hasOwn(CUE_PRESETS, cue)) throw new RangeError('未知灯光场景');
-      currentCue = cue;
+      currentCue = cue;showUI?.sync();pathCX?.sync();
       const isDay = (cue === 'day');
       if (!wallLessMode && !whiteClayMode) {
         skyMat.map = isDay ? skyTexDay : skyTexShow; skyMat.needsUpdate = true;
@@ -3411,11 +3599,18 @@
     function setWallLess(enable, opts = {}) {
       wallLessMode = Boolean(enable);
       nonStageMeshes.forEach(m => { m.visible = !wallLessMode; });
+      const area=SLIDES[currentSlideIdx]?.areaIdx;
+      const isolate=wallLessMode && currentZone==='foyer';
+      for (const [key, stop] of [['beni',4],['totems',5],['cover',6]]) {
+        for(const mesh of exhibitParts[key]) mesh.visible=!isolate||stop===area;
+      }
+      for(const k of ['a','b'])for(const mesh of iz1SchemeObjects[k])
+        mesh.visible=currentIZ1Scheme===k && (!isolate || area===2 || area===3);
       studioFloor.visible = wallLessMode;
       flowGroup.visible = !wallLessMode && (document.getElementById('btn-flow')?.classList.contains('active') ?? true) && overviewMode;
 
       if (wallLessMode) {
-        if (!opts.keepView) ensureZoneKVLoaded('overview');
+        if (!opts.keepView) ensureZoneKVLoaded(currentZone);
         activePinMode = 'none';
         skyMat.map = skyTexStudio; skyMat.needsUpdate = true;
         scene.background.set('#080d18'); scene.fog.color.set('#080d18');
@@ -3609,7 +3804,7 @@
           return;
         }
         pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
-        pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        pointer.y = -((e.clientY - gateTop) / gateHeight) * 2 + 1;
         raycaster.setFromCamera(pointer, camera);
         const hits = raycaster.intersectObjects(pickableMeshes.filter(visibleFromRoot), false);
         if (hits.length > 0) {
@@ -3634,7 +3829,7 @@
       }
       reticleMat.color.set('#1ce8ff');
       pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
-      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      pointer.y = -((e.clientY - gateTop) / gateHeight) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
       const hits = raycaster.intersectObjects(pickableMeshes.filter(visibleFromRoot), false);
       if (hits.length > 0) {
@@ -3692,7 +3887,7 @@
       if (dist > 4 || elapsedMs > 300 || wallLessMode || whiteClayMode) return;
       if (walkerMode.active) {
         pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
-        pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        pointer.y = -((e.clientY - gateTop) / gateHeight) * 2 + 1;
         raycaster.setFromCamera(pointer, camera);
         const hits = raycaster.intersectObjects(pickableMeshes.filter(visibleFromRoot), false);
         if (hits.length > 0) {
@@ -3706,7 +3901,7 @@
         return;
       }
       pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
-      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      pointer.y = -((e.clientY - gateTop) / gateHeight) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
       const hits = raycaster.intersectObjects(pickableMeshes.filter(visibleFromRoot), false);
       if (hits.length > 0) {
@@ -3829,19 +4024,24 @@
       const b1Wayfind = { kind: 'obb', ...m.b1Wayfinding, orbitSolid: false };
 
       STATIC_OBSTACLES = [
-        // Foyer 4 structural columns + Col2 Walnut WingWall
-        { kind: 'obb', cx: 0.05, cy: -21.03, hw: 0.85, hd: 0.90, rot: 0.02, minZ: -0.2, maxZ: 11.2, orbitSolid: true },
-        { kind: 'obb', cx: 7.91, cy: -20.91, hw: 0.86, hd: 0.94, rot: 0.07, minZ: -0.2, maxZ: 11.2, orbitSolid: true },
-        { kind: 'obb', cx: 8.21, cy: -18.95, hw: 0.30, hd: 1.10, rot: 0.074, minZ: -0.2, maxZ: 3.6, orbitSolid: true },
-        { kind: 'obb', cx: 15.56, cy: -19.91, hw: 0.88, hd: 0.96, rot: 0.14, minZ: -0.2, maxZ: 11.2, orbitSolid: true },
-        { kind: 'obb', cx: 24.19, cy: -18.60, hw: 0.92, hd: 1.02, rot: 0.29, minZ: -0.2, maxZ: 11.2, orbitSolid: true },
+        {kind:'obb',cx:32.8180,cy:-17.8987,hw:.700,hd:.140,rot:1.93534,minZ:.14,maxZ:.61,orbitSolid:false},
+        // Oriented bounds in Blender XY, including the short return of column 2.
+        ...[[.05369,-21.03095,.82532,.90285,-.02162],[7.91618,-20.90970,.82527,.91082,.07810],
+          [8.2078,-18.9505,.275,1.070,.0728,3.6],[15.56373,-19.90265,.84375,.91215,.14415],
+          [24.19242,-18.59140,.86819,.90433,.30278]].map(([cx,cy,hw,hd,rot,maxZ=11.2])=>
+          ({kind:'obb',cx,cy,hw,hd,rot,minZ:-.2,maxZ,orbitSolid:true})),
         // Closed F2 Doorway
         { kind: 'obb', cx: 20.13, cy: -16.12, hw: 1.50, hd: 0.26, rot: 0.244, minZ: -0.2, maxZ: 7.0, orbitSolid: true },
         // Open F1 & F3 Door Leaves
-        { kind: 'obb', cx: 13.074, cy: -16.399, hw: 0.63, hd: 0.06, rot: -1.662, minZ: -0.2, maxZ: 2.7, orbitSolid: false },
-        { kind: 'obb', cx: 10.732, cy: -16.677, hw: 0.63, hd: 0.06, rot: -4.385, minZ: -0.2, maxZ: 2.7, orbitSolid: false },
-        { kind: 'obb', cx: 30.208, cy: -14.837, hw: 0.66, hd: 0.06, rot: -1.423, minZ: -0.2, maxZ: 2.7, orbitSolid: false },
-        { kind: 'obb', cx: 27.884, cy: -15.704, hw: 0.66, hd: 0.06, rot: -4.146, minZ: -0.2, maxZ: 2.7, orbitSolid: false },
+        { kind: 'obb', cx: 13.074, cy: -16.399, hw: 0.629, hd: 0.035, rot: -1.662, minZ: -0.2, maxZ: 2.7, orbitSolid: false },
+        { kind: 'obb', cx: 10.732, cy: -16.677, hw: 0.629, hd: 0.035, rot: -4.385, minZ: -0.2, maxZ: 2.7, orbitSolid: false },
+        { kind: 'obb', cx: 30.208, cy: -14.837, hw: 0.661, hd: 0.035, rot: -1.423, minZ: -0.2, maxZ: 2.7, orbitSolid: false },
+        { kind: 'obb', cx: 27.884, cy: -15.704, hw: 0.661, hd: 0.035, rot: -4.146, minZ: -0.2, maxZ: 2.7, orbitSolid: false },
+        // Short jambs between the walk polygons and the hinged entrance leaves.
+        ...[[9.833,-16.137,10.53,-16.082],[13.131,-15.773,13.654,-15.614],
+            [26.937,-15.280,27.529,-15.146],[30.111,-14.183,30.392,-14.013]]
+          .map(([x,y,u,v])=>({kind:'obb',cx:(x+u)/2,cy:(y+v)/2,hw:Math.hypot(u-x,v-y)/2,hd:.16,
+            rot:Math.atan2(v-y,u-x),minZ:-.2,maxZ:2.65,orbitSolid:true})),
         // Foyer Bay 1 Bar
         { kind: 'obb', cx: 1.36, cy: -15.25, hw: 0.34, hd: 1.22, rot: 0, minZ: -0.2, maxZ: 2.9, orbitSolid: true },
         { kind: 'circle', cx: 3.45, cy: -18.60, r: 0.42, minZ: -0.2, maxZ: 1.15, orbitSolid: false },
@@ -3857,8 +4057,8 @@
         magBackObs,
         // 1F Lobby Architecture & Furniture (pure 4x3m wall without right reeded wing!)
         { kind: 'circle', cx: -10.8, cy: -32.0, r: 1.50, minZ: -0.2, maxZ: 1.8, orbitSolid: false },
-        { kind: 'obb', cx: -6.35, cy: -27.20, hw: 0.46, hd: 1.84, rot: 0, minZ: -0.2, maxZ: 1.15, orbitSolid: false },
-        { kind: 'obb', cx: -4.656, cy: -27.20, hw: 0.28, hd: 2.02, rot: 0, minZ: -0.2, maxZ: 3.45, orbitSolid: true },
+        { kind: 'obb', cx: -6.32, cy: -27.20, hw: 0.40, hd: 1.75, rot: 0, minZ: -0.2, maxZ: 1.15, orbitSolid: false },
+        { kind: 'obb', cx: -4.656, cy: -26.81, hw: 0.28, hd: 2.02, rot: 0, minZ: -0.2, maxZ: 3.45, orbitSolid: true },
         { kind: 'obb', cx: -4.28, cy: -37.20, hw: 0.18, hd: 2.02, rot: 0, minZ: -0.2, maxZ: 5.9, orbitSolid: true },
         { kind: 'obb', cx: -2.10, cy: -32.00, hw: 0.54, hd: 4.38, rot: 0, minZ: -0.2, maxZ: 1.2, orbitSolid: false },
         { kind: 'obb', cx: -1.49, cy: -41.50, hw: 2.66, hd: 3.10, rot: 0, minZ: -0.2, maxZ: 11.6, orbitSolid: true },
@@ -3875,7 +4075,7 @@
         // Ballroom
         { kind: 'obb', cx: 4.05, cy: 0.0, hw: 3.85, hd: 8.95, rot: 0, minZ: -0.2, maxZ: 0.44, orbitSolid: true },
         { kind: 'obb', cx: 1.35, cy: 0.0, hw: 1.15, hd: 9.20, rot: 0, minZ: -0.2, maxZ: 5.9, orbitSolid: true },
-        { kind: 'obb', cx: 19.85, cy: -13.50, hw: 2.35, hd: 1.32, rot: 0, minZ: -0.2, maxZ: 1.35, orbitSolid: false },
+        { kind: 'obb', cx: 19.89, cy: -14.10, hw: 2.23, hd: 1.88, rot: 0, minZ: -0.2, maxZ: 1.35, orbitSolid: false },
         { kind: 'obb', cx: 15.85, cy: -5.90, hw: 5.38, hd: 1.75, rot: 0, minZ: -0.2, maxZ: 1.0, orbitSolid: false },
         { kind: 'obb', cx: 16.70, cy:  0.00, hw: 4.78, hd: 2.15, rot: 0, minZ: -0.2, maxZ: 1.0, orbitSolid: false },
         { kind: 'obb', cx: 15.85, cy:  5.90, hw: 5.38, hd: 1.75, rot: 0, minZ: -0.2, maxZ: 1.0, orbitSolid: false },
@@ -3889,6 +4089,13 @@
         { kind: 'obb', cx: 14.5, cy: -48.1, hw: 0.45, hd: 0.45, rot: 0, minZ: -4.6, maxZ: -0.7, orbitSolid: true },
         { kind: 'obb', cx: 21.0, cy: -48.1, hw: 0.45, hd: 0.45, rot: 0, minZ: -4.6, maxZ: -0.7, orbitSolid: true },
         { kind: 'circle', cx: 23.0, cy: -45.6, r: 1.08, minZ: -4.6, maxZ: -2.2, orbitSolid: false },
+        // The two LL walk polygons touch along the entire north wall.
+        // Keep only the inner faces of the west door leaves traversable.
+        ...[[8.3,-48.60,1.25,.14,0],
+          [15.25,-48.60,.675,.48,0],[22.2,-48.60,1.25,.14,0],
+          [9.43,-49.32,.045,.76,-.12],[12.87,-49.32,.045,.76,.12]]
+          .map(([cx,cy,hw,hd,rot])=>({kind:'obb',cx,cy,hw,hd,rot,minZ:-4.5,maxZ:-.8,orbitSolid:true})),
+        {kind:'obb',...m.b1WestReturn,orbitSolid:true},
         b1ClosedDoor,
         b1Checkin,
         b1Wayfind,
@@ -4201,7 +4408,7 @@
                   }
                 }
               });
-              explorerHolder.add(root);
+              refineDoll(root,THREE); explorerHolder.add(root);
               rig.mixer = new THREE.AnimationMixer(root);
               const findClip = (suffix) => gltf.animations.find(
                 (c) => c.name === `CharacterArmature|${suffix}` || c.name.endsWith(`|${suffix}`) || c.name === suffix
@@ -4496,6 +4703,7 @@
         walkerMode.savedZone = currentZone;
       }
       walkerMode.active = true;
+      fitGate(SLIDES[currentSlideIdx],true);
       controls.enabled = false;
       activePinMode = 'none';
       hoverReticle.visible = false;
@@ -4535,6 +4743,7 @@
       document.getElementById('walker-hud').classList.remove('show');
       document.getElementById('walker-pad').classList.remove('show');
       if (!skipRestore) {
+        fitGate(SLIDES[currentSlideIdx]);
         const det = detectZoneAt(walkerMode.pos.x, walkerMode.pos.y, walkerMode.pos.z);
         currentZone = det.zone;
         applyZoneLightIsolation(currentZone);
@@ -4774,8 +4983,10 @@
       getCurrentIZ1Scheme: () => currentIZ1Scheme,
       flyToSpec: (sp) => {
         if (sp.iz1Scheme && sp.iz1Scheme !== currentIZ1Scheme) setIZ1Scheme(sp.iz1Scheme);
-        if (typeof sp.slideIdx === 'number') goToSlide(sp.slideIdx);
-        else flyTo(b2t(...sp.camB), b2t(...sp.tgtB), sp.zone, `${sp.id} · ${sp.name}`, [sp.netSize, sp.master, sp.notes].filter(Boolean).join(' · '));
+        const closeup = ['L04','F01','B11','C03','L05','C04','B07','B08'].includes(sp.id);
+        if (typeof sp.slideIdx === 'number') goToSlide(sp.slideIdx,closeup);
+        if (closeup && wallLessMode) setWallLess(false,{keepView:true});
+        if (closeup) flyTo(b2t(...sp.camB), b2t(...sp.tgtB), sp.zone, `${sp.id} · ${sp.name}`, [sp.netSize, sp.master, sp.notes].filter(Boolean).join(' · '),{instant:true});
       },
       onToggleWhiteClay: (val) => setWhiteClayMode(val),
       getWhiteClayState: () => whiteClayMode,
@@ -4789,10 +5000,11 @@
 
     function toggleDimensions(force) {
       const next = (typeof force === 'boolean') ? force : !dimCtrl.isVisible();
+      if(next) showUI?.close();
       if (next && walkerMode.active) exitWalkerMode(true);
       if (next) setDrawerOpen(false);
       else if (whiteClayMode) setWhiteClayMode(false);
-      dimCtrl.setVisible(next);
+      dimCtrl.setVisible(next);showUI?.sync();pathCX?.sync();
     }
 
     // =========================================================================
@@ -4818,9 +5030,13 @@
         return;
       }
       if (walkerMode.active) exitWalkerMode(true);
+      if(!dimCtrl.isVisible()){
+        showUI?.close();toggleInfoCard(false);setDrawerOpen(false);
+        if(aIdx===7 && pathCX && !wallLessMode)return pathCX.pick('',true);
+      }
       goToArea(aIdx);
     }
-    areaSelect.addEventListener('change', () => selectArea(Number(areaSelect.value)));
+    areaSelect.addEventListener('change', () => {selectArea(Number(areaSelect.value));areaSelect.blur()});
     AREAS.forEach((area, aIdx) => {
       areaSelect.add(new Option(`${area.num} ${area.name}`, String(aIdx)));
       const btn = document.createElement('button');
@@ -4833,7 +5049,7 @@
 
     document.addEventListener('click', (e) => {
       const b = e.target.closest('button');
-      if (b && typeof b.blur === 'function') b.blur();
+      if(e.detail>0 && b && typeof b.blur === 'function')b.blur();
     }, true);
 
     const ctrlDrawer = document.getElementById('ctrl-drawer');
@@ -4983,7 +5199,7 @@
       const next = (typeof force === 'boolean') ? force : !document.body.classList.contains('clean-hud');
       document.body.classList.toggle('clean-hud', next);
       document.getElementById('btn-clean')?.classList.toggle('active', next);
-      if (next) { setDrawerOpen(false); showCleanRestore(); }
+      if (next) { showUI?.close();setDrawerOpen(false); showCleanRestore(); }
       else { clearTimeout(restoreTimer); document.body.classList.remove('restore-idle'); }
     };
     document.getElementById('btn-clean').addEventListener('click', () => toggleClean());
@@ -5014,7 +5230,7 @@
     window.addEventListener('keydown', (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
       const tag = (e.target && e.target.tagName) || '';
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT'||(tag==='BUTTON' && e.code==='Space')) return;
 
       if (e.code === 'KeyH') { toggleClean(); e.preventDefault(); return; }
       if (e.code === 'KeyK') {
@@ -5087,13 +5303,10 @@
     });
 
     window.addEventListener('resize', () => {
-      const wasPortrait = camera.aspect < 0.74;
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
+      const wasPortrait = document.body.classList.contains('framed');
       renderer.setPixelRatio(getLockedDpr());
-      renderer.setSize(window.innerWidth, window.innerHeight);
-      if (glbRoot && !walkerMode.active && !wallLessMode && SLIDES[currentSlideIdx]?.portraitPos &&
-          wasPortrait !== (camera.aspect < 0.74)) goToSlide(currentSlideIdx, true);
+      fitGate(SLIDES[currentSlideIdx],walkerMode.active);
+      if (glbRoot && !walkerMode.active && wasPortrait !== portraitGate()) goToSlide(currentSlideIdx, true);
     });
 
     window.__V4_METRICS__ = {
@@ -5108,7 +5321,7 @@
     window.__V6_METRICS__ = window.__V4_METRICS__;
 
     window.__viewerAPI = {
-      AREAS, SLIDES, goToSlide, goToArea, nextSlide, prevSlide, goToStop,
+      AREAS, SLIDES, goToSlide, goToArea, nextSlide, prevSlide, goToStop, setStageArt,
       setKV, setIZ1Scheme, setSeating, setWingStyle, applyBallroomTheme, applyLightingCue,
       setSpatialScale, toggleOverviewMode, setWallLess,
       toggleDimensions, setDimensionsVisible: (v) => toggleDimensions(Boolean(v)),
@@ -5130,7 +5343,7 @@
       }),
       isIndoorCamValid: (x, y, z, zName) => isIndoorCamValid(x, y, z, zName || currentZone),
       getStats: () => ({
-        version: TEX_CACHE_TAG, cue: currentCue, hotelLightsOn: currentCue === 'day', kvSeq,
+        stageArt, version: TEX_CACHE_TAG, cue: currentCue, hotelLightsOn: currentCue === 'day', kvSeq,
         loadedZones: [...zoneKVApplied.entries()].filter(([,stamp]) => stamp.startsWith(kvSeq + ':')),
         hdTextures: texCache.size, pendingTextures: texInFlight.size,
         kv: currentKV, iz1Scheme: currentIZ1Scheme, seating: currentSeating, scheme: currentScheme,
@@ -5177,7 +5390,8 @@
       const allow = pinsEnabled && activePinMode !== 'none' && !wallLessMode && !document.body.classList.contains('clean-hud');
       pinsLayer.style.display = allow ? 'block' : 'none';
       if (!allow) return;
-      const w = window.innerWidth, h = window.innerHeight;
+      const w = window.innerWidth, h = gateHeight;
+      const occupied = [];
       for (const p of pinEntries) {
         const matchKind = (activePinMode === 'arrival' && p.kind === 'geo' && p.cls === 'primary') || (activePinMode === 'geo' && p.kind === 'geo') || (activePinMode === 'complex' && p.kind === 'zone');
         if (!matchKind) { p.el.style.display = 'none'; continue; }
@@ -5186,8 +5400,26 @@
         if (projV.z > 1.0 || projV.x < -1.08 || projV.x > 1.08 || projV.y < -1.08 || projV.y > 1.08) {
           p.el.style.opacity = '0'; p.el.style.pointerEvents = 'none'; continue;
         }
-        p.el.style.left = `${((projV.x * 0.5 + 0.5) * w).toFixed(1)}px`;
-        p.el.style.top = `${((-projV.y * 0.5 + 0.5) * h).toFixed(1)}px`;
+        const x=(projV.x*.5+.5)*w,y=gateTop+(.5-projV.y*.5)*h;
+        let px=x,py=y;
+        if (p.kind==='zone') {
+          const bw=p.el.offsetWidth, bh=p.el.offsetHeight;
+          const limL=bw*.5+4, limR=w-limL, limT=gateTop+bh+4, limB=gateTop+h-4;
+          px=Math.max(limL,Math.min(limR,x));
+          let best=Infinity;
+          for(const offX of [0,-24,24,-52,52,-85,85]){
+            const cx=Math.max(limL,Math.min(limR,x+offX));
+            for(let i=0;i<=12;i++) {
+              const cy=Math.max(limT,Math.min(limB,y+Math.ceil(i/2)*(i%2?-1:1)*(bh-5)));
+              const score=(cx-x)**2+(cy-y)**2;
+              if(score>=best || occupied.some(([u,v,a,b])=>Math.abs(u-cx)<(a+bw)/2+3 && cy-v<bh-7 && v-cy<b-7))continue;
+              best=score; px=cx;py=cy;
+            }
+          }
+          occupied.push([px,py,bw,bh]);
+        }
+        p.el.style.left = px.toFixed(1)+'px';
+        p.el.style.top = py.toFixed(1)+'px';
         p.el.style.opacity = '1'; p.el.style.pointerEvents = 'auto';
       }
     }
@@ -5204,6 +5436,7 @@
 
       const dt = Math.min(clock.getDelta(), 0.05);
       elapsed += dt;
+      stageRig?.render(elapsed,camera);
 
       skyDome.position.copy(camera.position);
 
@@ -5230,25 +5463,27 @@
       }
 
       // Live Dual-Track Stadium Ribbon scrolling
-      if (dynamicSurroundEnabled && (currentZone === 'ballroom' || currentZone === 'overview' || wallLessMode)) {
-        if (ribbonScrollTex.topL) ribbonScrollTex.topL.offset.x = (ribbonScrollTex.topL.offset.x + dt * 0.052) % 1.0;
-        if (ribbonScrollTex.topR) ribbonScrollTex.topR.offset.x = (ribbonScrollTex.topR.offset.x + dt * 0.052) % 1.0;
-        if (ribbonScrollTex.botL) ribbonScrollTex.botL.offset.x = (ribbonScrollTex.botL.offset.x + dt * 0.145) % 1.0;
-        if (ribbonScrollTex.botR) ribbonScrollTex.botR.offset.x = (ribbonScrollTex.botR.offset.x - dt * 0.145 + 1.0) % 1.0;
+      if (dynamicSurroundEnabled && !stageReduced.matches && (currentZone === 'ballroom' || currentZone === 'overview' || wallLessMode)) {
+        const bandDt = dt * (stageRates[currentCue] || 1);
+        if (ribbonScrollTex.topL) ribbonScrollTex.topL.offset.x = (ribbonScrollTex.topL.offset.x + bandDt * 0.052) % 1.0;
+        if (ribbonScrollTex.topR) ribbonScrollTex.topR.offset.x = (ribbonScrollTex.topR.offset.x + bandDt * 0.052) % 1.0;
+        if (ribbonScrollTex.botL) ribbonScrollTex.botL.offset.x = (ribbonScrollTex.botL.offset.x + bandDt * 0.145) % 1.0;
+        if (ribbonScrollTex.botR) ribbonScrollTex.botR.offset.x = (ribbonScrollTex.botR.offset.x - bandDt * 0.145 + 1.0) % 1.0;
         for (let i = 0; i < sideHaloMats.length; i++) {
           sideHaloMats[i].emissiveIntensity = 1.25 + 0.20 * Math.sin(elapsed * 1.35);
         }
       }
 
-      // Beni O-Loop Sports Arena Circuit (3-ball S-slalom -> 180° hairpin -> dual-peak ramp -> push soccer ball into goal)
-      if (beniDynamicState && !whiteClayMode && venueRooms.groups.corridor.visible) {
-        const beniTime = (beniDebugElapsed !== null) ? beniDebugElapsed : elapsed;
+      // Beni · straightaway, six-ball divider, hairpin, single arch and goal
+      const showTrack = wallLessMode ? currentZone==='foyer' && SLIDES[currentSlideIdx]?.areaIdx===4 : currentZone === 'foyer' || overviewMode || Boolean(anim || arrivalTour) ||
+        (!wallLessMode && (currentZone === 'lobby' || currentZone === 'ballroom') && camera.position.x / spatialScale > -3);
+      if (beniCircuit) beniCircuit.arenaGroup.visible = showTrack;
+      if (beniDynamicState) beniDynamicState.pivot.visible = showTrack;
+      if (beniDynamicState && showTrack && !whiteClayMode) {
+        const beniTime = beniDebugElapsed ?? (elapsed - beniStart);
         if (beniCircuit) {
           const beniYaw = beniCircuit.update(beniDynamicState, beniTime, 1);
           if (syncBeniContacts) syncBeniContacts(beniDynamicState.pivot.position, beniYaw);
-        } else {
-          updateBeniRobot(beniDynamicState, activeManifest, beniTime, 1);
-          if (syncBeniContacts) syncBeniContacts(beniDynamicState.pivot.position, activeManifest.beniRamp.rot);
         }
       }
 
@@ -5282,6 +5517,7 @@
           h.greetYaw += (targetGreetYaw - h.greetYaw) * kG;
           h.greetNod += (targetGreetNod - h.greetNod) * kG;
           h.pivot.rotation.set(nodPitch + h.greetNod, talkYaw + h.greetYaw, swayRoll);
+          h.poseCX?.(elapsed,h.greetYaw,h.greetNod);
         }
       }
 
@@ -5366,6 +5602,7 @@
       updatePins();
       dimCtrl.update();
 
+      arrivalCX?.update(currentZone,spatialScale,wallLessMode,overviewMode,!!(anim||arrivalTour),camera);
       renderer.info.reset();
       renderer.render(scene, camera);
 
@@ -5401,6 +5638,8 @@
       m.walkerMode = walkerMode.active;
       m.fov = camera.fov;
     }
+    showUI=installShow(window.__viewerAPI,programs);
+    pathCX=installPath(window.__viewerAPI,programs,showUI,renderer.domElement);pathCX.sync();
     tick();
   </script>
 </body>

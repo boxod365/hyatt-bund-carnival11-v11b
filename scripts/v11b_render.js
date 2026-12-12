@@ -10,6 +10,9 @@ const batchPattern = /^SM_(?:Batch|RoofCut)_ballroom_/;
 const spatialRoom = (box) => {
   const p = box.getCenter(center);
   if ((p.z > 34 && (p.y < -1.5 || box.min.y < -3.5)) || (p.z > 46 && p.y < 0)) return 'cocktail';
+  // The jambs, closed F2 leaf and solid dividers are visible from both sides.
+  // Keep their outward faces even when the ballroom has no visible portal.
+  if (p.x > 8 && p.x < 36 && box.max.z > 14 && box.min.z > 10.8 && box.min.y > -.5) return 'corridor';
   if (p.x < -18.9 || p.x > 44 || p.z < -15) return 'exterior';
   if (p.x < -1.2 || p.z > 27) return 'lobby';
   if (p.z > 16.7 - 0.1 * Math.max(0, p.x - 15)) return 'corridor';
@@ -83,7 +86,15 @@ export function unpackLegacyRooms(mesh) {
   if (!batchPattern.test(mesh.name) && !hasLowerLanding) return [mesh];
   const byRoom = new Map();
   const lens = mesh.material.name.includes('Backlight_Lens');
+  // Preserve the surveyed slim rail and arms. Remove the rectangular legacy
+  // housings only at the exact elevation of the original 16 lamp centres.
+  let dropped=0;
+  if (lens && batchPattern.test(mesh.name)) return [];
   for (const part of islands(mesh)) {
+    if(mesh.material.name==='M_Matte_CharcoalSteel' && Math.abs((part.box.min.y+part.box.max.y)*.5-5.795)<.003 &&
+       part.box.min.x>0 && part.box.max.x<4.5 && part.box.min.z>-7.7 && part.box.max.z<7.7){
+        dropped++; continue;
+    }
     const lower = part.box.min.y < -2.2 && part.box.max.z > 34;
     const room = hasLowerLanding
       ? lower
@@ -97,7 +108,8 @@ export function unpackLegacyRooms(mesh) {
     for (const i of part.indices) list.push(i);
     if (lens) (mesh.userData.fixtureCenters ||= []).push(part.box.getCenter(new THREE.Vector3()));
   }
-  if (byRoom.size === 1) {
+  if (dropped) mesh.userData.replacedBars=dropped;
+  if (!dropped && byRoom.size === 1) {
     mesh.userData.room = byRoom.keys().next().value;
     return [mesh];
   }
@@ -222,7 +234,8 @@ export class VenueRooms {
     low.transparent = true;
     low.depthWrite = false;
     const bounds = new THREE.Box3().setFromObject(object);
-    const radius = /Fluted|Reeded/.test(m.name) ? 4.0 : /Atrium/.test(m.name) ? 2.8 : 2.25;
+    // Thin glazing is alpha-composited. Reserve refraction for near-field cut glass.
+    const radius = /Fluted|Reeded/.test(m.name) ? 3.8 : /Atrium|Glass_2F|Skylight|Smoked/.test(m.name) ? 0 : 1.45;
     if (m.userData.keepPBR) probeMaterials.add(low);
     // Crystal tableware is baked as one room-wide mesh. Keep each separate pane
     // or goblet's physical envelope for the near-view test, including behind-camera rejection.
@@ -278,15 +291,18 @@ export class VenueRooms {
     const room = zone === 'foyer' ? 'corridor' : zone;
     // Keep the lobby and both ends of the stair visible while traversing the landing.
     const stair = Math.hypot(this.eye.x - 11.5, this.eye.z - 40.2) < 5.4;
+    // No line of sight to the indoor displays from the river.
+    const openAir = room === 'exterior' && (this.eye.y > 17);
     const porch = Math.hypot(this.eye.x + 23, this.eye.z - 32) < 27;
     for (const [key, group] of Object.entries(this.groups)) {
       let visible = unmasked || transit || room === 'overview' || key === room;
       if (['lobby', 'corridor'].includes(room)) visible ||= key !== 'cocktail' || stair;
       if (room === 'cocktail')
-        visible ||= stair && key === 'lobby' && this.frustum.intersectsBox(this.stairOpening);
+        visible ||= (stair || this.eye.z < 46) && (key === 'lobby'||key==='corridor') && this.frustum.intersectsBox(this.stairOpening);
       if (room === 'exterior')
-        visible ||= key === 'lobby' || key === 'corridor' || (porch && key === 'ballroom');
-      if (room === 'ballroom') visible ||= key === 'corridor' && ballroomDoors.length > 0;
+        visible ||= !openAir && (key === 'lobby' || (porch && key === 'corridor'));
+      if (room === 'ballroom') visible ||= key === 'corridor' && (ballroomDoors.length > 0 || this.eye.z > 7);
+      if (unmasked && !transit && room !== 'overview') visible = room === key;
       if (group.visible !== visible) {
         group.visible = visible;
         changed = true;
@@ -296,7 +312,7 @@ export class VenueRooms {
       let visible = true;
       if (!unmasked && !transit) {
         if ((room === 'corridor' || room === 'lobby') && item.name === 'ballroom')
-          visible = ballroomDoors.some((door) => door.canSee(item.box));
+          visible = (room==='corridor' && this.eye.x<7 && item.box.min.x<8) || ballroomDoors.some((door) => door.canSee(item.box));
         else if (room === 'corridor' && item.name === 'lobby')
           visible = lobbyDoorVisible && this.lobbyDoor.canSee(item.box);
         else if (room === 'ballroom' && item.name === 'corridor')
@@ -407,7 +423,10 @@ export function finishMaterial(obj, name, room) {
   let type;
   if (name === 'M_Ext_V3_HyattGlass') type = 'hotelFacade';
   else if (name === 'M_Ext_HuangpuRiver') type = 'river';
-  else if (name === 'M_Carpet_Ballroom') type = 'carpet';
+  else if (/^M_Carpet_|Lobby_Rug_Ivory/.test(name)) type = 'carpet';
+  else if (name === 'M_V2_ObsidianSatin' && room === 'cocktail') type = 'barDeck';
+  else if (name === 'M_B1_WaterRipple_Steel') type = 'ripple';
+  else if (name === 'M_Wall_Limestone_Cream' || name === 'M_Wall_Limestone_TaupeBand') type = 'limestone';
   else if (/Walnut|Wood_Mahogany|OakLouver/.test(name)) type = 'wood';
   else if (/NeroMarquina|Marble|Stone_Beige|Floor_Lobby_DarkStone|Plinth_BlackStone/.test(name))
     type =
@@ -456,23 +475,49 @@ export function finishMaterial(obj, name, room) {
     m.envMapIntensity = 0.65;
   }
   if (type === 'carpet') {
-    m.roughness = 0.84;
-    m.envMapIntensity = 0.14;
-    detail('weave', 0.16, 1.2);
+    m.roughness = 0.94;
+    m.envMapIntensity = 0.085;
+    m.metalness = 0;
+    if (name === 'M_Carpet_Ballroom') m.color.multiplyScalar(.72);
+    if (name === 'M_Carpet_B1') m.color.set('#929daa');
+    detail('weave', 0.19, 1.6);
   }
   if (type === 'wood') {
-    m.roughness = 0.44;
+    m.roughness = 0.51;
     m.metalness = 0.0;
-    m.clearcoat = 0.18;
+    m.clearcoat = 0.12;
     m.clearcoatRoughness = 0.36;
     m.envMapIntensity = 0.46;
-    detail('wood', 0.15, 1.5);
+    m.color.multiplyScalar(.90);
+    detail('wood', 0.115, 1.9);
   }
   if (type === 'floor' || type === 'table') {
-    m.roughness = type === 'floor' ? 0.24 : 0.18;
+    m.roughness = type === 'floor' ? 0.31 : 0.20;
     m.metalness = 0.015;
     m.envMapIntensity = 0.44;
-    detail('stone', 0.06, 1.7);
+    detail('stone', 0.08, 2.3);
+    if (name === 'M_Floor_Lobby_DarkStone') {
+      m.roughness = 0.205;
+      m.envMapIntensity = .24;
+      installMirror(m, 'lobby');
+    }
+  }
+  if (type === 'limestone') {
+    m.roughness=.57;
+    m.envMapIntensity=.32;
+    detail('stone', .085, 2.9);
+  }
+  if (type === 'ripple') {
+    m.roughness=.24;
+    m.metalness=.77;
+    m.envMapIntensity=.78;
+    detail('stone', .18, .92);
+  }
+  if (type === 'barDeck') {
+    m.roughness=.26;
+    m.envMapIntensity=.42;
+    m.metalness=.08;
+    installMirror(m, 'cocktail');
   }
   if (type === 'step') {
     m.roughness = 0.6;
@@ -481,17 +526,17 @@ export function finishMaterial(obj, name, room) {
     m.envMapIntensity = 0.22;
   }
   if (type === 'flutes') {
-    m.color.set('#dfb981');
+    m.color.set('#ebc58c');
     m.roughness = 0.23;
     m.metalness = 0.11;
     m.emissiveIntensity = 0.1;
     m.transparent = true;
-    m.opacity = 0.7;
+    m.opacity = 0.63;
     m.depthWrite = false;
     m.clearcoat = 0.45;
     m.clearcoatRoughness = 0.18;
     m.envMapIntensity = 0.86;
-    detail('flutes', 0.28, 4.2);
+    detail('flutes', 0.36, 5.8);
   }
   if (type === 'gold') {
     m.metalness = 0.9;
@@ -503,7 +548,7 @@ export function finishMaterial(obj, name, room) {
     m.metalness = 0;
     m.emissiveIntensity = 0.1;
     m.envMapIntensity = 0.18;
-    detail('grain', 0.21, 5);
+    detail('grain', 0.32, 6.5);
   }
   if (type === 'abs') {
     m.metalness = 0.015;
@@ -526,7 +571,7 @@ export function finishMaterial(obj, name, room) {
     m.envMapIntensity = 0.44;
   }
   if (type === 'skyline') {
-    m.color.multiplyScalar(0.78);
+    m.color.multiplyScalar(0.69);
     m.emissiveIntensity *= 0.68;
     m.envMapIntensity = 0.58;
   }
@@ -582,7 +627,7 @@ function refreshBand(palette) {
       mixed
         .copy(palette[i])
         .lerp(palette[i + 1], u - i)
-        .multiplyScalar(widthFall * depthFall * 0.48)
+        .multiplyScalar(widthFall * depthFall * 0.26)
         .convertLinearToSRGB();
       bandPixels[offset] = Math.round(mixed.r * 255);
       bandPixels[offset + 1] = Math.round(mixed.g * 255);
@@ -629,9 +674,66 @@ export function updateSpill(kv, texture) {
   return palette;
 }
 
-// The lower-edge reflection is baked once when the screen changes. The normal
-// PBR emissive-map lookup then supplies the entire strip, without a custom
-// fragment shader, extra draw, off-screen pass, or per-pixel exponential.
+// The diffuse spill and the live specular image are separate. Trace only the
+// screen, using the surveyed curve at 1:1. No second render of the auditorium.
+const mirrors = new Map();
+export function bindMirror(zone, texture) {
+  const u = mirrors.get(zone);
+  if (u) u.value = texture;
+}
+function installMirror(material, zone) {
+  if (!mirrors.has(zone)) mirrors.set(zone, { value: null });
+  const projection = {
+    ballroom: `
+      // Positive exit from the cylinder containing the observer's mirror point.
+      vec2 d = ray.xz;
+      vec2 q = P.xz - vec2(12.043, 0.);
+      float b = dot(q,d);
+      float a = max(dot(d,d),1e-5);
+      float t = (-b + sqrt(max(0.,b*b-a*(dot(q,q)-116.813))))/a;
+      vec3 Q = P + ray*t;
+      vec2 st = vec2(.5 - atan(Q.z, 12.043-Q.x)/1.66545, 1. - (Q.y-.52)/5.);
+      float strength = .62 * smoothstep(.485,.496,P.y);
+    `,
+    lobby: `
+      float t = (-4.656-P.x)/max(ray.x,.001);
+      vec3 Q = P + ray*t;
+      vec2 st = vec2(.5 + (Q.z-26.81)/4., 1. - (Q.y-.40)/3.);
+      float strength = .24 * smoothstep(.02,.32,ray.x) * (1.-smoothstep(1.6,7.,t));
+    `,
+    cocktail: `
+      float t = (65.294-P.z)/max(ray.z,.001);
+      vec3 Q = P + ray*t;
+      vec2 st = vec2(.5 - (Q.x-15.25)/6.4, 1. - (Q.y+3.96)/2.6);
+      float strength = .44 * smoothstep(62.6,63.,P.z) * smoothstep(.1,.4,ray.z);
+    `,
+  }[zone];
+  material.customProgramCacheKey = () => 'screen-reflection-' + zone;
+  material.onBeforeCompile = shader => {
+    shader.uniforms.reflectedArt = mirrors.get(zone);
+    shader.vertexShader = 'varying vec3 mirrorPoint,mirrorEye;\n' + shader.vertexShader.replace(
+      '#include <project_vertex>', `
+      #include <project_vertex>
+      float sceneScale = max(.01,length(modelMatrix[0].xyz));
+      mirrorPoint = (modelMatrix*vec4(transformed,1.)).xyz / sceneScale;
+      mirrorEye = cameraPosition / sceneScale;`);
+    shader.fragmentShader = 'varying vec3 mirrorPoint,mirrorEye; uniform sampler2D reflectedArt;\n' +
+      shader.fragmentShader.replace('#include <emissivemap_fragment>', `
+        #include <emissivemap_fragment>
+        {
+          vec3 P = mirrorPoint;
+          vec3 ray = normalize(P - mirrorEye);
+          ray.y = -ray.y;
+          ${projection}
+          vec2 border = min(st,1.-st);
+          float mask = smoothstep(0.,.014,min(border.x,border.y)) * step(.0,t)
+             * smoothstep(.86,.998, dot(normalize(mat3(viewMatrix)*vec3(0.,1.,0.)), normal));
+          float fresnel = .25+.75*pow(1.-clamp(ray.y,0.,1.),4.);
+          vec3 led = texture2D(reflectedArt, clamp(st,0.,1.), 2.65).rgb;
+          totalEmissiveRadiance += led * strength * mask * fresnel;
+        }`);
+  };
+}
 export function installScreenReflection(material, geometry) {
   const pos = geometry.attributes.position,
     normals = geometry.attributes.normal;
@@ -644,6 +746,7 @@ export function installScreenReflection(material, geometry) {
   geometry.setAttribute('uv2', new THREE.BufferAttribute(uv, 2));
   material.emissive.setScalar(1);
   material.emissiveMap = bandTexture;
+  installMirror(material, 'ballroom');
 }
 
 export function acrylicInk(m) {
@@ -781,4 +884,55 @@ export function createWheelContacts(ground, texture, group) {
     contacts.instanceMatrix.needsUpdate = true;
     material.opacity = 0.93 * Math.max(0.2, 1 - gap * 2.4);
   };
+}
+
+// Close the open back of the LL atrium only within its modeled footprint.
+// Presentation infill, not a surveyed partition. No changes to portals, steps or floor area.
+export function lineLowerAtrium(rooms, nonStage, merge) {
+  const blocks = [[],[],[]];
+  const box = (type,x,y,z,w,d,h) => blocks[type].push(new THREE.BoxGeometry(w,h,d).translate(x,z,-y));
+  // The original LL slab ends at x = -2.5, 27.75 and y = -24, -44.
+  box(0,12.625,-23.91,-2.22,30.6,.18,4.56);
+  box(0,-2.59,-34,-2.22,.18,20,4.56);
+  box(0,27.84,-34,-2.22,.18,20,4.56);
+  box(0,1,-44.09,-2.22,7,.18,4.56);
+  box(0,27.125,-44.09,-2.22,1.25,.18,4.56);
+  box(0,4.41,-46.4,-2.22,.18,4.8,4.56);
+  box(0,26.59,-46.4,-2.22,.18,4.8,4.56);
+  box(0,6.14,-48.86,-2.66,3.45,.12,3.7);
+  box(0,24.96,-48.86,-2.66,3.42,.12,3.7);
+  for (let i=0;i<27;i++)box(1,-2.45+1.16*i,-24.08,-2.22,.11,.19,4.50);
+  for (const x of [-2.42,27.67]) {
+    for(let i=0;i<18;i++)box(1,x,-24.48-i*1.12,-2.22,.18,.11,4.50);
+    box(2,x,-34,-.42,.22,20,.042);
+  }
+  box(2,12.62,-24.09,-.42,30.24,.22,.042);
+  box(2,12.62,-24.09,-4.31,30.24,.22,.035);
+  // Short apron at the last tread, extending over the decorative pool edge.
+  box(0,12.86,-42.41,-4.486,2.38,2.37,.126);
+  box(2,12.86,-43.588,-4.429,2.38,.022,.024);
+  const mats=[new THREE.MeshStandardMaterial({color:0xae9378,roughness:.68}),
+    new THREE.MeshStandardMaterial({color:0x4e2d1f,roughness:.47}),
+    new THREE.MeshBasicMaterial({color:0xffcf88})];
+  blocks.forEach((parts,i)=>{
+    const mesh=new THREE.Mesh(merge(parts,false),mats[i]);
+    parts.forEach(g=>g.dispose());
+    mesh.name='LL_Atrium_Lining_CX_'+i;
+    rooms.add(mesh,'cocktail');
+    nonStage.push(mesh);
+  });
+}
+
+// Restore three inset carpets truncated at the same world Y in the legacy export.
+// Keep the panels within the jambs and reuse the batch and existing material.
+export function alcoveFinish(mesh, merge) {
+  const panels = [[11.80,-17.81,5.91,3.22,.14],[19.90,-18.02,5.98,2.56,.25],[28.33,-16.35,4.93,2.42,.34]];
+  const parts = panels.map(([x,y,w,d,yaw])=>{
+    const g = new THREE.BoxGeometry(w,.009,d);
+    const uv=g.attributes.uv;
+    for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*w*.35,uv.getY(i)*d*.35);
+    return g.rotateY(yaw).translate(x,.0045,-y).applyMatrix4(mesh.matrixWorld.clone().invert());
+  });
+  mesh.geometry=merge(parts,false);
+  parts.forEach(g=>g.dispose());
 }

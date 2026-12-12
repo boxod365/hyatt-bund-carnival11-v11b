@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { b2t, DEFAULT_MANIFEST } from './v11b_data.js?v=v11b-20261211c';
+import { b2t, DEFAULT_MANIFEST } from './v11b_data.js?v=v11b-20261213u';
 
 // =========================================================================
 // 1. MANIFEST LOADER & SCHEMA NORMALIZATION
@@ -7,14 +7,14 @@ import { b2t, DEFAULT_MANIFEST } from './v11b_data.js?v=v11b-20261211c';
 export async function loadSceneManifest() {
   const manifest = structuredClone(DEFAULT_MANIFEST);
   try {
-    const resp = await fetch(`./scripts/scene_manifest.json?v=v11b-20261211c`);
+    const resp = await fetch(`./scripts/scene_manifest_CX.json?v=v11b-20261213u`);
     if (!resp.ok) return { manifest, loadedFromFile: false };
     const raw = await resp.json();
     if (!raw || typeof raw !== 'object') return { manifest, loadedFromFile: false };
 
     // 1) 11 Window Totems
     const rawTotems = raw.totems || raw.foyer_totems || raw.foyerTotems;
-    if (Array.isArray(rawTotems) && rawTotems.length >= 8) {
+    if (Array.isArray(rawTotems) && rawTotems.length === 11) {
       manifest.totems = rawTotems.map((t, i) => {
         const pos = Array.isArray(t.pos) ? t.pos : (Array.isArray(t.center) ? t.center : null);
         return {
@@ -29,6 +29,7 @@ export async function loadSceneManifest() {
     // 2) Beni Ramp & Track
     const rawBeni = raw.beniRamp || raw.beni_ramp || raw.beni || raw.iz2_beni;
     if (rawBeni && typeof rawBeni === 'object') {
+      Object.assign(manifest.beniRamp, rawBeni);
       const c = Array.isArray(rawBeni.center) ? rawBeni.center : null;
       if (typeof rawBeni.cx === 'number' || c) {
         manifest.beniRamp.cx = Number(rawBeni.cx ?? c[0]);
@@ -60,13 +61,6 @@ export async function loadSceneManifest() {
         manifest.beniRamp.uMin = normPts[0].u;
         manifest.beniRamp.uMax = normPts[normPts.length - 1].u;
       }
-      if (typeof rawBeni.jumpU === 'number') manifest.beniRamp.jumpU = rawBeni.jumpU;
-      else if (Array.isArray(rawBeni.jump_block_pos)) {
-        const dx = rawBeni.jump_block_pos[0] - manifest.beniRamp.cx;
-        const dy = rawBeni.jump_block_pos[1] - manifest.beniRamp.cy;
-        manifest.beniRamp.jumpU = dx * Math.cos(manifest.beniRamp.rot) + dy * Math.sin(manifest.beniRamp.rot);
-      }
-      if (typeof rawBeni.robotFacingSign === 'number') manifest.beniRamp.robotFacingSign = rawBeni.robotFacingSign;
     }
 
     // 3) Helper to parse OBB / BBox from manifest (with sanity bounds guard against parent (0,0,0) inflation)
@@ -105,6 +99,7 @@ export async function loadSceneManifest() {
       return parsed;
     };
 
+    manifest.b1WestReturn = parseBox(raw.b1WestReturn, manifest.b1WestReturn);
     manifest.iz1a = parseBox(raw.iz1a || raw.IZ1A || raw.iz1_a, manifest.iz1a);
     manifest.iz1b = parseBox(raw.iz1b || raw.IZ1B || raw.iz1_b, manifest.iz1b);
     manifest.beniZone = parseBox(raw.beniZone || raw.beni_zone, manifest.beniZone);
@@ -115,7 +110,7 @@ export async function loadSceneManifest() {
 
     return { manifest, loadedFromFile: true, raw };
   } catch (err) {
-    console.warn('scene_manifest.json not yet present or failed to parse; using defaults.', err);
+    console.warn('scene_manifest_CX.json not yet present or failed to parse; using defaults.', err);
     return { manifest, loadedFromFile: false };
   }
 }
@@ -168,117 +163,7 @@ export function applyManifestToData(manifest, dimensionSpecs, slides) {
 }
 
 // =========================================================================
-// 2. BENI ROBOT REAL-TIME UNDULATING RAMP + OBSTACLE JUMP CONTROLLER
-// =========================================================================
-const UP_AXIS = new THREE.Vector3(0, 1, 0);
-const tmpBeniVec = new THREE.Vector3();
-const tmpBeniAxis = new THREE.Vector3();
-const tmpTurnQuat = new THREE.Quaternion();
-const tmpPitchQuat = new THREE.Quaternion();
-
-function sampleRampHeightAndSlope(samples, u) {
-  if (!samples || samples.length === 0) return { z: 0.045, slope: 0 };
-  if (u <= samples[0].u) return { z: samples[0].z, slope: 0 };
-  const last = samples[samples.length - 1];
-  if (u >= last.u) return { z: last.z, slope: 0 };
-  for (let i = 0; i < samples.length - 1; i++) {
-    const a = samples[i], b = samples[i + 1];
-    if (u >= a.u && u <= b.u) {
-      const span = Math.max(1e-4, b.u - a.u);
-      const t = (u - a.u) / span;
-      // Smooth hermite blend near sample transitions for silky suspension pitch
-      const s = t * t * (3 - 2 * t);
-      const z = a.z + (b.z - a.z) * s;
-      const dz = (b.z - a.z) / span;
-      const dSmooth = 6 * t * (1 - t);
-      const slope = dz * Math.max(0.25, dSmooth);
-      return { z, slope };
-    }
-  }
-  return { z: 0.045, slope: 0 };
-}
-
-export function updateBeniRobot(beniState, manifest, elapsed, spatialScale) {
-  if (!beniState || !beniState.pivot) return;
-  const ramp = manifest?.beniRamp || DEFAULT_MANIFEST.beniRamp;
-  const samples = ramp.samples;
-  const uMin = (ramp.uMin ?? -1.85) + 0.16;
-  const uMax = (ramp.uMax ?? 1.85) - 0.16;
-  const span = Math.max(0.5, uMax - uMin);
-
-  // Full round-trip period = 11.2s: [0..0.42] fwd, [0.42..0.50] turn 180°, [0.50..0.92] return, [0.92..1.00] turn back
-  const period = 11.2;
-  const phase = (elapsed % period) / period;
-
-  let u = 0;
-  let moveDir = 1;
-  let headingOffset = 0;
-
-  if (phase < 0.42) {
-    const t = phase / 0.42;
-    const ease = t < 0.12 ? (t / 0.12) * 0.06 : (t > 0.88 ? 1 - ((1 - t) / 0.12) * 0.06 : 0.06 + ((t - 0.12) / 0.76) * 0.88);
-    u = uMin + span * ease;
-    moveDir = 1;
-    headingOffset = 0;
-  } else if (phase < 0.50) {
-    const t = (phase - 0.42) / 0.08;
-    const smooth = t * t * (3 - 2 * t);
-    u = uMax;
-    moveDir = 1;
-    headingOffset = smooth * Math.PI;
-  } else if (phase < 0.92) {
-    const t = (phase - 0.50) / 0.42;
-    const ease = t < 0.12 ? (t / 0.12) * 0.06 : (t > 0.88 ? 1 - ((1 - t) / 0.12) * 0.06 : 0.06 + ((t - 0.12) / 0.76) * 0.88);
-    u = uMax - span * ease;
-    moveDir = -1;
-    headingOffset = Math.PI;
-  } else {
-    const t = (phase - 0.92) / 0.08;
-    const smooth = t * t * (3 - 2 * t);
-    u = uMin;
-    moveDir = -1;
-    headingOffset = Math.PI + smooth * Math.PI;
-  }
-
-  const { z: rampZ, slope } = sampleRampHeightAndSlope(samples, u);
-
-  // Agile hop over the 16cm jump obstacle block!
-  const jumpU = ramp.jumpU ?? 1.15;
-  const jumpHalf = (ramp.jumpWidth ?? 0.36) * 1.15;
-  const distJump = Math.abs(u - jumpU);
-  let jumpZ = 0;
-  let airPitch = 0;
-  if (distJump < jumpHalf) {
-    const jt = 1.0 - distJump / jumpHalf; // 0 at edges, 1 at center
-    // Parabolic leap cresting at ~0.24m above mat (clears 16cm jump block cleanly!)
-    jumpZ = Math.sin(jt * Math.PI * 0.5) ** 1.25 * (ramp.jumpHeight ?? 0.24);
-    const duSign = Math.sign(u - jumpU) * moveDir;
-    airPitch = -duSign * 0.16 * Math.sin(jt * Math.PI);
-  }
-
-  const cosR = Math.cos(ramp.rot);
-  const sinR = Math.sin(ramp.rot);
-  const wx = ramp.cx + u * cosR;
-  const wy = ramp.cy + u * sinR;
-  const wz = rampZ + jumpZ + (beniState.zBias ?? 0);
-
-  beniState.pivot.position.copy(b2t(wx, wy, wz)).multiplyScalar(spatialScale);
-  beniState.pivot.scale.setScalar(spatialScale);
-
-  // Compute orientation: world-space Y turnaround + pitch along instantaneous travel vector
-  const totalYaw = headingOffset + (beniState.baseYawOffset ?? 0);
-  tmpTurnQuat.setFromAxisAngle(UP_AXIS, -totalYaw);
-
-  const curDirAngle = ramp.rot + (moveDir < 0 ? Math.PI : 0);
-  // Three.js direction vector of instantaneous forward motion
-  tmpBeniVec.set(Math.cos(curDirAngle), 0, -Math.sin(curDirAngle)).normalize();
-  tmpBeniAxis.crossVectors(tmpBeniVec, UP_AXIS).normalize();
-  const pitchRad = Math.atan(slope * moveDir) + airPitch;
-  tmpPitchQuat.setFromAxisAngle(tmpBeniAxis, pitchRad);
-
-  beniState.pivot.quaternion.copy(tmpPitchQuat).multiply(tmpTurnQuat);
-}
-
+// 2. BENI CAMERA · The circuit owns all motion.
 // Camera dolly for the optional wheel-height close-up. Track travel laterally,
 // leaving enough vertical movement to see the suspension cross each crest.
 const beniCameraFoot = new THREE.Vector3();
@@ -315,7 +200,7 @@ function specDetails(sp, compact = false) {
     ? ['pitch', 'physicalPixels', 'master']
     : ['pitch', 'physicalPixels', 'master', 'webProxy', 'notes'];
   // The net sizes of the plinth and mat alone do not explain their build.
-  if (compact && ['F03', 'F04'].includes(sp.id)) keys.push('notes');
+  if (compact && sp.id === 'F04' && innerWidth > 760) keys.push('notes');
   return SPEC_COLUMNS.filter(([key]) => keys.includes(key) && sp[key])
     .map(([key, label]) => '<div>' + label + '　' + sp[key] + '</div>').join('');
 }
@@ -367,7 +252,7 @@ export function createDimensionController({
 
   const controlsDrawer = document.getElementById('ctrl-drawer');
   let selectedId = null;
-  const focusSpec = sp => { selectedId = sp.id; flyToSpec(sp); };
+  const focusSpec = sp => { flyToSpec(sp); selectedId = sp.id; drawer.classList.remove("open"); reopenBtn.classList.add("show"); };
   let dimVisible = false;
   const projV = new THREE.Vector3();
 
@@ -452,7 +337,7 @@ export function createDimensionController({
     const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = '第十一届嘉年华_V11B八翼V2全馆尺寸清单.csv';
+    a.download = '第十一届嘉年华_V11B八翼全馆尺寸清单_CX.csv';
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
@@ -492,6 +377,7 @@ export function createDimensionController({
     if (!dimVisible) return;
     const w = window.innerWidth;
     const h = window.innerHeight;
+    const gate = renderer.domElement.getBoundingClientRect();
     const openPanels = [drawer, controlsDrawer].filter(el => el?.classList.contains('open'));
     const obstacles = openPanels.map(el => el.getBoundingClientRect()).filter(r => r.width && r.height);
     for (const selector of ['#presenter-dock', '#ctx-bar', '#zone-card', '#btn-dim-drawer-reopen', '.topbar']) {
@@ -506,11 +392,14 @@ export function createDimensionController({
 
     const overviewBallroom = currentZone === 'ballroom' && (!getCurrentSlide || getCurrentSlide() === '07A');
     const priority = new Set(['B01', 'B02', 'B10']);
+    const focus = {'02B':'L01','03A':'F02A','03B':'F02B','04A':'F03','04B':'F03','05A':'F04','05B':'F04','06A':'F05','06B':'F05','07B':'B03','07C':'B10','08A':'B09','09A':'C02','09B':'C00','09D':'C02'}[getCurrentSlide?.()];
+    if (w < 700 && !openPanels.length && !selectedId)
+      obstacles.push({left:0,right:w,top:gate.top+gate.height*.32,bottom:gate.top+gate.height*.66});
     if (overviewBallroom && controlsDrawer?.classList.contains('open')) priority.add('B08');
     if (selectedId) priority.add(selectedId);
     if (['B07', 'B08'].includes(selectedId)) { priority.add('B07'); priority.add('B08'); }
     const items = pinEntries.slice().sort((a, b) => {
-      const rank = sp => sp.id === selectedId ? 0 : ['B01', 'B02', 'B08'].includes(sp.id) ? 1 : 2;
+      const rank = sp => sp.id === selectedId || sp.id === focus ? 0 : ['B01', 'B02', 'B08'].includes(sp.id) ? 1 : 2;
       return rank(a.spec) - rank(b.spec);
     });
     for (const item of items) {
@@ -518,7 +407,10 @@ export function createDimensionController({
       const schemeOk = !sp.iz1Scheme || sp.iz1Scheme === activeIz1;
       const subOk = !currentSubZone || !sp.subZone || sp.subZone === currentSubZone;
       const zoneOk = showAll ? (['L01', 'F02A', 'F02B', 'F03', 'F04', 'F05', 'B01', 'B10', 'C00', 'C02'].includes(sp.id)) : (sp.zone === currentZone && subOk);
-      if (!schemeOk || !zoneOk || (overviewBallroom && !priority.has(sp.id))) {
+      const showOne = selectedId && sp.id !== selectedId;
+      const related = !focus || sp.id === focus || (getCurrentSlide?.()==='09B' && sp.id==='C01')
+        || (getCurrentSlide?.()==='09A' && sp.id==='C04') || (getCurrentSlide?.()==='02B' && sp.id==='L03');
+      if (showOne || (!selectedId && !related) || !schemeOk || !zoneOk || (overviewBallroom && !priority.has(sp.id))) {
         item.el.style.display = 'none';
         item.line.style.display = 'none';
         item.dot.style.display = 'none';
@@ -533,8 +425,8 @@ export function createDimensionController({
         continue;
       }
 
-      const ax = (projV.x * 0.5 + 0.5) * w;
-      const ay = (-projV.y * 0.5 + 0.5) * h;
+      const ax = (projV.x * 0.5 + 0.5) * gate.width + gate.left;
+      const ay = (-projV.y * 0.5 + 0.5) * gate.height + gate.top;
 
       item.el.style.display = 'block';
       const bw = item.el.offsetWidth || 250;
@@ -567,6 +459,7 @@ export function createDimensionController({
   }
 
   return {
+    clearSelection: () => { selectedId = null; },
     isVisible: () => dimVisible,
     setVisible,
     toggle: () => setVisible(!dimVisible),

@@ -47,7 +47,7 @@ export const THEME_PRESETS = {
 //    Splits 互动区一 into 互动区一 A & 互动区一 B in BOTH camera & walker modes!
 // =========================================================================
 export const AREAS = [
-  { id: 'exterior',  num: '①', name: '外场酒店',  slideIds: [0, 1] },
+  { id: 'exterior',  num: '①', name: '外场酒店',  slideIds: [0, 1, 21] },
   { id: 'lobby',     num: '②', name: '大堂签到',  slideIds: [2, 3] },
   { id: 'iz1a',      num: '③', name: '互动区一A', slideIds: [4], iz1Scheme: 'a' },
   { id: 'iz1b',      num: '④', name: '互动区一B', slideIds: [5], iz1Scheme: 'b' },
@@ -68,7 +68,7 @@ export const SLIDES = [
     title: '上海外滩茂悦大酒店 · 黄浦路 199 号城市外观',
     desc: '从西北侧看酒店双塔与落客门廊，江对岸是陆家嘴天际线。点击酒店标识可进入 1F 大堂。',
     tip: '点击酒店标识进入大堂，或按 → 查看落客门廊。',
-    pos: b2t(-107.0, 43.0, 51.0), tgt: b2t(-19.0, -30.0, 26.0), fov: 52,
+    pos: b2t(-116, 38, 45), tgt: b2t(-20, -26, 32), fov: 52,
     zone: 'exterior', roofCut: false, pinMode: 'arrival', wallLessAllowed: false,
     ctx: { kv: false, views: true, iz1Scheme: false, wing: false, seating: false, lights: false, wallLess: false, overview: false },
   },
@@ -78,7 +78,7 @@ export const SLIDES = [
     title: '黄浦路 199 号正门迎宾落客区 & 通透玻璃门厅',
     desc: '1.62m 嘉宾抵店视角：行政轿车驶入 HYATT ON THE BUND 落客雨棚，透过通透门厅玻璃直望大堂迎宾主视觉。',
     tip: '💡 点击右下角蓝色小玩偶，可直接从酒店正门走进 1F 大堂逛全场！',
-    pos: b2t(-51.5, -53.5, 1.62), tgt: b2t(-24.0, -35.0, 2.35), fov: 52,
+    pos: b2t(-49.1, -49, 1.74), tgt: b2t(-24.7, -33.7, 3.4), fov: 52,
     zone: 'exterior', roofCut: false, pinMode: 'geo', wallLessAllowed: false,
     ctx: { kv: false, views: true, iz1Scheme: false, wing: false, seating: false, lights: false, wallLess: false, overview: false },
   },
@@ -87,9 +87,9 @@ export const SLIDES = [
     areaIdx: 1, code: '02A', short: '大堂全景', viewLabel: '大堂全景',
     badge: '02 · 大堂签到 · 入场全景透视',
     title: '1F 挑空大堂 · 24m 横屏 & 纯净 4.0×3.0m 签到墙+桌',
-    desc: '1.62m 人眼入场透视：上方横跨 24m 挑空横幅 LED，左侧精简为极简留白的 4.00×3.00m 签到主屏（去除右侧长虹玻璃翼墙）与 3.50m 大理石签到台。',
+    desc: '从大堂入口看向二层横屏。左侧是 4.00×3.00m 签到主屏与 3.50m 大理石签到台。',
     tip: '💡 点击顶部「破浪炽峰 / 潮流现场」即时换装；点下方「无墙纯舞美」可单独审视签到装置。',
-    pos: b2t(-17.3, -32.1, 1.70), tgt: b2t(-4.6, -26.5, 2.65), fov: 52,
+    pos: b2t(-17.99, -24.20, 1.85), tgt: b2t(-4.65, -28.65, 3.41), fov: 52,
     zone: 'lobby', roofCut: false, pinMode: 'none', wallLessAllowed: true,
     ctx: { kv: false, views: true, iz1Scheme: false, wing: false, seating: false, lights: true, wallLess: true, overview: false },
   },
@@ -99,7 +99,7 @@ export const SLIDES = [
     title: '纯净 4.00×3.00m 签到主屏 & 3.50m 签到台正面细节',
     desc: '去掉多余暖金长虹玻璃翼墙与立体字后的极简高级感：正对 4:3 签到主屏与胡桃木格栅大理石签到桌，视觉聚焦主 KV 画面。',
     tip: '💡 点下方「看尺寸」可直接叠加 4.00×3.00m 主屏与 3.50m 签到台的大号工程尺寸标牌。',
-    pos: b2t(-11.2, -27.2, 1.62), tgt: b2t(-4.66, -27.2, 1.85), fov: 52,
+    pos: b2t(-12.48, -26.88, 1.62), tgt: b2t(-4.656, -26.81, 1.66), fov: 52,
     zone: 'lobby', roofCut: false, pinMode: 'none', wallLessAllowed: true,
     ctx: { kv: false, views: true, iz1Scheme: false, wing: false, seating: false, lights: true, wallLess: true, overview: false },
   },
@@ -109,10 +109,9 @@ export const SLIDES = [
     forceIZ1Scheme: 'a',
     badge: '03 · 互动区一 A · 极简落地 LED 大屏',
     title: '互动区一 [方案A] · 靠近 F1 门的 4.00×2.25m 极简落地高清屏',
-    desc: '靠 F1 门北侧布置 4.00×2.25m 极简落地高清 LED 大屏，前方留出 4.5m+ 超开阔观展驻足空间，后方保留 2.2m+ VIP 专道。',
+    desc: '4.00×2.25m 落地屏设在 F1 门前。屏后至已开门扇最近约 1.80m，布展时请复核转弯净宽。',
     tip: '💡 点底部「互动区一B」即可秒切对比热词打卡墙方案，点顶部即可随时换两套主视觉！',
-    pos: b2t(9.2, -24.8, 1.62), tgt: b2t(11.65, -19.35, 1.50), fov: 52,
-    portraitPos: b2t(17.55, -25.46, 1.55), portraitTgt: b2t(12.13, -19.40, 1.52),
+    pos: b2t(10.18, -24.55, 1.58), tgt: b2t(11.65, -19.35, 1.5), fov: 52,
     zone: 'foyer', roofCut: false, pinMode: 'none', wallLessAllowed: true,
     ctx: { kv: false, views: false, iz1Scheme: false, wing: false, seating: false, lights: true, wallLess: true, overview: false },
   },
@@ -122,10 +121,9 @@ export const SLIDES = [
     forceIZ1Scheme: 'b',
     badge: '04 · 互动区一 B · 2026 年度热词磁贴打卡墙',
     title: '互动区一 [方案B] · 精简展位 + 2026 年度热词贴纸打卡墙',
-    desc: '4.90×1.82×3.00m 展位整体北移内收于 2/3 号柱南面 71cm（零探出主通道，后留 2.53m VIP 道），右侧为观众可自由粘贴的 2026 年度热词墙。',
+    desc: '4.90×1.85×3.00m 展位位于 2、3 号柱之间，向内收约 69cm，右侧为观众可自由粘贴的 2026 年度热词墙。',
     tip: '💡 点底部「互动区一A」即可对比极简 LED 大屏方案；点右下角蓝色玩偶可走近细看热词卡片！',
-    pos: b2t(9.0, -25.0, 1.62), tgt: b2t(11.65, -19.70, 1.52), fov: 52,
-    portraitPos: b2t(17.55, -25.46, 1.55), portraitTgt: b2t(12.13, -19.40, 1.52),
+    pos: b2t(10.11, -25.25, 1.62), tgt: b2t(11.56, -19.67, 1.46), fov: 52,
     zone: 'foyer', roofCut: false, pinMode: 'none', wallLessAllowed: true,
     ctx: { kv: false, views: false, iz1Scheme: false, wing: false, seating: false, lights: true, wallLess: true, overview: false },
   },
@@ -133,10 +131,10 @@ export const SLIDES = [
   {
     areaIdx: 4, code: '04A', short: 'Beni体验', viewLabel: '闭环全景',
     badge: '05 · 互动区二 · Beni 全地形体育闭环体验区',
-    title: 'Beni 体育闭环体验区（外侧直线 → 中间球排隔离 → 绕球缓坡 → 推球入网）',
+    title: 'Beni 体育闭环体验区（外侧直线 → 中间球排隔离 → 尾端掉头 / 北侧单峰坡 → 推球入网）',
     desc: '4.90×2.50m 深炭黑 EPDM 赛道采用清晰直觉的逆时针闭环：中间 6 颗体育球（网球 / 足球 / 篮球）一字排开形成中轴隔离带；Beni 从左下 START 沿外侧直线赛道一路冲刺到底 → 绕过最右侧篮球 180° 调头 → 丝滑驶过北侧 16.5cm（13°）舒缓拱坡 → 下坡一脚推足球入网触发 GOAL 灯光庆祝。',
     tip: '💡 观察单台动态 Beni 完整跑完「外侧直线 → 绕尾球调头 → 缓坡上下 → 推球入网」15 秒闭环；点「动态跟拍」可低机位全程追拍！',
-    pos: b2t(19.65, -24.05, 1.58), tgt: b2t(19.48, -19.45, 0.28), fov: 52,
+    pos: b2t(19.72, -24.45, 1.98), tgt: b2t(19.36, -19.39, 0.48), fov: 52,
     zone: 'foyer', roofCut: false, pinMode: 'none', wallLessAllowed: true,
     ctx: { kv: false, views: true, iz1Scheme: false, wing: false, seating: false, lights: true, wallLess: true, overview: false },
   },
@@ -147,7 +145,7 @@ export const SLIDES = [
     title: '沿窗 11 座均匀排布发光立牌矩阵（#01–#11 等弧长重采样）',
     desc: '保持首尾位置锚点不变，沿外弧高透玻璃幕墙等弧长精准均布 11 座 Ref04 无边双面发光立牌，呈现完整议题阵列与 5m 宽敞主通道。',
     tip: '💡 点击顶部「破浪炽峰 / 潮流现场」时，全部 11 座立牌 22 个画面同步换肤更新。',
-    pos: b2t(2.4, -24.0, 1.62), tgt: b2t(19.5, -25.0, 1.25), fov: 52,
+    pos: b2t(1.39, -23.62, 1.58), tgt: b2t(19.6, -24.4, 1.86), fov: 52,
     zone: 'foyer', roofCut: false, pinMode: 'none', wallLessAllowed: true,
     ctx: { kv: false, views: true, iz1Scheme: false, wing: false, seating: false, lights: true, wallLess: true, overview: false },
   },
@@ -155,7 +153,7 @@ export const SLIDES = [
     areaIdx: 5, code: '05B', short: '立牌正面特写', viewLabel: '正面特写',
     badge: '06 · 11 座沿窗立牌 · 正面特写',
     title: 'Ref04 发光立牌正面排版与 1200×2000px 工艺细节特写',
-    desc: '1.62m 站立人眼近距离正视 1.05×1.75m（总高 2.00m）双面发光立牌，直检字号锐度、底光收口与新增 09–11 议题排版。',
+    desc: '近距离正视 1.05×1.75m（总高 2.00m）双面发光立牌，直检字号锐度、底光收口与新增 09–11 议题排版。',
     tip: '💡 点下方「看尺寸」可直接叠加 11 座立牌 1200×2000px 制作尺寸。',
     pos: b2t(15.2, -22.2, 1.62), tgt: b2t(16.0, -25.7, 1.18), fov: 52,
     zone: 'foyer', roofCut: false, pinMode: 'none', wallLessAllowed: true,
@@ -166,9 +164,9 @@ export const SLIDES = [
     areaIdx: 6, code: '06A', short: '封面打卡', viewLabel: '打卡装置',
     badge: '07 · 长廊尽头 · 杂志封面打卡区',
     title: '4.00×3.00m「我将 成为不可替代」步入式杂志封面打卡装置',
-    desc: '保留 4.00×3.00m 规格整体深移至长廊尽头：前景刊头玻璃框与 F3 门洞墙面 0.00m 齐平，盒体居中摆放，左右距胡桃木墙与玻璃幕墙各留 ~49cm 对称空间。',
-    tip: '💡 站在里面合影，前景玻璃「我将」与背景墙「成为不可替代」正好拼成你的专属杂志封面！',
-    pos: b2t(26.2, -21.0, 1.62), tgt: b2t(32.85, -18.95, 1.50), fov: 52,
+    desc: '4.00×3.00m 封面盒居中摆在长廊尽头。前框以 F3 侧墙为基准，两侧分别留约 62cm 和 63cm。',
+    tip: '站进金色圆环，与左下角的懒熊落地标识合影。点击「我的封面」可用自己的照片制作纪念封面。',
+    pos: b2t(26.66, -21.49, 1.56), tgt: b2t(33.1, -19.045, 1.55), fov: 52,
     zone: 'foyer', roofCut: false, pinMode: 'none', wallLessAllowed: true,
     ctx: { kv: false, views: true, iz1Scheme: false, wing: false, seating: false, lights: true, wallLess: true, overview: false },
   },
@@ -178,8 +176,8 @@ export const SLIDES = [
     badge: '08 · V11-B 主会场 · 完整八翼全景',
     title: '850㎡ 无柱主会场 · 18×5m 弧屏 × 完整左右八翼 × 黑曜烤漆舞台',
     desc: '后拉宏阔机位一眼尽收 18×5m 无边弧形主屏、左右全部 8 片错落延展翼屏（L1–L4 / R1–R4）、16 盏顶灯、侧墙跑马灯与前排 2 排白 VIP 共 370 席。',
-    tip: '💡 顶部秒换两套主题，下方可切换八翼风格、舞台桌椅（1v3/1v1/清台）与开关灯！',
-    pos: b2t(28.6, 0.0, 2.38), tgt: b2t(5.2, 0.0, 2.52), fov: 52,
+    tip: '点「舞台」切换三种运动场景或六种灯光。下方可选择单人讲述、双人对谈或四人圆桌。',
+    pos: b2t(26.35, 0, 3.07), tgt: b2t(5.15, 0, 2.64), fov: 52,
     zone: 'ballroom', roofCut: false, pinMode: 'none', wallLessAllowed: true,
     ctx: { kv: false, views: true, iz1Scheme: false, wing: true, seating: true, lights: true, wallLess: true, overview: false },
   },
@@ -189,7 +187,7 @@ export const SLIDES = [
     title: '45° 高光黑曜烤漆舞台 · 台前斜坡 3D Logo & 论坛座席特写',
     desc: '近距离特写高光黑曜烤漆舞台倒影质感、台前斜坡 3D 发光 Logo 底座，以及「1v3 圆桌 / 1v1 对谈 / 主旨清台」三种舞台形态。',
     tip: '💡 按 S 键或点下方按钮依次对比 1v3 圆桌、1v1 对谈、主旨清台！',
-    pos: b2t(16.35, -9.30, 1.92), tgt: b2t(4.10, 0.40, 2.35), fov: 52,
+    pos: b2t(13.65, -8.9, 2.48), tgt: b2t(4, -0.32, 2.1), fov: 52,
     zone: 'ballroom', roofCut: false, pinMode: 'none', wallLessAllowed: true,
     ctx: { kv: false, views: true, iz1Scheme: false, wing: true, seating: true, lights: true, wallLess: true, overview: false },
   },
@@ -197,9 +195,9 @@ export const SLIDES = [
     areaIdx: 7, code: '07C', short: '舞台回望370席', viewLabel: '回望370席',
     badge: '08 · V11-B 主会场 · 舞台回望 370 席',
     title: '主舞台回望全景 · 前排 2 排白色 VIP × 370 席 & 双侧墙环抱',
-    desc: '站在舞台前沿回望全场：前 2 排 24 席象牙白 VIP 单人沙发与大理石边几、后 18 排 342 席标准座与 4 席无障碍位、FOH 控台一览无余。',
+    desc: '站在舞台前沿回望全场：前 2 排 24 席象牙白 VIP 单人沙发与大理石边几、后 18 排 342 席标准座与 2 轮椅及 2 陪同、FOH 控台一览无余。',
     tip: '💡 可切换「开灯看全貌」清晰检视全场座席通道与 F1/F3 疏散门洞比例。',
-    pos: b2t(6.2, 0.0, 2.18), tgt: b2t(24.5, 0.0, 1.20), fov: 52,
+    pos: b2t(5.91, 0, 2.48), tgt: b2t(25, 0, 1.03), fov: 52,
     zone: 'ballroom', roofCut: false, pinMode: 'none', wallLessAllowed: true,
     ctx: { kv: false, views: true, iz1Scheme: false, wing: true, seating: true, lights: true, wallLess: true, overview: false },
   },
@@ -210,7 +208,7 @@ export const SLIDES = [
     title: '270° 环场侧墙 · 12 条双轨错落滚动球场跑马灯特写',
     desc: '左右两侧墙面上下错位排布 12 条 6:1 双轨跑马灯（上轨品牌中英文横向滚动、下轨潮流流光能量向外放射）。',
     tip: '💡 切换顶部「潮流现场」主题或下方「潮流字」时，跑马灯同步呈现黄绿赛场动效。',
-    pos: b2t(34.5, 7.8, 1.72), tgt: b2t(16.5, -7.2, 2.55), fov: 52,
+    pos: b2t(28.28, -4.42, 1.95), tgt: b2t(19.3, -11.7, 2.78), fov: 52,
     zone: 'ballroom', roofCut: false, pinMode: 'none', wallLessAllowed: true,
     ctx: { kv: false, views: false, iz1Scheme: false, wing: true, seating: true, lights: true, wallLess: true, overview: false },
   },
@@ -221,7 +219,7 @@ export const SLIDES = [
     title: 'LL(B1) 288㎡ 酒会厅 · 完整 6.40×2.60m 落地主屏 & 双翼灯柱',
     desc: '从入口一侧看向酒会南端。高脚桌与来宾构成前景，主屏和暖金长虹翼收住大厅纵深。',
     tip: '💡 点上方「门口签到台」可查看 B1 单入口封闭方案；点右下角蓝色玩偶可在酒会厅内自由散步！',
-    pos: b2t(8.82, -50.75, -2.71), tgt: b2t(14.8, -61.55, -2.94), fov: 52,
+    pos: b2t(8.02, -53.23, -1.66), tgt: b2t(14.88, -63.21, -2.895), fov: 52,
     zone: 'cocktail', subZone: 'hall', roofCut: false, pinMode: 'none', wallLessAllowed: false,
     ctx: { kv: false, views: true, iz1Scheme: false, wing: false, seating: false, lights: true, wallLess: false, overview: false },
   },
@@ -231,7 +229,7 @@ export const SLIDES = [
     title: 'B1 单入口动线管控 · 东门封闭 + 2.60m 签到桌 + 西侧唯一入口立牌',
     desc: '封闭东侧门洞并置入 2.60×0.70m 胡桃木大理石长条签到桌与精致台牌（0.86×0.28m）；发光导视立牌面向旋转楼梯来向，精准引导宾客经西侧唯一入口步入酒会。',
     tip: '💡 点下方「看尺寸」查看 B1 签到桌 2.60×0.70m、台牌 0.86×0.28m 与导视立牌尺寸规范。',
-    pos: b2t(13.90, -41.60, -2.82), tgt: b2t(14.85, -48.2, -3.28), fov: 52,
+    pos: b2t(14.48, -41.15, -2.84), tgt: b2t(15.05, -47.6, -3.24), fov: 52,
     zone: 'cocktail', subZone: 'vestibule', roofCut: false, pinMode: 'none', wallLessAllowed: false,
     ctx: { kv: false, views: true, iz1Scheme: false, wing: false, seating: false, lights: true, wallLess: false, overview: false },
   },
@@ -239,9 +237,9 @@ export const SLIDES = [
     areaIdx: 9, code: '09C', short: '旋转楼梯', viewLabel: '旋转楼梯',
     badge: '10 · B1 酒会 · 26 级灯带旋转楼梯',
     title: 'B1 旋转楼梯直通酒会区（无阻打通下沉中庭）',
-    desc: '沿着 26 级 2900K 连续暖光旋转楼梯盘旋直下，无障碍直入 B1 前厅，衔接西侧唯一 VIP 酒会入口。',
+    desc: '沿着 26 级暖光旋梯下至 B1 签到前厅，再从西侧入口进入酒会。',
     tip: '💡 点上方「酒会大厅」或「门口签到台」查看 B1 酒会内部与单入口控流方案。',
-    pos: b2t(6.8, -39.8, 1.62), tgt: b2t(12.2, -41.2, -1.75), fov: 52,
+    pos: b2t(14.97, -45.23, -2.86), tgt: b2t(11.53, -40.18, -2.34), fov: 52,
     zone: 'cocktail', subZone: 'vestibule', roofCut: false, pinMode: 'none', wallLessAllowed: false,
     ctx: { kv: false, views: true, iz1Scheme: false, wing: false, seating: false, lights: true, wallLess: false, overview: false },
   },
@@ -252,7 +250,7 @@ export const SLIDES = [
     title: '全馆双层动线总览 · VIP 暖金 / 观众电青 / B1 珊瑚橙',
     desc: '上帝视角俯瞰整栋酒店：1F 签到 → 互动区一 A/B → Beni 体验 → 11 座立牌 → 封面打卡 → 主会场八翼 → 旋转楼梯 → B1 酒会完整路线。',
     tip: '💡 直接点击画面上任意彩色标签，就能瞬间飞到那个地方！',
-    pos: b2t(14.0, -64.0, 44.0), tgt: b2t(14.0, -24.0, -1.0), fov: 52,
+    pos: b2t(14, -64, 58), tgt: b2t(14, -24, -1), fov: 52,
     zone: 'overview', roofCut: true, pinMode: 'complex', overview: true, wallLessAllowed: false,
     ctx: { kv: false, views: false, iz1Scheme: false, wing: false, seating: false, lights: false, wallLess: false, overview: true },
   },
@@ -262,15 +260,52 @@ export const SLIDES = [
 // The area list orders the three supplementary angles alongside their primary camera.
 SLIDES.push(
   { ...SLIDES[6], code: '04B', short: '动态跟拍', viewLabel: '动态跟拍',
-    title: 'Beni 全地形跟拍 · 外侧直线 / 绕球缓坡 / 推球入网实时追踪',
+    title: 'Beni 全地形跟拍 · 外侧直线 / 尾端掉头 / 北侧单峰坡 / 推球入网实时追踪',
     pos: b2t(20.20, -21.90, 0.92), tgt: b2t(19.82, -19.45, 0.26) },
   { ...SLIDES[9], code: '06B', short: '封面斜角', viewLabel: '步入纵深',
     title: '杂志封面盒 · 前玻璃与后背板的净距',
-    pos: b2t(29.25, -21.68, 1.56), tgt: b2t(32.78, -19.03, 1.47) },
+    pos: b2t(28.92, -21.99, 1.51), tgt: b2t(32.97, -19.16, 1.48) },
   { ...SLIDES[14], code: '09D', short: '酒会舞台', viewLabel: '舞台近景',
     title: '酒会舞台 · 6.40×2.60m LED 与暖金长虹翼',
-    pos: b2t(12.2, -58.2, -2.66), tgt: b2t(15.25, -65.29, -2.72) },
+    pos: b2t(12.72, -57.97, -2.44), tgt: b2t(15.25, -65.29, -2.84) },
+  { ...SLIDES[0], code:'01C', short:'街区鸟瞰',viewLabel:'街区鸟瞰', title:'外滩茂悦 · 周边街区',desc:'俯看酒店双塔、黄浦路和落客区。地图用于示意道路和楼宇关系，建筑表面及高度采用设计复原。',tip:'拖动画面环顾周边，点击酒店标记进入大堂。',pinMode:'arrival',
+    pos:b2t(-197,58,125),tgt:b2t(-17,-25,38) },
 );
+
+// Narrow displays use a real camera gate. Vary the render aperture height
+// and camera position, never the perspective FOV or the image proportions.
+const narrowViews = {
+  '01A': [1.02,'上海外滩茂悦大酒店','黄浦路 199 号  ·  黄浦江畔', [-135,20,50,-21,-18,35]],
+  '01B': [.84,'正门落客区','从雨棚下穿过玻璃门厅',[-49,-46,1.76,-26,-32,4]],
+  '01C': [.90,'街区鸟瞰','黄浦路 · 酒店双塔与周边街区',[-210,40,135,-23,-24,33]],
+  '02A': [1.68,'大堂签到','1F  ·  24 米横屏与签到主屏',[-17.99,-24.20,1.85,-4.65,-28.65,3.41]],
+  '02B': [.73,'签到台','4 × 3 米主屏  /  3.5 米接待台',[-12.86,-26.87,1.58,-4.656,-26.81,1.67]],
+  '03A': [.84,'互动区一 A','F1 门前  ·  4 × 2.25 米落地屏',[11.95,-25.24,1.61,11.65,-19.35,1.47]],
+  '03B': [1.05,'互动区一 B','主题展位  /  2026 年度热词墙',[11.96,-25.52,1.59,11.58,-19.68,1.51]],
+  '04A': [1.39,'Beni 体育体验区','4.90 × 2.50 米  ·  直道、单峰坡与球门',[19.92,-24.69,2.64,19.44,-19.45,.42]],
+  '04B': [.76,'车轮视角','单车跟拍  ·  每圈 15 秒'],
+  '05A': [.78,'沿窗立牌','11 座双面灯箱  ·  沿幕墙等弧距排列',[1.18,-23.41,1.61,18,-25.6,1.66]],
+  '05B': [.73,'议题立牌','净画面 1.05 × 1.75 米'],
+  '06A': [.90,'我将成为不可替代','4 × 3 米  ·  步入式杂志封面'],
+  '06B': [1.16,'封面盒侧视','落地标识与主题背景'],
+  '07A': [.96,'主会场八翼全景','18 × 5 米弧形主屏  /  370 席',[34.35,0,3.64,5.15,0,2.65]],
+  '07B': [1.16,'舞台侧视','黑曜烤漆台面与台前斜坡标志',[15.9,-8.8,2.4,4.35,0,2.26]],
+  '07C': [.92,'舞台回望','24 席贵宾座  /  342 席标准座  /  2 轮椅及 2 陪同'],
+  '08A': [.87,'双轨跑马灯','两侧共 12 条  ·  上轨品牌与下轨流光'],
+  '09A': [.85,'酒会大厅','B1  ·  6.40 × 2.60 米主屏',[8.02,-53.23,-1.66,15.25,-64.78,-2.895]],
+  '09B': [1.59,'酒会签到','B1  ·  东侧签到，西侧入场',[14.63,-40.90,-2.83,15.59,-47.35,-3.14]],
+  '09C': [.86,'旋转楼梯','从大堂沿 26 级踏步下至酒会前厅'],
+  '09D': [1.24,'酒会舞台','8.60 米地台与两侧长虹玻璃'],
+  '10A': [1.15,'全馆动线','1F 大堂、长廊与主厅  /  B1 酒会区',[14,-61,74,14,-25,-1]],
+};
+for (const s of SLIDES) {
+  const [ratio,heading,caption,pose] = narrowViews[s.code];
+  Object.assign(s, { ratio,heading,caption });
+  if (pose) {
+    s.portraitPos = b2t(...pose.slice(0,3));
+    s.portraitTgt = b2t(...pose.slice(3));
+  }
+}
 
 export const GEO_PINS = [
   { kind: 'geo', cls: 'primary', icon: '📍', label: '上海外滩茂悦大酒店', sub: '正门 · 点击进大堂', pos: b2t(-24.0, -32.0, 12.5), slideIdx: 2 },
@@ -282,14 +317,14 @@ export const GEO_PINS = [
 
 export const COMPLEX_PINS = [
   { kind: 'zone', cls: 'audience', icon: '📝', label: '4×3m 纯净签到 & 24m横屏', sub: '1F大堂', pos: b2t(-7.5, -27.5, 4.2), slideIdx: 2 },
-  { kind: 'zone', cls: 'vip', icon: '🥂', label: 'Bay 1 吧台', sub: 'VIP迎宾', pos: b2t(2.6, -21.0, 6.2), fly: [[-1.2, -24.4, 1.62], [10.8, -21.6, 1.70], 'foyer', 'Bay 1 VIP 迎宾吧台'] },
+  { kind: 'zone', cls: 'vip', icon: '🥂', label: 'Bay 1 吧台', sub: 'VIP迎宾', pos: b2t(2.6, -21.0, 6.2), fly: [[4.5, -24.55, 1.62], [3.15, -20.6, 1.36], 'foyer', 'Bay 1 VIP 迎宾吧台'] },
   { kind: 'zone', cls: 'audience', icon: '✨', label: '互动区一 A/B', sub: '极简屏 / 热词墙', pos: b2t(11.63, -19.71, 2.2), slideIdx: 4 },
-  { kind: 'zone', cls: 'vip', icon: '👑', label: 'VIP后绕 → F1', sub: '专道直入', pos: b2t(8.8, -16.8, 7.2), fly: [[9.45, -18.45, 1.62], [13.85, -18.30, 1.58], 'foyer', 'VIP 后绕专属通道 → F1 贵宾专口'] },
+  { kind: 'zone', cls: 'vip', icon: '👑', label: 'VIP后绕 → F1', sub: '门扇内侧', pos: b2t(8.8, -16.8, 7.2), fly: [[9.45, -18.45, 1.62], [13.85, -18.30, 1.58], 'foyer', 'VIP 后绕专属通道 → F1 贵宾专口'] },
   { kind: 'zone', cls: 'coral', icon: '🤖', label: 'Beni 坡道体验区', sub: '4.9×2.50m', pos: b2t(19.83, -19.44, 2.2), slideIdx: 6 },
   { kind: 'zone', cls: 'audience', icon: '🪧', label: '沿窗 11 座立牌', sub: '#01–#11', pos: b2t(16.0, -25.6, 3.0), slideIdx: 7 },
   { kind: 'zone', cls: 'coral', icon: '🔒', label: 'F2 封闭控台', sub: 'FOH禁入', pos: b2t(18.6, -12.0, 8.0), fly: [[22.0, -4.0, 1.62], [20.0, -14.5, 1.45], 'ballroom', 'F2 门洞内部 FOH 控台封堵区'] },
   { kind: 'zone', cls: 'audience', icon: '📸', label: '4×3m 杂志封面打卡', sub: '我将成为不可替代', pos: b2t(33.09, -18.90, 4.1), slideIdx: 9 },
-  { kind: 'zone', cls: 'audience', icon: '🚪', label: 'F3 观众入口', sub: '2.76m主门', pos: b2t(28.8, -14.2, 7.6), fly: [[27.0, -19.0, 1.62], [28.82, -14.66, 2.0], 'foyer', 'F3 观众主入口广场'] },
+  { kind: 'zone', cls: 'audience', icon: '🚪', label: 'F3 观众入口', sub: '开扇约2.14m', pos: b2t(28.8, -14.2, 7.6), fly: [[27.0, -19.0, 1.62], [28.82, -14.66, 2.0], 'foyer', 'F3 观众主入口广场'] },
   { kind: 'zone', cls: 'primary', icon: '🏟️', label: 'V11-B 八翼主会场', sub: '18×5m弧屏 · 370席', pos: b2t(18.0, -3.5, 4.2), slideIdx: 10 },
   { kind: 'zone', cls: 'coral', icon: '🍸', label: 'B1 单入口酒会区', sub: '签到台 · 6.4×2.6m屏', pos: b2t(14.5, -51.0, 2.2), slideIdx: 14 },
 ];
@@ -338,10 +373,11 @@ export const TOUR_PHASES = [
 // 3. FULL-COLOR ENGINEERING DIMENSION SPECS (V11-B PURE V2)
 // =========================================================================
 function ledFaceSpec({ pitchMm, faces }) {
+  const meters = value => value.toFixed(3).replace(/(\.\d\d)0$/, '$1');
   const label = (part, value) => part ? part + ' ' + value : value;
   return {
-    netSize: faces.map(([w, h, part]) => label(part, w.toFixed(2) + '×' + h.toFixed(2) + 'm')).join(' / '),
-    pitch: 'P' + pitchMm + ' (' + pitchMm + 'mm)',
+    netSize: faces.map(([w, h, part]) => label(part, meters(w) + '×' + meters(h) + 'm')).join(' / '),
+    pitch: 'P' + pitchMm.toFixed(1) + ' (' + pitchMm + 'mm)',
     physicalPixels: faces.map(([w, h, part]) => label(part,
       '≈ ' + Math.round(w * 1000 / pitchMm) + '×' + Math.round(h * 1000 / pitchMm))).join(' / '),
   };
@@ -360,51 +396,51 @@ export const DIMENSION_SPECS = [
   {
     id: 'L03', zone: 'lobby', zoneLabel: '② 1F 抵店大堂与纯净签到区', scheme: 'all', cat: 'BUILD',
     name: '1F 主签到接待台', qty: '1 座',
-    netSize: '3.50×0.80m，高 1.05m',
+    netSize: '3.50×0.80m，高 1.064m',
     master: '', webProxy: '',
-    notes: '台前徽标 0.90×0.28m，胡桃木格栅、人造白大理石、底部暖光灯带',
-    posB: [-6.35, -27.20, 1.25], camB: [-11.2, -27.2, 1.62], tgtB: [-6.35, -27.2, 1.10], slideIdx: 3,
+    notes: '前牌 1.22×0.16m，字面 0.936×0.064m，胡桃木格栅、人造白大理石、底部暖光灯带',
+    posB: [-6.32, -27.20, 1.25], camB: [-11.2, -27.2, 1.62], tgtB: [-6.35, -27.2, 1.10], slideIdx: 3,
   },
   {
     id: 'L04', zone: 'lobby', zoneLabel: '② 1F 抵店大堂与纯净签到区', scheme: 'all', cat: 'LED',
     name: '大堂挑空 24m 横条 LED 巨屏', qty: '1 条',
-    ...ledFaceSpec({pitchMm: 2.5, faces: [[24.08, 0.91, '']]}),
+    ...ledFaceSpec({pitchMm: 2.5, faces: [[24.08, 0.905407, '']]}),
     master: '4800×200', webProxy: '4096×154',
-    notes: '框高 0.96m。建议标箱 24.0×1.0m，以最终箱体排布为准',
-    posB: [-4.60, -32.00, 6.20], camB: [-16.8, -31.5, 1.62], tgtB: [-4.6, -32.0, 4.80], slideIdx: 2,
+    notes: '亮面底标高 6.242m，含饰边高 1.10m。4800×200 为原稿，交付须按实际箱体适配',
+    posB: [-4.169, -32.00, 6.695], camB: [-17.99, -24.20, 1.85], tgtB: [-4.65, -28.65, 3.41], slideIdx: 2,
   },
   {
     id: 'L05', zone: 'lobby', zoneLabel: '② 1F 抵店大堂与纯净签到区', scheme: 'all', cat: 'PRINT',
     name: '大堂落地发光导视立柱', qty: '2 座',
-    netSize: '净画面 0.60×1.80m',
-    master: '1200×3600', webProxy: '1024×1365',
-    notes: '总高 2.05m，哑黑铝框双面卡布灯箱；制作稿按实际净画面输出',
-    posB: [-4.85, -20.55, 2.25], camB: [-10.0, -24.5, 1.62], tgtB: [-4.85, -20.55, 1.40], slideIdx: 2,
+    netSize: '单面 0.75×1.00m',
+    master: '按 3∶4 重出', webProxy: '1024×1365',
+    notes: '总高 2.18m，原 1200×3600 与净画面比例不符',
+    posB: [-4.85, -20.55, 2.25], camB: [-8.94, -22.46, 1.57], tgtB: [-4.85, -20.55, 1.40], slideIdx: 2,
   },
   // 1F 策展长廊与互动区
   {
     id: 'F01', zone: 'foyer', zoneLabel: '③–⑥ 1F 策展长廊 · 双互动区 / 11立牌 / 封面打卡', scheme: 'all', cat: 'PRINT',
-    name: 'Bay 1 VIP 迎宾吧台发光背屏', qty: '1 座',
-    netSize: '净画面 1.00×2.00m',
+    name: 'Bay 1 迎宾吧台入口双面灯箱', qty: '1 座',
+    netSize: '单面 0.80×1.60m',
     master: '1000×2000', webProxy: '1000×2000',
-    notes: '暖金金属框卡布灯箱',
-    posB: [3.90, -20.60, 2.38], camB: [0.2, -24.2, 1.62], tgtB: [3.9, -20.6, 1.60], slideIdx: 4,
+    notes: '整架 1.18×0.36×2.311m。吧台包络 1.275×3.420m，台面高 0.955m',
+    posB: [3.90, -20.60, 2.38], camB: [4.5, -24.55, 1.62], tgtB: [3.15, -20.6, 1.36], slideIdx: 4,
   },
   {
     id: 'F02A', zone: 'foyer', zoneLabel: '③–⑥ 1F 策展长廊 · 双互动区 / 11立牌 / 封面打卡', scheme: 'iz1a', cat: 'LED',
     name: '互动区一 [方案A] · 极简落地 LED 大屏', qty: '1 套',
     ...ledFaceSpec({pitchMm: 2, faces: [[4, 2.25, '']]}),
     master: '3840×2160', webProxy: '1920×1080',
-    notes: '底座高 0.38m。专版画面 16∶9，前方观展净距 ≥4.5m，后侧 VIP 通道 ≥2.2m',
+    notes: '亮面底标高 0.39m。距 F1 门槛 3.033m，距已开启门扇最近 1.799m',
     posB: [11.65, -19.35, 2.85], camB: [9.2, -25.2, 1.62], tgtB: [11.65, -19.35, 1.50], slideIdx: 4, iz1Scheme: 'a',
   },
   {
     id: 'F02B', zone: 'foyer', zoneLabel: '③–⑦ 1F 策展长廊 · 互动区一A/B / Beni / 11立牌 / 封面打卡', scheme: 'iz1b', cat: 'BUILD',
     name: '互动区一 [方案B] · 展位 & 2026 热词打卡墙', qty: '1 套',
-    netSize: '展位 4.90×1.82×3.00m；磁贴墙 2.20×2.25m；左屏 2.24×2.10m',
+    netSize: '展位 4.90×1.85×3.00m；磁贴墙 2.20×2.25m；左屏 2.24×2.10m',
     pitch: '待供应商确认', physicalPixels: '待供应商确认',
     master: '磁贴图稿 2048×2048；左屏待供应商确认', webProxy: '磁贴墙 2048×2048；左屏 1600×1500',
-    notes: '右墙 14 块凸起磁贴，后侧 VIP 通道 2.53m。左屏点距及拼箱由供应商确认',
+    notes: '右墙 14 块磁贴。距 F1 门槛 2.791m，距开扇最近 1.556m，转角须现场复尺',
     posB: [11.63, -19.71, 3.18], camB: [9.0, -25.0, 1.62], tgtB: [11.63, -19.71, 1.56], slideIdx: 5, iz1Scheme: 'b',
   },
   {
@@ -412,23 +448,23 @@ export const DIMENSION_SPECS = [
     name: '互动区二 · Beni 直线+缓坡闭环体验区', qty: '1 套 + 1 台动态 Beni',
     netSize: '整垫 4.90×2.50m；北道缓坡 2.24×0.78m（高 16.5cm）；迷你球门 0.76×0.54×0.42m',
     master: '', webProxy: '整垫 2048×1024；铭牌 900×1800',
-    notes: '逆时针闭环：中轴 6 颗体育球一字隔离带（网球 Ø18cm / 5 号足球 Ø22cm / 7 号篮球 Ø24.6cm）→ 外侧直线赛道 → 绕尾球 180° 调头 → 北侧 16.5cm（13°）舒缓拱坡 → 下坡推足球入网（含 GOAL 灯带），西侧铭牌 0.55×1.15m',
+    notes: '逆时针闭环：中轴 6 颗体育球一字隔离带（网球 Ø18cm / 5 号足球 Ø22cm / 7 号篮球 Ø24.6cm）→ 外侧直线赛道 → 绕尾球 180° 调头 → 北侧 16.5cm（13°）舒缓拱坡 → 下坡推足球入网（含 GOAL 灯带），西侧铭牌 0.55×1.10m，净画面 0.51×1.04m，含座总高 1.163m',
     posB: [19.83, -19.44, 1.55], camB: [20.15, -23.55, 1.56], tgtB: [19.72, -19.45, 0.25], slideIdx: 6,
   },
   {
     id: 'F04', zone: 'foyer', zoneLabel: '③–⑦ 1F 策展长廊 · 互动区一A/B / Beni / 11立牌 / 封面打卡', scheme: 'all', cat: 'PRINT',
     name: '沿窗 11 座均匀排布发光立牌 (#01–#11)', qty: '11 座 (22 面)',
     netSize: '单面净画面 1.05×1.75m',
-    master: '1200×2000', webProxy: '1080×1800',
+    master: '1200×2000', webProxy: '#01–08 1080×1800，#09–11 1200×2000',
     notes: '总高 2.00m，11 座共 22 面。沿幕墙等弧长排布，双面哑黑框卡布灯箱',
     posB: [16.20, -25.60, 2.22], camB: [15.2, -22.2, 1.62], tgtB: [16.0, -25.7, 1.18], slideIdx: 7,
   },
   {
     id: 'F05', zone: 'foyer', zoneLabel: '③–⑦ 1F 策展长廊 · 互动区一A/B / Beni / 11立牌 / 封面打卡', scheme: 'all', cat: 'BUILD',
     name: '尽头「我将成为不可替代」杂志封面打卡盒', qty: '1 套',
-    netSize: '宽 4.00m，高 3.00m，进深 1.79m',
-    master: '背墙 2400×1800', webProxy: '前框 / 背墙均 2400×1800',
-    notes: '踏台 0.92m，前玻璃与背墙净距 0.70m，3500K 补光，F3 门洞正面齐平',
+    netSize: '宽 4.00m，高 3.00m，进深 1.819m',
+    master: '背墙 2400×1800', webProxy: '前框 2400×1800，背墙 1800×1350',
+    notes: '前框至后墙约 1.614m，背画面 3.92×2.79m。两侧净距约 0.62 / 0.63m。台上左侧落地标识 1400×280×470 mm',
     posB: [33.09, -18.90, 3.35], camB: [26.2, -21.0, 1.62], tgtB: [32.85, -18.95, 1.50], slideIdx: 9,
   },
   // 1F 主会场（V11-B 八翼定稿）
@@ -436,16 +472,16 @@ export const DIMENSION_SPECS = [
     id: 'B01', zone: 'ballroom', zoneLabel: '⑧–⑨ 1F 850㎡ V11-B 八翼主会场', scheme: 'all', cat: 'LED',
     name: '主舞台 18×5m 弧形主屏 LED', qty: '1 块',
     ...ledFaceSpec({pitchMm: 2.5, faces: [[18, 5, '弧面']]}),
-    master: '4408×1224', webProxy: '4096×1137',
-    notes: '按净弧长计宽，离地 0.50m，黑灯 SMD 柔性弧屏',
+    master: '全馆 4408×1224，运动 7200×2000', webProxy: '全馆 4096×1137，运动 3240×900',
+    notes: '按净弧长计宽，下沿离地 0.52m，黑灯 SMD 柔性弧屏',
     posB: [2.85, 0.0, 5.75], camB: [28.6, 0.0, 2.38], tgtB: [5.2, 0.0, 2.52], slideIdx: 10,
   },
   {
     id: 'B02', zone: 'ballroom', zoneLabel: '⑧–⑨ 1F 850㎡ V11-B 八翼主会场', scheme: 'all', cat: 'BUILD',
     name: '三层黑曜烤漆弧形主舞台', qty: '1 座',
-    netSize: '宽 15.80m，深 5.73m，高 0.50m',
+    netSize: '顶层宽 15.791m，深 5.73m，高 0.50m',
     master: '', webProxy: '',
-    notes: '三层台阶高 0.17 / 0.34 / 0.50m，雷亚架、黑曜烤漆面、台阶灯带',
+    notes: '底层 16.30×6.39m，中层 15.86×6.06m。层面标高 0.168 / 0.336 / 0.500m',
     posB: [6.80, 6.20, 0.45], camB: [13.2, -8.4, 1.68], tgtB: [5.4, 1.0, 2.15], slideIdx: 11,
   },
   {
@@ -454,46 +490,46 @@ export const DIMENSION_SPECS = [
     netSize: '宽 2.40m，深 1.35m，高 0.50m',
     master: '', webProxy: '',
     notes: '立体字 1.73×0.25m，哑黑斜坡木作、亚克力发光字',
-    posB: [7.50, -3.40, 0.55], camB: [13.2, -8.4, 1.68], tgtB: [7.42, 0.0, 0.4], slideIdx: 11,
+    posB: [7.50, 0, 0.55], camB: [13.2, -8.4, 1.68], tgtB: [7.42, 0.0, 0.4], slideIdx: 11,
   },
   {
     id: 'B07', zone: 'ballroom', zoneLabel: '⑧–⑨ 1F 850㎡ V11-B 八翼主会场', scheme: 'v11b', cat: 'LED',
     name: '[V11-B] 左侧错落四翼 LED (L1–L4)', qty: '4 条',
-    ...ledFaceSpec({pitchMm: 2.5, faces: [[3.03, 0.5, 'L1'], [4.83, 0.75, 'L2'], [3.53, 0.5, 'L3'], [4.46, 0.68, 'L4']]}),
+    ...ledFaceSpec({pitchMm: 2.5, faces: [[3.077691, 0.5, 'L1'], [4.896527, 0.75, 'L2'], [3.575832, 0.5, 'L3'], [4.528114, 0.68, 'L4']]}),
     master: 'L1/L3 2048×256，L2/L4 2048×384', webProxy: 'L1/L3 2048×256，L2/L4 2048×384',
-    notes: '按各翼净弧长计宽，弧形轻量翼屏、无边哑黑包边',
+    notes: '全馆版按原稿，三款运动版按各翼理论点阵单独出图',
     posB: [7.20, -8.80, 4.10], camB: [28.6, 0.0, 2.38], tgtB: [7.2, -9.4, 2.8], slideIdx: 10,
   },
   {
     id: 'B08', zone: 'ballroom', zoneLabel: '⑧–⑨ 1F 850㎡ V11-B 八翼主会场', scheme: 'v11b', cat: 'LED',
     name: '[V11-B] 右侧错落四翼 LED (R1–R4)', qty: '4 条',
-    ...ledFaceSpec({pitchMm: 2.5, faces: [[4.39, 0.5, 'R1'], [2.91, 0.5, 'R2'], [4.89, 0.75, 'R3'], [4.02, 0.66, 'R4']]}),
+    ...ledFaceSpec({pitchMm: 2.5, faces: [[4.455783, 0.5, 'R1'], [2.949076, 0.5, 'R2'], [4.947692, 0.75, 'R3'], [4.083555, 0.66, 'R4']]}),
     master: 'R1/R2 2048×256，R3/R4 2048×384', webProxy: 'R1/R2 2048×256，R3/R4 2048×384',
-    notes: '按各翼净弧长计宽，弧形轻量翼屏、无边哑黑包边',
+    notes: '全馆版按原稿，三款运动版按各翼理论点阵单独出图',
     posB: [7.20, 8.80, 4.10], camB: [28.6, 0.0, 2.38], tgtB: [7.2, 9.4, 2.8], slideIdx: 10,
   },
   {
     id: 'B09', zone: 'ballroom', zoneLabel: '⑧–⑨ 1F 850㎡ V11-B 八翼主会场', scheme: 'v11b', cat: 'LED',
     name: '[V11-B] 侧墙双轨错落跑马灯 ×12 条', qty: '12 条 (6上+6下)',
     ...ledFaceSpec({pitchMm: 2.5, faces: [[2.6, 0.5, '8 条'], [1.8, 0.5, '2 条'], [3, 0.5, '2 条']]}),
-    master: '2048×342', webProxy: '2048×342',
+    master: '1200×200 每循环', webProxy: '1200×200',
     notes: '上下共 12 条，6∶1 无缝横向滚动母版',
-    posB: [13.20, -10.35, 3.85], camB: [34.5, 7.8, 1.72], tgtB: [16.5, -7.2, 2.55], slideIdx: 13,
+    posB: [22.716, -12.343, 3.60], camB: [34.5, 7.8, 1.72], tgtB: [16.5, -7.2, 2.55], slideIdx: 13,
   },
   {
     id: 'B10', zone: 'ballroom', zoneLabel: '⑧–⑨ 1F 850㎡ V11-B 八翼主会场', scheme: 'all', cat: 'SEAT',
     name: '主会场座席总控（精确 370 席）', qty: '总计 370 席',
-    netSize: 'VIP 排距 1.38m',
+    netSize: 'VIP 排距 1.38m，标准排距约 1.03m',
     master: '', webProxy: '',
-    notes: '前两排 24 席 VIP 配 12 边几，后 18 排 342 席标准椅，另留 4 席无障碍位',
+    notes: '24 VIP、342 标准、2 轮椅及 2 陪同。纵向过道约 1.811m，R9–10 横向通道约 1.903m',
     posB: [15.80, -3.20, 0.72], camB: [6.2, 0.0, 2.18], tgtB: [24.5, 0.0, 1.20], slideIdx: 12,
   },
   {
     id: 'B11', zone: 'ballroom', zoneLabel: '⑧–⑨ 1F 850㎡ V11-B 八翼主会场', scheme: 'all', cat: 'BUILD',
     name: 'F2 封闭 FOH 音视频导播控台', qty: '1 套',
-    netSize: '宽 4.70m，深 2.64m，高 1.15m',
+    netSize: '围挡 4.454×1.629×1.15m',
     master: '', webProxy: '',
-    notes: 'F2 门洞封闭，深灰饰面围挡、香槟金压顶条、底部灯带',
+    notes: 'F2 封闭。含设备总包络 4.454×3.758×1.246m',
     posB: [19.85, -13.10, 1.45], camB: [22.5, -5.0, 1.62], tgtB: [19.85, -13.1, 1.1], slideIdx: 12,
   },
   // B1 酒会区
@@ -510,7 +546,7 @@ export const DIMENSION_SPECS = [
     name: 'B1 西侧唯一入口发光导视立牌', qty: '1 座',
     netSize: '净画面 0.60×1.65m',
     master: '1080×2400', webProxy: '1080×2400',
-    notes: '总高 2.09m，UV 喷绘、哑黑金属框，指向西侧唯一入口',
+    notes: '总高 2.203m，UV 喷绘、哑黑金属框，指向西侧唯一入口',
     posB: [13.95, -47.15, -2.25], camB: [14.6, -42.5, -2.85], tgtB: [13.95, -47.15, -3.3], slideIdx: 15,
   },
   {
@@ -518,24 +554,24 @@ export const DIMENSION_SPECS = [
     name: 'B1 酒会厅南墙主舞台 LED 巨幕', qty: '1 块',
     ...ledFaceSpec({pitchMm: 2.5, faces: [[6.4, 2.6, '']]}),
     master: '2560×1040', webProxy: '2560×1040',
-    notes: '地台 8.60×2.60m，高 0.34m。屏顶距吊顶 21.5cm，两侧长虹翼',
+    notes: '地台 8.60×2.60m，高 0.34m。屏顶距跌级 21.5cm，距轨底 18.5cm。含翼饰边最小余量约 9.5cm',
     posB: [15.25, -65.29, -1.18], camB: [12.2, -58.2, -2.66], tgtB: [15.25, -65.29, -2.72], slideIdx: 14,
   },
   {
     id: 'C03', zone: 'cocktail', subZone: 'hall', zoneLabel: '⑩ B1 旋转楼梯 & LL 288㎡ 单入口酒会厅', scheme: 'all', cat: 'PRINT',
     name: 'B1 东墙品牌合影打卡墙', qty: '1 面',
-    netSize: '宽 4.96m，高 3.10m，左右各宽 2.48m',
-    master: '4960×3100', webProxy: '',
-    notes: '暖金长虹玻璃、哑黑背板与立体发光字',
+    netSize: '宽 4.92m，高 3.06m',
+    master: '分面重排（原 4960×3100）', webProxy: '',
+    notes: '深 0.62m。木饰 2.26×2.78m，玻璃 2.22×2.76m，按分面拆图',
     posB: [22.88, -56.80, -1.25], camB: [16.5, -55.5, -2.88], tgtB: [22.88, -56.8, -2.7], slideIdx: 14,
   },
   {
     id: 'C04', zone: 'cocktail', subZone: 'hall', zoneLabel: '⑩ B1 旋转楼梯 & LL 288㎡ 单入口酒会厅', scheme: 'all', cat: 'BUILD',
     name: 'B1 3.6×3.6m 环柱岛台 & 14 桌酒桌', qty: '1 套 + 14 桌',
-    netSize: '岛台 3.60×3.60×0.88m；柱顶单屏 1.10×0.36m',
+    netSize: '岛台 3.60×3.60×0.90m；柱顶单屏 0.82×0.205m',
     pitch: '待供应商确认', physicalPixels: '待供应商确认',
-    master: '柱顶屏 1280×420', webProxy: '柱顶屏 1280×320',
-    notes: '柱顶屏 4 面，点距与拼箱由供应商确认。黄铜高脚桌 14 组，桌面 Ø0.70m，高 1.05m',
+    master: '柱顶屏按 4∶1 适配', webProxy: '柱顶屏 1280×320',
+    notes: '含套圈高 0.936m，柱顶屏 4 面，点距与拼箱由供应商确认。黄铜高脚桌 14 组，桌面 Ø0.65m，高 1.05m',
     posB: [15.25, -57.35, -1.30], camB: [8.8, -50.2, -2.88], tgtB: [15.25, -57.35, -2.7], slideIdx: 14,
   },
 ];
@@ -543,69 +579,20 @@ export const DIMENSION_SPECS = [
 // =========================================================================
 // 4. DEFAULT MANIFEST & NAVIGATION POLYGONS / SINGLE-WEST-DOOR B1 WAYPOINTS
 // =========================================================================
-export function buildDefaultTotems11() {
-  // Exact arc-length resampling along original #01 (3.884,-26.687,0.114) .. #08 (29.505,-22.801,0.409)
-  const raw = [
-    [3.884, -26.687, 0.114],
-    [7.604, -26.600, 0.158],
-    [11.310, -26.300, 0.212],
-    [14.999, -25.804, 0.256],
-    [18.726, -25.316, 0.214],
-    [22.419, -24.867, 0.262],
-    [25.974, -24.023, 0.449],
-    [29.505, -22.801, 0.409],
-  ];
-  const cum = [0];
-  for (let i = 1; i < raw.length; i++) {
-    cum.push(cum[i - 1] + Math.hypot(raw[i][0] - raw[i - 1][0], raw[i][1] - raw[i - 1][1]));
-  }
-  const total = cum[cum.length - 1];
-  const out = [];
-  for (let k = 0; k < 11; k++) {
-    const targetS = (k / 10) * total;
-    let seg = 0;
-    while (seg < cum.length - 2 && cum[seg + 1] < targetS) seg++;
-    const span = Math.max(1e-6, cum[seg + 1] - cum[seg]);
-    const t = Math.max(0, Math.min(1, (targetS - cum[seg]) / span));
-    const a = raw[seg], b = raw[seg + 1];
-    out.push({
-      id: k + 1,
-      x: +(a[0] + (b[0] - a[0]) * t).toFixed(3),
-      y: +(a[1] + (b[1] - a[1]) * t).toFixed(3),
-      rot: +(a[2] + (b[2] - a[2]) * t).toFixed(4),
-    });
-  }
-  return out;
-}
-
+// Generated by scripts/qa/sync_manifest_CX.py after a Blender export.
+export function buildDefaultTotems11() { return structuredClone(DEFAULT_MANIFEST.totems); }
 export const DEFAULT_MANIFEST = {
-  totems: buildDefaultTotems11(),
-  iz1a: { cx: 11.65, cy: -19.35, hw: 2.06, hd: 0.32, rot: 0.1309, minZ: -0.2, maxZ: 2.67 },
-  iz1b: { cx: 11.6307, cy: -19.7124, hw: 2.45, hd: 0.925, rot: 0.1309, minZ: -0.2, maxZ: 3.00 },
-  beniZone: { cx: 19.432, cy: -19.492, hw: 2.893, hd: 1.295, rot: 0.1431, minZ: -0.2, maxZ: 1.20 },
-  beniRamp: {
-    cx: 19.8258, cy: -19.4353, rot: 0.1431,
-    uMin: -1.90, uMax: 1.90,
-    jumpU: 1.15, jumpWidth: 0.34, jumpHeight: 0.24,
-    samples: [
-      { u: -1.90, z: 0.045 },
-      { u: -1.45, z: 0.045 },
-      { u: -0.95, z: 0.185 },
-      { u: -0.55, z: 0.325 }, // Main peak 0.28m above 4.5cm mat
-      { u: -0.15, z: 0.145 }, // Valley 0.10m above mat
-      { u:  0.25, z: 0.265 }, // Secondary peak 0.22m above mat
-      { u:  0.65, z: 0.045 },
-      { u:  1.15, z: 0.045 }, // 16cm Jump block zone
-      { u:  1.90, z: 0.045 },
-    ],
-  },
-  magBox: {
-    cx: 33.0901, cy: -18.8994, hw: 2.025, hd: 0.9095, rot: 1.93534, minZ: -0.2, maxZ: 3.02,
-    backCx: 33.7838, backCy: -18.6347, frontCx: 32.2703, frontCy: -19.2122,
-  },
-  b1EastDoorClosed: { cx: 19.35, cy: -48.65, hw: 1.55, hd: 0.36, rot: 0, minZ: -4.6, maxZ: -1.4 },
-  b1CheckinTable: { cx: 17.60, cy: -46.70, hw: 1.32, hd: 0.38, rot: 0, minZ: -4.6, maxZ: -3.2 },
-  b1Wayfinding: { cx: 13.95, cy: -47.15, hw: 0.36, hd: 0.36, rot: -1.42, minZ: -4.6, maxZ: -2.2 },
+  version: "V11B_PURE_V3",
+  totems: [{"id":1,"x":3.8837,"y":-26.6869,"rot":0.11373},{"id":2,"x":6.486,"y":-26.6259,"rot":0.14488},{"id":3,"x":9.0839,"y":-26.48,"rot":0.17968},{"id":4,"x":11.6764,"y":-26.2508,"rot":0.21627},{"id":5,"x":14.2562,"y":-25.9038,"rot":0.2471},{"id":6,"x":16.8369,"y":-25.5631,"rot":0.23524},{"id":7,"x":19.4187,"y":-25.2314,"rot":0.22296},{"id":8,"x":22.0027,"y":-24.9172,"rot":0.25658},{"id":9,"x":24.5437,"y":-24.3624,"rot":0.37393},{"id":10,"x":27.0447,"y":-23.6523,"rot":0.43709},{"id":11,"x":29.5046,"y":-22.8009,"rot":0.40908}],
+  iz1a: {"cx":11.65,"cy":-19.35,"hw":2.06,"hd":0.32,"rot":0.1309,"minZ":0.0,"maxZ":2.666},
+  iz1b: {"cx":11.6307,"cy":-19.7124,"hw":2.45,"hd":0.925,"rot":0.1309,"minZ":0.0,"maxZ":3.0},
+  beniZone: {"cx":19.4317,"cy":-19.4921,"hw":2.8931,"hd":1.295,"rot":0.1431,"minZ":0.0,"maxZ":1.163},
+  beniRamp: {"cx":19.8258,"cy":-19.4353,"rot":0.1431,"uMin":-0.86,"uMax":1.38,"v":0.76,"peakH":0.165,"matTopZ":0.045,"topWidth":0.7,"baseWidth":0.78,"robotLocalForward":"+X","robot01RestU":-1.18,"robot01RestV":-0.68,"robot01RestPos":[18.7548,-20.2766,0.045],"samples":[{"u":-0.86,"z":0.045,"wx":18.8662,"wy":-18.8057,"wz":0.045},{"u":-0.82,"z":0.045519,"wx":18.9058,"wy":-18.8,"wz":0.045519},{"u":-0.78,"z":0.047068,"wx":18.9454,"wy":-18.7943,"wz":0.047068},{"u":-0.74,"z":0.04963,"wx":18.985,"wy":-18.7886,"wz":0.04963},{"u":-0.7,"z":0.05317,"wx":19.0246,"wy":-18.7829,"wz":0.05317},{"u":-0.66,"z":0.057645,"wx":19.0642,"wy":-18.7772,"wz":0.057645},{"u":-0.62,"z":0.062999,"wx":19.1038,"wy":-18.7715,"wz":0.062999},{"u":-0.58,"z":0.069164,"wx":19.1433,"wy":-18.7658,"wz":0.069164},{"u":-0.54,"z":0.076062,"wx":19.1829,"wy":-18.7601,"wz":0.076062},{"u":-0.5,"z":0.083607,"wx":19.2225,"wy":-18.7544,"wz":0.083607},{"u":-0.46,"z":0.091705,"wx":19.2621,"wy":-18.7487,"wz":0.091705},{"u":-0.42,"z":0.100252,"wx":19.3017,"wy":-18.743,"wz":0.100252},{"u":-0.38,"z":0.109142,"wx":19.3413,"wy":-18.7373,"wz":0.109142},{"u":-0.34,"z":0.118263,"wx":19.3809,"wy":-18.7316,"wz":0.118263},{"u":-0.3,"z":0.1275,"wx":19.4205,"wy":-18.7259,"wz":0.1275},{"u":-0.26,"z":0.136737,"wx":19.4601,"wy":-18.7201,"wz":0.136737},{"u":-0.22,"z":0.145858,"wx":19.4997,"wy":-18.7144,"wz":0.145858},{"u":-0.18,"z":0.154748,"wx":19.5393,"wy":-18.7087,"wz":0.154748},{"u":-0.14,"z":0.163295,"wx":19.5788,"wy":-18.703,"wz":0.163295},{"u":-0.1,"z":0.171393,"wx":19.6184,"wy":-18.6973,"wz":0.171393},{"u":-0.06,"z":0.178938,"wx":19.658,"wy":-18.6916,"wz":0.178938},{"u":-0.02,"z":0.185836,"wx":19.6976,"wy":-18.6859,"wz":0.185836},{"u":0.02,"z":0.192001,"wx":19.7372,"wy":-18.6802,"wz":0.192001},{"u":0.06,"z":0.197355,"wx":19.7768,"wy":-18.6745,"wz":0.197355},{"u":0.1,"z":0.20183,"wx":19.8164,"wy":-18.6688,"wz":0.20183},{"u":0.14,"z":0.20537,"wx":19.856,"wy":-18.6631,"wz":0.20537},{"u":0.18,"z":0.207932,"wx":19.8956,"wy":-18.6574,"wz":0.207932},{"u":0.22,"z":0.209481,"wx":19.9352,"wy":-18.6517,"wz":0.209481},{"u":0.26,"z":0.21,"wx":19.9748,"wy":-18.646,"wz":0.21},{"u":0.3,"z":0.209481,"wx":20.0143,"wy":-18.6403,"wz":0.209481},{"u":0.34,"z":0.207932,"wx":20.0539,"wy":-18.6346,"wz":0.207932},{"u":0.38,"z":0.20537,"wx":20.0935,"wy":-18.6289,"wz":0.20537},{"u":0.42,"z":0.20183,"wx":20.1331,"wy":-18.6232,"wz":0.20183},{"u":0.46,"z":0.197355,"wx":20.1727,"wy":-18.6175,"wz":0.197355},{"u":0.5,"z":0.192001,"wx":20.2123,"wy":-18.6118,"wz":0.192001},{"u":0.54,"z":0.185836,"wx":20.2519,"wy":-18.6061,"wz":0.185836},{"u":0.58,"z":0.178938,"wx":20.2915,"wy":-18.6004,"wz":0.178938},{"u":0.62,"z":0.171393,"wx":20.3311,"wy":-18.5946,"wz":0.171393},{"u":0.66,"z":0.163295,"wx":20.3707,"wy":-18.5889,"wz":0.163295},{"u":0.7,"z":0.154748,"wx":20.4103,"wy":-18.5832,"wz":0.154748},{"u":0.74,"z":0.145858,"wx":20.4499,"wy":-18.5775,"wz":0.145858},{"u":0.78,"z":0.136737,"wx":20.4894,"wy":-18.5718,"wz":0.136737},{"u":0.82,"z":0.1275,"wx":20.529,"wy":-18.5661,"wz":0.1275},{"u":0.86,"z":0.118263,"wx":20.5686,"wy":-18.5604,"wz":0.118263},{"u":0.9,"z":0.109142,"wx":20.6082,"wy":-18.5547,"wz":0.109142},{"u":0.94,"z":0.100252,"wx":20.6478,"wy":-18.549,"wz":0.100252},{"u":0.98,"z":0.091705,"wx":20.6874,"wy":-18.5433,"wz":0.091705},{"u":1.02,"z":0.083607,"wx":20.727,"wy":-18.5376,"wz":0.083607},{"u":1.06,"z":0.076062,"wx":20.7666,"wy":-18.5319,"wz":0.076062},{"u":1.1,"z":0.069164,"wx":20.8062,"wy":-18.5262,"wz":0.069164},{"u":1.14,"z":0.062999,"wx":20.8458,"wy":-18.5205,"wz":0.062999},{"u":1.18,"z":0.057645,"wx":20.8854,"wy":-18.5148,"wz":0.057645},{"u":1.22,"z":0.05317,"wx":20.9249,"wy":-18.5091,"wz":0.05317},{"u":1.26,"z":0.04963,"wx":20.9645,"wy":-18.5034,"wz":0.04963},{"u":1.3,"z":0.047068,"wx":21.0041,"wy":-18.4977,"wz":0.047068},{"u":1.34,"z":0.045519,"wx":21.0437,"wy":-18.492,"wz":0.045519},{"u":1.38,"z":0.045,"wx":21.0833,"wy":-18.4863,"wz":0.045}]},
+  magBox: {"cx":33.1358,"cy":-19.019,"hw":2.0,"hd":0.9095,"rot":1.93534,"minZ":0.0,"maxZ":3.0,"backCx":33.8295,"backCy":-18.7543,"frontCx":32.3159,"frontCy":-19.3318},
+  b1WestReturn: {"cx":13.725,"cy":-48.6,"hw":0.85,"hd":0.14,"rot":0,"minZ":-4.5,"maxZ":-0.8},
+  b1EastDoorClosed: {"cx":18.45,"cy":-48.6,"hw":2.525,"hd":0.16,"rot":0.0,"minZ":-4.5,"maxZ":-0.8},
+  b1CheckinTable: {"cx":17.6,"cy":-46.7,"hw":1.3,"hd":0.35,"rot":0.0,"minZ":-4.5,"maxZ":-3.186},
+  b1Wayfinding: {"cx":13.95,"cy":-47.15,"hw":0.36,"hd":0.24,"rot":0.1508,"minZ":-4.5,"maxZ":-2.297},
 };
 
 export const STAIR_CX = 11.5;
@@ -687,7 +674,8 @@ export const NAV_WAYPOINTS = [
   { id: 'foyIn',  x: -1.0,  y: -23.8,  z: 0.0 },
   { id: 'foyB1',  x: 4.6,   y: -22.2,  z: 0.0 },
   { id: 'foyVip1',x: 6.2,   y: -16.8,  z: 0.0 },
-  { id: 'foyVip2',x: 11.8,  y: -17.5,  z: 0.0 },
+  { id: 'foyVipMid',x: 9.5, y: -17.4, z: 0.0 },
+  { id: 'foyVip2',x: 11.65, y: -17.8,  z: 0.0 },
   { id: 'f1Door', x: 11.83, y: -15.85, z: 0.0 },
   { id: 'foyIz1', x: 11.6,  y: -23.2,  z: 0.0 },
   { id: 'foyIz2', x: 19.6,  y: -22.5,  z: 0.0 },
@@ -714,7 +702,7 @@ export const NAV_EDGES_DEF = [
   ['stS8','stBot'],['stBot','llLand'],
   ['llLand','llCorrW'],['llCorrW','b1DoorW'],['b1DoorW','b1NW'],
   ['b1NW','b1NE'],['b1NW','b1SW'],['b1NE','b1SE'],['b1SW','b1SE'],
-  ['lobN','foyIn'],['foyIn','foyB1'],['foyB1','foyVip1'],['foyVip1','foyVip2'],['foyVip2','f1Door'],
+  ['lobN','foyIn'],['foyIn','foyB1'],['foyB1','foyVip1'],['foyVip1','foyVipMid'],['foyVipMid','foyVip2'],['foyVip2','f1Door'],
   ['foyB1','foyIz1'],['foyIz1','foyIz2'],['foyIz2','foyC4'],['foyC4','foyEnd'],['foyEnd','f3Door'],
   ['f1Door','balF1'],['f3Door','balF3'],['balF1','balAisleS'],['balAisleS','balF3'],
   ['balF1','balSW'],['balAisleS','balSM'],['balF3','balSE'],

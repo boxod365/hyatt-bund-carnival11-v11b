@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { refineBeni } from './characters_CX.js?v=v11b-20261213u';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 // =========================================================================
 // BENI STRAIGHT-LANE + BALL-DIVIDER + GENTLE-RAMP SPORTS CIRCUIT (4.90m x 2.50m)
@@ -30,6 +32,9 @@ export const BENI_CIRCUIT_CONSTS = {
   teeU: -1.21,
   teeV: 0.76,
   ballR: 0.11,
+  // Tangency of the 110 mm ball and rounded front lower edge of Robot_01,
+  // measured from the runtime wheel pivot, not from the camera lens.
+  pushCenterGap: 0.277,
   loopPeriod: 15.0,
   dividerV: 0.00,
   dividerRailUMin: -1.09,
@@ -249,7 +254,7 @@ function makeNetAlphaTexture() {
   const ctx = c.getContext('2d');
   ctx.clearRect(0, 0, S, S);
   ctx.strokeStyle = 'rgba(244, 248, 255, 0.92)';
-  ctx.lineWidth = 4.2;
+  ctx.lineWidth = 3.2;
   const step = 32;
   for (let i = -S; i <= S * 2; i += step) {
     ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i + S, S); ctx.stroke();
@@ -259,7 +264,7 @@ function makeNetAlphaTexture() {
   for (let y = 0; y <= S; y += step * 0.5) {
     for (let x = 0; x <= S; x += step * 0.5) {
       if ((Math.round(x / (step * 0.5)) + Math.round(y / (step * 0.5))) % 2 === 0) {
-        ctx.beginPath(); ctx.arc(x, y, 2.8, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(x, y, 2.3, 0, Math.PI * 2); ctx.fill();
       }
     }
   }
@@ -430,20 +435,23 @@ function buildClosedLoopLUT() {
     cum.push(total);
   }
 
-  // Exact normalized arc positions for soccer push contact (u ≈ -0.88) and release (u ≈ -1.18) on North lane
-  let sContact = 0.72, sRelease = 0.76;
-  let bestC = 99, bestR = 99;
-  for (let i = 0; i < raw.length; i++) {
-    const p = raw[i];
-    if (p.v > 0.65) {
-      const dC = Math.abs(p.u - (-0.88));
-      if (dC < bestC) { bestC = dC; sContact = cum[i] / total; }
-      const dR = Math.abs(p.u - (-1.18));
-      if (dR < bestR) { bestR = dR; sRelease = cum[i] / total; }
-    }
+  // Contact begins between adjacent LUT samples. Interpolate it to avoid
+  // spending the entire push 5 cm away from the actual body.
+  const contactU = BENI_CIRCUIT_CONSTS.teeU + BENI_CIRCUIT_CONSTS.pushCenterGap;
+  const firstNorth = nSouth + nEast;
+  const releaseIndex = firstNorth + nNorth;
+  const sRelease = cum[releaseIndex] / total;
+  let i = firstNorth;
+  while (i < releaseIndex - 1 && raw[i + 1].u > contactU) i++;
+  const fraction = (raw[i].u - contactU) / (raw[i].u - raw[i + 1].u);
+  const sContact = (cum[i] + fraction * (cum[i + 1] - cum[i])) / total;
+  const distance = [0];
+  for (let j = 0; j < raw.length; j++) {
+    const a = raw[j], b = raw[(j + 1) % raw.length];
+    distance.push(distance[j] + Math.hypot(b.u - a.u, b.v - a.v, b.z - a.z));
   }
 
-  return { raw, cum, total, sContact, sRelease };
+  return { raw, cum, total, sContact, sRelease, distance };
 }
 
 function sampleLoopAtFrac(lut, frac) {
@@ -484,7 +492,65 @@ function sampleLoopAtFrac(lut, frac) {
   const horiz = Math.max(1e-4, Math.hypot(du, dv));
   const headingLocal = Math.atan2(dv, du);
   const slope = dz / horiz;
-  return { u, v, z, headingLocal, slope };
+  const distance = lut.distance[lo] + t * (lut.distance[lo + 1] - lut.distance[lo]);
+  return { u, v, z, headingLocal, slope, distance };
+}
+
+// The GLB keeps both tyres in a single material primitive. Rotate their
+// vertices about the two local hubs without splitting the draw call. Read
+// from rest pose every frame so arbitrary seeks and reverse scrubbing work.
+function wheelDrive(pivot, lut) {
+  refineBeni(pivot, THREE);
+  const wheel = pivot.children.find(o => o.material?.name === 'M_Beni_TireRubber');
+  if (!wheel) return () => {};
+  const moving = pivot.children.filter(o => o === wheel || o.material?.name === 'M_Beni_HubAssembly').map(o => {
+    const { position, normal } = o.geometry.attributes;
+    position.setUsage(THREE.DynamicDrawUsage);
+    normal.setUsage(THREE.DynamicDrawUsage);
+    return { position, normal, start: position.clone(), n0: normal.clone() };
+  });
+  const length = lut.distance[lut.distance.length - 1];
+  const angle0 = sampleLoopAtFrac(lut, 0).headingLocal;
+  const hubY = 0.110, tread = Math.PI * 2 / (moving.length > 1 ? 8 : 16);
+  return (pt, frac) => {
+    const turn = pt.headingLocal - angle0 + (frac > 0.7 && pt.headingLocal < 0 ? 2 * Math.PI : 0);
+    for (const side of [-1, 1]) {
+      const d = side * 0.205;
+      const angle = -(pt.distance + turn * d) / hubY;
+      // Eight spokes share the repeat of every second tread lug. Spread
+      // the sub-1/16-turn closure correction over the entire lap.
+      const end = -(length + 2 * Math.PI * d) / hubY;
+      const phase = angle + frac * (Math.round(end / tread) * tread - end);
+      const c = Math.cos(phase), s = Math.sin(phase);
+      for (const { position, normal, start, n0 } of moving) {
+        for (let j = 0; j < position.count; j++) {
+          if (side * start.getZ(j) < 0) continue;
+          const x = start.getX(j), y = start.getY(j) - hubY;
+          const nx = n0.getX(j), ny = n0.getY(j);
+          position.setXY(j, x * c - y * s, y * c + x * s + hubY);
+          normal.setXY(j, nx * c - ny * s, ny * c + nx * s);
+        }
+      }
+    }
+    for (const { position, normal } of moving) position.needsUpdate = normal.needsUpdate = true;
+  };
+}
+
+// Only merge rigid items that share a material and shadow policy. Keep the
+// six labelled balls and the animated goal geometry individually inspectable.
+function batchRigid(group, name, pieces) {
+  if (pieces.length < 2) return;
+  const geo = mergeGeometries(pieces.map(o => {
+    o.updateMatrix();
+    return o.geometry.clone().applyMatrix4(o.matrix);
+  }));
+  if (!geo) return;
+  const mesh = new THREE.Mesh(geo, pieces[0].material);
+  mesh.name = 'SM_Beni_' + name;
+  mesh.castShadow = pieces[0].castShadow;
+  mesh.receiveShadow = pieces[0].receiveShadow;
+  group.remove(...pieces);
+  group.add(mesh);
 }
 
 // -------------------------------------------------------------------------
@@ -498,7 +564,7 @@ export function createBeniSportsCircuit({ parentGroup, pose, envMap, aoTexture, 
   arenaGroup.rotation.y = rot;
   parentGroup.add(arenaGroup);
 
-  const epdmNormal = makeEpdmGranuleNormal(256, 6, 2.6);
+  const epdmNormal = makeEpdmGranuleNormal(256, 3.2, 1.38);
   const soccerTex = makeSoccerBallTexture();
   const tennisTex = makeTennisBallTexture();
   const basketTex = makeBasketballTexture();
@@ -507,11 +573,11 @@ export function createBeniSportsCircuit({ parentGroup, pose, envMap, aoTexture, 
   // 1) North Gentle Arch EPDM Rubber Ramp (16.5cm peak, 13.0° max slope)
   const rampMat = new THREE.MeshStandardMaterial({
     name: 'M_Beni_NorthRamp_EPDM',
-    color: 0x1d2026,
-    roughness: 0.86,
+    color: 0x252b35,
+    roughness: 0.81,
     metalness: 0.0,
     normalMap: epdmNormal,
-    normalScale: new THREE.Vector2(0.24, 0.24),
+    normalScale: new THREE.Vector2(0.32, 0.32),
     envMap: envMap || null,
     envMapIntensity: 0.55,
   });
@@ -570,7 +636,7 @@ export function createBeniSportsCircuit({ parentGroup, pose, envMap, aoTexture, 
   for (const [tag, eu] of [['W', dividerRailUMin], ['E', dividerRailUMax]]) {
     const cap = new THREE.Mesh(endCapGeo, endCapMat);
     cap.name = `SM_Beni_DividerCap_${tag}`;
-    cap.position.set(eu, matTopZ + railH * 0.5 - 0.001, -dividerV);
+    cap.position.set(eu, matTopZ + railH * 0.5, -dividerV);
     arenaGroup.add(cap);
   }
 
@@ -592,16 +658,18 @@ export function createBeniSportsCircuit({ parentGroup, pose, envMap, aoTexture, 
       map: tennisTex,
       roughness: 0.88,
       metalness: 0.0,
-      bumpMap: epdmNormal,
-      bumpScale: 0.004,
+      bumpMap: tennisTex,
+      bumpScale: 0.0012,
       envMap: envMap || null,
       envMapIntensity: 0.65,
     }),
     soccer: new THREE.MeshStandardMaterial({
       name: 'M_Beni_Ball_Soccer',
       map: soccerTex,
-      roughness: 0.38,
-      metalness: 0.02,
+      roughness: 0.46,
+      metalness: 0.0,
+      bumpMap: soccerTex,
+      bumpScale: 0.0007,
       envMap: envMap || null,
       envMapIntensity: 0.95,
     }),
@@ -610,8 +678,8 @@ export function createBeniSportsCircuit({ parentGroup, pose, envMap, aoTexture, 
       map: basketTex,
       roughness: 0.56,
       metalness: 0.0,
-      bumpMap: epdmNormal,
-      bumpScale: 0.005,
+      bumpMap: basketTex,
+      bumpScale: 0.0016,
       envMap: envMap || null,
       envMapIntensity: 0.72,
     }),
@@ -661,6 +729,14 @@ export function createBeniSportsCircuit({ parentGroup, pose, envMap, aoTexture, 
       arenaGroup.add(ao);
     }
   }
+
+  const batch = (name, mat) => batchRigid(arenaGroup, name,
+    arenaGroup.children.filter(o => o.material === mat));
+  batch('RampEdges', trimMat);
+  batch('RailCaps', endCapMat);
+  batch('BallBases', baseRingMat);
+  for (const [kind, mat] of Object.entries(collarMats)) batch('Collars_' + kind, mat);
+  if (aoDiscMat) batch('BaseContactShadows', aoDiscMat);
 
   // 3) Northwest Mini Sports Goal (u in [-2.38, -1.96], v = +0.76, facing East +u)
   const { goalUMin, goalUMax, goalV, goalWidth, goalHeight } = BENI_CIRCUIT_CONSTS;
@@ -719,6 +795,10 @@ export function createBeniSportsCircuit({ parentGroup, pose, envMap, aoTexture, 
   addTube([goalUMax, yBot + 0.012, gZ - gHalfW], [goalUMin, yBot + 0.012, gZ - gHalfW], postR * 0.85, frameMat, 'SM_Beni_GoalSideBot_N');
   addTube([goalUMax, yBot + 0.012, gZ + gHalfW], [goalUMin, yBot + 0.012, gZ + gHalfW], postR * 0.85, frameMat, 'SM_Beni_GoalSideBot_S');
 
+  batch('GoalCorners', goldCollarMat);
+  batchRigid(arenaGroup, 'GoalSupports', arenaGroup.children.filter(o =>
+    o.material === frameMat && /Goal(TopRail|BackPost|BackBotBar|SideBot)/.test(o.name)));
+
   const goalLedMat = new THREE.MeshStandardMaterial({
     name: 'M_Beni_GoalLedBar',
     color: 0xffa83c,
@@ -737,34 +817,51 @@ export function createBeniSportsCircuit({ parentGroup, pose, envMap, aoTexture, 
     const t = netTex.clone();
     t.needsUpdate = true;
     t.repeat.set(repX, repY);
-    return new THREE.MeshBasicMaterial({
+    const mat = new THREE.MeshBasicMaterial({
       name: 'M_Beni_GoalNet',
       map: t,
       color: 0xf4f8ff,
       transparent: true,
-      opacity: 0.88,
+      opacity: 0.80,
       alphaTest: 0.06,
       side: THREE.DoubleSide,
       depthWrite: false,
     });
+    mat.forceSinglePass = true; // each sheet is already a single, open surface
+    return mat;
   };
-  const backNetGeo = new THREE.PlaneGeometry(goalWidth, goalHeight * 0.84, 12, 8);
+  const backNetGeo = new THREE.PlaneGeometry(goalWidth, goalHeight * 0.84, 16, 12);
   const backNetRest = new Float32Array(backNetGeo.attributes.position.array);
-  const backNet = new THREE.Mesh(backNetGeo, makeNetMat(4.0, 2.5));
+  const backNet = new THREE.Mesh(backNetGeo, makeNetMat(2.8, 1.7));
   backNet.name = 'SM_Beni_GoalNet_Back';
   backNet.rotation.y = Math.PI * 0.5;
-  backNet.position.set(goalUMin + 0.01, yBot + goalHeight * 0.42, gZ);
+  backNet.position.set(goalUMin, yBot + goalHeight * 0.42, gZ);
   arenaGroup.add(backNet);
 
-  const topNet = new THREE.Mesh(new THREE.PlaneGeometry(gDepth, goalWidth), makeNetMat(2.2, 4.0));
-  topNet.rotation.x = Math.PI * 0.5;
-  topNet.rotation.y = -Math.atan2(goalHeight * 0.16, gDepth);
+  // Build all three panels from the actual rails. A rotated rectangle
+  // leaves an open wedge at the front of each side and at the rear crossbar.
+  const rise = yTop - yBackTop;
+  const roofLength = Math.hypot(gDepth, rise);
+  const topNet = new THREE.Mesh(new THREE.PlaneGeometry(roofLength, goalWidth),
+    makeNetMat(1.6, 2.8));
+  topNet.name = 'SM_Beni_GoalNet_Top';
+  topNet.rotation.set(Math.PI * 0.5, Math.atan2(rise, gDepth), 0);
   topNet.position.set((goalUMin + goalUMax) * 0.5, (yTop + yBackTop) * 0.5, gZ);
   arenaGroup.add(topNet);
 
+  const sideSheet = new THREE.PlaneGeometry(gDepth, goalHeight);
+  const edge = sideSheet.attributes.position, grid = sideSheet.attributes.uv;
+  for (let i = 0; i < edge.count; i++) {
+    if (edge.getX(i) < 0 && edge.getY(i) > 0) {
+      edge.setY(i, edge.getY(i) - rise);
+      grid.setY(i, 1 - rise / goalHeight);
+    }
+  }
+  const sideNetMat = makeNetMat(1.55, 2);
   for (const sz of [-1, 1]) {
-    const sideNet = new THREE.Mesh(new THREE.PlaneGeometry(gDepth, goalHeight * 0.90), makeNetMat(2.2, 2.6));
-    sideNet.position.set((goalUMin + goalUMax) * 0.5, yBot + goalHeight * 0.45, gZ + sz * gHalfW);
+    const sideNet = new THREE.Mesh(sideSheet, sideNetMat);
+    sideNet.name = 'SM_Beni_GoalNet_' + (sz < 0 ? 'N' : 'S');
+    sideNet.position.set((goalUMin + goalUMax) * 0.5, yBot + goalHeight * 0.5, gZ + sz * gHalfW);
     arenaGroup.add(sideNet);
   }
 
@@ -800,8 +897,7 @@ export function createBeniSportsCircuit({ parentGroup, pose, envMap, aoTexture, 
   const colCur = new THREE.Color();
   const cosR = Math.cos(rot), sinR = Math.sin(rot);
 
-  let prevBallU = BENI_CIRCUIT_CONSTS.teeU;
-  let ballSpinZ = 0;
+  let spinTyres;
 
   function update(beniState, elapsed, spatialScale = 1) {
     if (!beniState || !beniState.pivot) return rot;
@@ -827,71 +923,49 @@ export function createBeniSportsCircuit({ parentGroup, pose, envMap, aoTexture, 
     tmpPitchQ.setFromAxisAngle(tmpRight, pitchRad);
 
     beniState.pivot.quaternion.copy(tmpPitchQ).multiply(tmpYawQ);
+    spinTyres ??= wheelDrive(beniState.pivot, lut);
+    spinTyres(pt, frac);
 
     // 2) Update interactive Goal Soccer Ball + Net Ripple + GOAL LED Celebration
-    const { teeU, teeV, ballR, goalUMin } = BENI_CIRCUIT_CONSTS;
-    const sContact = lut.sContact; // Beni reaches u=-0.88 right off gentle ramp
-    const sRelease = lut.sRelease; // Beni pushes ball to u=-1.51 & curves SW at u=-1.18
-    const durPush = ((sRelease - sContact + 1) % 1);
-    const durRoll = 0.052;
-    const durReb = 0.026;
-    const sResetStart = 0.03;
-    const sResetEnd = 0.11;
+    const { teeU, teeV, ballR, goalUMin, pushCenterGap, westStraightU } = BENI_CIRCUIT_CONSTS;
+    const { sContact, sRelease } = lut;
+    const releaseBallU = westStraightU - pushCenterGap;
+    const netTargetU = goalUMin + ballR;
+    const restInGoalU = netTargetU + 0.145;
+    // Front contact gives a short impulse. Clear the inside tyre before
+    // the west turn, then lose speed to the rubber on the way to the net.
+    const rollDuration = 0.065;
+    const hit = sRelease + rollDuration;
+    const rebound = hit + 0.024;
+    const reset = 0.944;
+    const end = 0.998;
+    let ballU = teeU, ballZOff = 0, goalFlash = 0, netWave = 0;
 
-    const releaseBallU = -1.51;
-    const netTargetU = goalUMin + ballR + 0.03;  // -2.24m (touches back net)
-    const restInGoalU = goalUMin + ballR + 0.16; // -2.11m (soft elastic rebound)
-
-    const after = (a) => ((frac - a) + 1) % 1;
-    const dContact = after(sContact);
-    const sRebound = (sContact + durPush + durRoll + durReb) % 1;
-    const durHoldGoal = ((sResetStart - sRebound + 1) % 1);
-    const durReset = sResetEnd - sResetStart;
-
-    let ballU = teeU;
-    let ballZOff = 0;
-    let goalFlash = 0;
-    let netWave = 0;
-
-    if (dContact < durPush) {
-      const t = dContact / Math.max(1e-4, durPush);
-      ballU = teeU + (releaseBallU - teeU) * t;
-    } else if (dContact < durPush + durRoll) {
-      const t = (dContact - durPush) / durRoll;
-      const easeOut = 1 - Math.pow(1 - t, 1.85);
-      ballU = releaseBallU + (netTargetU - releaseBallU) * easeOut;
-      if (ballU < BENI_CIRCUIT_CONSTS.goalUMax) goalFlash = 0.85;
-    } else if (dContact < durPush + durRoll + durReb) {
-      const t = (dContact - durPush - durRoll) / durReb;
-      const ease = Math.sin(t * Math.PI * 0.5);
-      ballU = netTargetU + (restInGoalU - netTargetU) * ease;
-      ballZOff = Math.sin(t * Math.PI) * 0.022;
-      goalFlash = 1.0;
-      netWave = Math.sin(t * Math.PI * 2.5) * Math.exp(-t * 2.2);
-    } else if (dContact < durPush + durRoll + durReb + durHoldGoal) {
-      const tHold = (dContact - durPush - durRoll - durReb) * period;
-      ballU = restInGoalU;
-      if (tHold < 2.2) {
-        goalFlash = (0.65 + 0.35 * Math.sin(tHold * 12.0)) * Math.max(0, 1 - Math.max(0, tHold - 1.5) / 0.7);
+    if (frac >= sContact && frac < sRelease) {
+      ballU = pt.u - pushCenterGap;
+    } else if (frac >= sRelease && frac < hit) {
+      const t = (frac - sRelease) / rollDuration;
+      ballU = releaseBallU + (netTargetU - releaseBallU) * (t + 0.42 * t * (1 - t));
+      if (ballU + ballR < goalUMax) goalFlash = 0.85;
+    } else if (frac >= hit && frac < end) {
+      const seconds = (frac - hit) * period;
+      netWave = Math.sin(seconds * 17.5) * Math.exp(-seconds * 5.5);
+      goalFlash = seconds < 0.34 ? 1 :
+        (0.78 + 0.22 * Math.cos(seconds * 12)) * Math.min(1, (end - frac) / 0.035);
+      if (frac < rebound) {
+        // At impact the ball moves with the mesh for the first 80 ms.
+        const t = Math.max(0, (seconds - 0.08) / ((rebound - hit) * period - 0.08));
+        ballU = netTargetU - Math.max(0, netWave) * 0.0394 +
+          (restInGoalU - netTargetU) * Math.sin(t * Math.PI * 0.5);
+        ballZOff = Math.sin(t * Math.PI) * 0.015;
+      } else {
+        const t = Math.max(0, (frac - reset) / (end - reset));
+        ballU = restInGoalU + (teeU - restInGoalU) * t * t * (3 - 2 * t);
       }
-      if (tHold < 0.7) {
-        netWave = Math.sin((tHold + 0.35) * 14.0) * Math.exp(-(tHold + 0.35) * 4.2) * 0.45;
-      }
-    } else if (dContact < durPush + durRoll + durReb + durHoldGoal + durReset) {
-      const t = (dContact - durPush - durRoll - durReb - durHoldGoal) / durReset;
-      const s = t * t * (3 - 2 * t);
-      ballU = restInGoalU + (teeU - restInGoalU) * s;
-    } else {
-      ballU = teeU;
     }
 
-    const duBall = ballU - prevBallU;
-    prevBallU = ballU;
-    if (Math.abs(duBall) < 0.5) {
-      ballSpinZ -= duBall / ballR;
-    }
     goalBall.position.set(ballU, matTopZ + ballR + ballZOff, -teeV);
-    goalBall.rotation.set(0.15, 0.25, ballSpinZ);
+    goalBall.rotation.set(0.15, 0.25, (teeU - ballU) / ballR, 'ZXY');
     if (goalBallShadow) {
       goalBallShadow.position.set(ballU, matTopZ + 0.003, -teeV);
       const sc = ballR * 3.1 * (1 - ballZOff * 2.5);
@@ -911,9 +985,9 @@ export function createBeniSportsCircuit({ parentGroup, pose, envMap, aoTexture, 
         const rx = backNetRest[i], ry = backNetRest[i + 1], rz = backNetRest[i + 2];
         if (active) {
           const cxN = rx / (goalWidth * 0.5);
-          const cyN = ry / (goalHeight * 0.42);
-          const falloff = Math.max(0, 1 - (cxN * cxN * 0.85 + cyN * cyN * 0.85));
-          arr[i + 2] = rz - falloff * falloff * 0.095 * Math.abs(netWave);
+          const cyN = (ry + goalHeight * 0.42 - ballR) / ballR;
+          const falloff = Math.max(0, 1 - cxN * cxN - cyN * cyN);
+          arr[i + 2] = rz - falloff * falloff * 0.042 * Math.max(0, netWave);
         } else {
           arr[i + 2] = rz;
         }
