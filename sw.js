@@ -1,6 +1,6 @@
 // V11-B uses a network-first document and cache-first, same-origin assets.
 const SCOPE = new URL(self.registration.scope).pathname;
-const CACHE_NAME = 'hyatt-v11b-cache-v20261213u3-'+SCOPE;
+const CACHE_NAME = 'hyatt-v11b-cache-v20261213u4-'+SCOPE;
 const shellURL = new URL('./index.html', self.location.href).href;
 
 self.addEventListener('install', event => {
@@ -28,7 +28,7 @@ self.addEventListener('message', event => {
     const pathURL = new URL(event.source?.url || shellURL);
     if (pathURL.origin === location.origin && [SCOPE, new URL(shellURL).pathname].includes(pathURL.pathname)) {
       const page = await fetch(pathURL.href, {cache:'force-cache'}).catch(()=>null);
-      if (page?.ok && (await page.clone().text()).includes('viewer_fast_CX.js?v=v11b-20261213u3')) await cache.put(shellURL,page);
+      if (page?.ok && (await page.clone().text()).includes('viewer_fast_CX.js?v=v11b-20261213u4')) await cache.put(shellURL,page);
     }
     await Promise.allSettled([...urls].map(async value => {
       const url = new URL(value);
