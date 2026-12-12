@@ -1,5 +1,6 @@
 // V11-B uses a network-first document and cache-first, same-origin assets.
-const CACHE_NAME = 'hyatt-v11b-cache-v20261213u';
+const SCOPE = new URL(self.registration.scope).pathname;
+const CACHE_NAME = 'hyatt-v11b-cache-v20261213u3-'+SCOPE;
 const shellURL = new URL('./index.html', self.location.href).href;
 
 self.addEventListener('install', event => {
@@ -9,13 +10,13 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const names = await caches.keys();
-    await Promise.all(names.filter(name => name.startsWith('hyatt-v11b-cache-') && name !== CACHE_NAME)
+    await Promise.all(names.filter(name => name.startsWith('hyatt-v11b-cache-') && name.endsWith('-'+SCOPE) && name !== CACHE_NAME)
       .map(name => caches.delete(name)));
     await self.clients.claim();
   })());
 });
 
-const isAsset = url => /\.(glb|webp|png|wasm|m?js|json|css)$/i.test(url.pathname);
+const isAsset = url => /\.(glb|bin|webp|png|wasm|m?js|json|css)$/i.test(url.pathname);
 
 // Prime only resources already used by the first uncontrolled page. The HTTP
 // cache can supply their bodies without starting another cold transfer.
@@ -23,7 +24,12 @@ self.addEventListener('message', event => {
   if (event.data?.type !== 'prime-first-visit' || !Array.isArray(event.data.urls)) return;
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    const urls = new Set([shellURL, ...event.data.urls]);
+    const urls = new Set(event.data.urls);
+    const pathURL = new URL(event.source?.url || shellURL);
+    if (pathURL.origin === location.origin && [SCOPE, new URL(shellURL).pathname].includes(pathURL.pathname)) {
+      const page = await fetch(pathURL.href, {cache:'force-cache'}).catch(()=>null);
+      if (page?.ok && (await page.clone().text()).includes('viewer_fast_CX.js?v=v11b-20261213u3')) await cache.put(shellURL,page);
+    }
     await Promise.allSettled([...urls].map(async value => {
       const url = new URL(value);
       if (url.origin !== location.origin || !url.href.startsWith(self.registration.scope)) return;
