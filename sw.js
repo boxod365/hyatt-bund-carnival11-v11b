@@ -28,7 +28,7 @@ self.addEventListener('message', event => {
     const pathURL = new URL(event.source?.url || shellURL);
     if (pathURL.origin === location.origin && [SCOPE, new URL(shellURL).pathname].includes(pathURL.pathname)) {
       const page = await fetch(pathURL.href, {cache:'force-cache'}).catch(()=>null);
-      if (page?.ok && (await page.clone().text()).includes('viewer_fast_CX.js?v=v11b-20261217d')) await cache.put(shellURL,page);
+      if (page?.ok && (await page.clone().text()).includes('cx-build" content="v11b-20261217i')) await cache.put(shellURL,page);
     }
     await Promise.allSettled([...urls].map(async value => {
       const url = new URL(value);
