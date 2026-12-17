@@ -7,16 +7,16 @@
   <title>懒熊体育第十一届嘉年华 · 成为不可替代 · 上海外滩茂悦</title>
   <link rel="preload" href="./assets/stops_CX/01A.webp" as="image" fetchpriority="high">
   <script>
-    const firstUncontrolledVisit = 'serviceWorker' in navigator && !navigator.serviceWorker.controller?.scriptURL.endsWith('?v=v11b-20261213u4');
+    const firstUncontrolledVisit = 'serviceWorker' in navigator && !navigator.serviceWorker.controller?.scriptURL.endsWith('?v=v11b-20261217d');
     if (window.isSecureContext && 'serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js?v=v11b-20261213u4', { updateViaCache: 'none' }).catch(console.warn);
+      navigator.serviceWorker.register('./sw.js?v=v11b-20261217d', { updateViaCache: 'none' }).catch(console.warn);
     }
   </script>
   <!-- Zero-loss parallel preload: overlap HTML parsing with Three.js + GLB + Draco WASM -->
   <link rel="preload" as="fetch" href="./hyatt_fast_CX.glb?v=v11b-20261213u4" crossorigin fetchpriority="low" />
   <link rel="preload" as="fetch" href="./vendor/three/examples/jsm/libs/draco/draco_decoder.wasm" crossorigin fetchpriority="high" />
   <link rel="preload" as="fetch" href="./vendor/three/examples/jsm/libs/draco/draco_wasm_wrapper.js" crossorigin />
-  <link rel="modulepreload" fetchpriority="high" href="./scripts/viewer_fast_CX.js?v=v11b-20261213u4">
+  <link rel="modulepreload" fetchpriority="high" href="./scripts/viewer_fast_CX.js?v=v11b-20261217d">
   <style>
     :root {
       --bg: #050c18;
@@ -304,7 +304,7 @@
       background: linear-gradient(135deg, #2563eb, #0ea5e9); border-color: #93c5fd; color: #fff;
       box-shadow: 0 0 12px rgba(37, 99, 235, 0.45);
     }
-    body.walker-active #ctx-bar { display: none; }
+    body.walker-active #ctx-bar :is(#wheel-mode,[data-ctx-group="wallLess"],[data-ctx-sep="wallLess"],.ctx-grp:last-child,.ctx-sep:nth-last-child(2)) {display:none}
 
     .dock-row {
       display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 16px);
@@ -669,7 +669,7 @@ body.previewing-street>:not(#loader):not(#canvas-container):not(#cx-osm-attribut
 body.previewing-street>:not(#loader):not(#canvas-container):not(#cx-osm-attribution):not(#shot-title){transition:none!important;animation:none!important}
 
 #reset-view{white-space:nowrap;color:#c5e7ff}
-body:is(.walker-active,.dims-active,.cover-active) #reset-view{display:none}
+body:is(.dims-active,.cover-active) #reset-view{display:none}
 @media(max-width:650px){#ctx-bar #reset-view{padding-inline:6px;font-size:12px}#ctx-bar #reset-view span{display:none}}
 
 
@@ -689,6 +689,196 @@ body:is(.walker-active,.dims-active,.cover-active) #reset-view{display:none}
 #walker-pad .wp-actions .btn.active{background:#73401d}
 #walker-pad .wp-dpad{grid-template-columns:repeat(3,38px);grid-template-rows:repeat(3,38px);gap:3px}
 #walker-pad .wp-key{width:38px;height:38px;min-height:38px;min-width:38px;line-height:1;touch-action:none}
+}
+/* Conference HUD. Local graphics, no font or image downloads. */
+:root{--ink-cx:#091321ed;--tangerine:#ff9561;--ivory:#fff2df}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+button,select,.spatial-pin{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#btn-drawer:before,#btn-clean:before{display:none}
+.top-icon-btn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-width:1.7;flex:none}
+.topbar .btn,.brand-pill,.top-kv-pill,#ctx-bar,#presenter-dock,.doll-dock-btn,#forum-choices,#zone-card,.pin-pill{
+ border:1px solid #daebff32;background:var(--ink-cx);box-shadow:0 4px 18px #03091638,inset 0 1px #ffffff0a;backdrop-filter:none;-webkit-backdrop-filter:none}
+.brand-pill,.top-kv-pill,#ctx-bar,#presenter-dock,#forum-choices,.doll-dock-btn{border-radius:14px}
+.brand-pill{padding:8px 14px 8px 10px;gap:11px}
+.brand-dot{background:none;border-radius:0;color:var(--tangerine);height:28px;width:28px;box-shadow:none}
+.brand-title{font-size:13px;line-height:1.45;letter-spacing:.04em}
+.brand-sub{color:#c4d2e3;letter-spacing:.025em}
+.topbar .btn{border-radius:11px;height:42px;font-size:13px;gap:7px;color:#f6f8ff}
+.topbar #show-menu,#btn-next-slide{background:var(--ivory);color:#141a24}
+.topbar #show-menu[aria-expanded=true],.topbar #show-tour.on{background:var(--tangerine);color:#141a24}
+.top-kv-pill .kv-chip{border-radius:9px;border-color:transparent;background:none;color:#c6d4e6;box-shadow:none}
+.top-kv-pill .kv-chip.active{background:#32465e;color:white;border-color:#ffffff36;box-shadow:inset 0 -2px var(--tangerine)}
+.top-kv-pill .kv-chip[data-kv=vortex].active{box-shadow:inset 0 -2px #5ce59e}
+#forum-choices{gap:4px}
+#forum-choices button,#ctx-bar .ctx-btn,#all-stops button{background:#1b2a3f;color:#edf4ff;border:1px solid #ebf4ff1e;box-shadow:none}
+#forum-choices button[aria-pressed=true],#all-stops [aria-current=true]{background:#47302a;border-color:var(--tangerine);box-shadow:inset 0 0 0 1px var(--tangerine)}
+#forum-choices img{object-fit:cover}
+#ctx-bar{gap:5px;padding:5px}
+#ctx-bar .ctx-btn{border-radius:8px;font-weight:520}
+#ctx-bar .ctx-btn.active{background:#344960;color:#fff;border-color:#a1c3e880;box-shadow:inset 0 -2px #85c7ff}
+#ctx-bar #btn-ctx-lights{background:#352d29;color:#ffe0ad;border-color:#fbd4a343}
+#ctx-bar #btn-ctx-lights.active{color:#231706;background:#ffe1aa}
+#ctx-bar #wheel-mode[aria-pressed=false]{color:#c7d5e6}
+#ctx-bar #reset-view{color:#c7d5e6}
+#ctx-bar #reset-view:before{content:'↺';font:18px/1 sans-serif;margin-right:3px}
+#presenter-dock{position:relative}
+#presenter-dock .stop-num{font-size:10px;font-weight:500;letter-spacing:.05em;opacity:.82}
+#presenter-dock .stop-btn{gap:5px;font-weight:540}
+#presenter-dock .stop-btn.active,#area-select{background:var(--tangerine);color:#15171b;font-weight:700}
+#presenter-dock .stop-btn.active .stop-num{opacity:1}
+.progress-line{position:absolute;left:13px;right:13px;height:2px;bottom:0;background:#ffffff12;pointer-events:none}
+#route-progress{display:block;width:100%;height:100%;background:var(--tangerine);transform-origin:left;transition:transform .36s ease}
+#open-stops{color:#fff}
+.spatial-pin:focus-visible .pin-pill{outline:3px solid #ffd09c;outline-offset:3px}
+.spatial-pin:focus{outline:0}
+#all-stops{background:#0c1727;border-radius:18px}
+#all-stops header{background:#0c1727;z-index:3;position:static;padding-bottom:11px}
+#route-filter{display:flex;align-items:center;gap:7px;position:sticky;top:0;z-index:2;padding:9px 24px 16px;background:#0c1727}
+#route-filter button{padding:9px 19px;border-radius:9px;white-space:nowrap;font-size:14px;font-weight:570}
+#route-filter [aria-pressed=true]{color:#15171b;background:var(--tangerine);border-color:transparent}
+#route-filter button:last-child{margin-left:auto}
+#finished-trip{text-align:center;color:#f8ccaf;padding:40px 0 70px}
+#stop-cards button{position:relative;scroll-margin-block:70px 16px}
+#stop-cards button[hidden]{display:none}
+#stop-cards button.visited:after,#stop-cards button[aria-current=true]:after{content:"已看";position:absolute;top:6px;right:6px;background:#111b29e6;color:#d7e5fb;font-size:11px;border-radius:6px;padding:3px 7px}
+#stop-cards button[aria-current=true]:after{content:"当前";color:#171717;background:var(--tangerine);font-weight:700}
+#stop-cards img{transition:transform .24s ease}
+.hint-touch{display:none}
+@media(hover:hover){
+ #ctx-bar .ctx-btn:hover,#route-filter button:not([aria-pressed=true]):hover,.topbar button:not(.active):hover,#presenter-dock .stop-btn:not(.active):hover{background:#435673;color:#fff}
+ #stop-cards button:hover img{transform:scale(1.035)}
+ #btn-next-slide:hover{background:#ffb68f}
+}
+@media(max-width:900px){
+ #btn-clean span,#btn-drawer span{display:none}
+ .topbar .btn{font-size:12px;gap:0}
+ .top-kv-pill{padding:2px;border-radius:12px}
+}
+@media(max-width:680px){
+ #route-filter{padding:5px 10px 12px;gap:4px}
+ #route-filter button{min-height:38px;padding:6px 3px;font-size:12px;flex:1}
+ #route-filter button:last-child{margin-left:0}
+ #all-stops header{padding:12px 14px}
+ .framed .presenter-stack{gap:7px}
+ .framed #ctx-bar{display:flex;background:transparent;box-shadow:none;padding:0 3px;border:0;gap:6px}
+ .framed #ctx-bar .ctx-btn{min-height:38px;font-size:12px;padding-inline:9px}
+ .framed #ctx-bar #reset-view{padding-inline:8px}
+ .framed #ctx-bar [data-ctx-group=views],.framed #ctx-bar [data-ctx-group=overview]{width:auto;max-width:100%}
+ .framed #ctx-bar .ctx-grp{gap:5px}
+ .framed #shot-title h2{justify-content:space-between;gap:6px}
+ .framed #shot-title b{color:#ffab7d;font-size:12px;white-space:nowrap}
+ .framed #shot-title p{color:#b4c8e1}
+ .framed #shot-title{left:4.5vw;right:4.5vw}
+ .framed[data-stop^="06"] #shot-title{right:124px}
+ .framed[data-stop^="06"] #shot-title b{display:none}
+ #show-cover{font-size:12px;min-height:37px;padding-inline:10px;top:88px}
+ .framed:not(.walker-active,.overview-active,.clean-hud,.dims-active,.cover-active) #welcome-toast:not(.hide){display:var(--hint-room,none);position:fixed;top:calc(var(--gate-top) + var(--gate-height) + 9px);bottom:auto;padding:6px 12px;font-size:12px;background:transparent;box-shadow:none;border:0;color:#e5edff}
+ .hint-wide{display:none}.hint-touch{display:inline}
+ .framed .spatial-pin.zone .pin-pill{font-size:11px;padding:6px 8px}
+ #presenter-dock{padding:4px;gap:4px}
+ #show-story{bottom:calc(var(--cx-controls,126px) + 10px)}
+}
+@media(max-width:365px){.framed #ctx-bar .ctx-btn{padding-inline:6px;font-size:11px}#route-filter button{font-size:11px}}
+@media(prefers-reduced-motion:reduce){#stop-cards img,.spatial-pin,.hud,#route-progress{transition:none!important}}
+
+
+#touch-feedback{position:fixed;z-index:27;pointer-events:none;display:none;translate:-50% -50%;width:28px;height:28px;border-radius:50%;border:2px solid #fff6df;box-shadow:0 0 0 2px #ff9153d6,0 0 13px #160b02a6}
+#touch-feedback.notice{width:auto;height:auto;white-space:nowrap;color:white;background:#0d192af5;font-size:13px;line-height:1.45;padding:6px 12px;border-radius:11px;border:1px solid #ffb7859e;box-shadow:0 4px 16px #060a1144}
+#pick-tip{border-color:#ffc499a8;font-size:12px;padding:6px 12px;max-width:45vw;white-space:normal}
+#pick-tip .pick-dot{background:#ffbb8f;box-shadow:none}
+body[data-stop="01A"] .spatial-pin.primary .pin-pill,body[data-stop="01B"] .spatial-pin.primary .pin-pill{padding:8px 15px;gap:9px;font-size:14px}
+@media(min-width:681px) and (max-width:1160px){#ctx-bar [data-ctx-group=wing],#ctx-bar [data-ctx-sep=wing]{display:none}}
+@media(min-width:681px) and (max-width:869px){#ctx-bar [data-ctx-group=seating],#ctx-bar [data-ctx-sep=seating]{display:none}}
+@media(max-width:680px){.framed #ctx-bar{column-gap:5px}.framed #ctx-bar [data-ctx-group=views]{max-width:calc(100% - 65px)}.framed #ctx-views-slot{gap:4px!important}.framed #ctx-views-slot .ctx-btn{padding-inline:6px}.framed #ctx-bar #reset-view{padding-inline:6px}
+.framed[data-stop^="09"] #ctx-bar [data-ctx-group=views]{max-width:100%}
+.framed[data-stop^="09"] #reset-view{order:1}
+.framed .spatial-pin.primary .pin-pill{font-size:13px!important}
+#show-story:not([hidden]){max-height:calc(100dvh - var(--cx-controls,110px) - 87px);overflow:auto}}
+@media(max-width:365px){.framed #ctx-views-slot .ctx-btn{padding-inline:4px}.framed #ctx-bar #reset-view{padding-inline:4px}}
+@media(min-width:681px) and (max-height:520px){#ctx-bar .ctx-btn{min-height:32px}#ctx-bar{padding-block:3px}}
+
+#beni-clock{font:600 12px ui-monospace,monospace;min-width:35px;color:#ffb288;text-align:center}
+#ctx-bar #speed-beni.active{background:#ffc99c;color:#131a22;border-color:transparent;box-shadow:none}
+@media(max-width:680px){.framed[data-stop^="04"] #ctx-bar{max-width:min(95vw,392px)}
+.framed[data-stop^="04"] #ctx-bar [data-ctx-group=views]{max-width:none}
+.framed[data-stop^="04"] #ctx-bar [data-ctx-group=replay]{order:1}
+.framed[data-stop^="04"] #ctx-bar #beni-clock{min-width:27px;font-size:11px}
+.framed[data-stop^="04"] #ctx-bar .ctx-btn{padding-inline:6px}}
+@media(max-width:360px){#ctx-bar #beni-clock{display:none}}
+
+/* Keep the walking controls below the play field, including portrait touch. */
+body.walker-active #ctx-bar{justify-content:center;max-width:calc(100vw - 16px)}
+body.walker-active #ctx-bar .ctx-sep{display:none}
+body.walker-active[data-stop^="01"] #ctx-bar [data-ctx-group=views]{display:none}
+@media(max-width:680px),(max-height:540px){
+ body.walker-active #ctx-bar{flex-wrap:nowrap;gap:5px;padding:4px 6px}
+ body.walker-active #ctx-bar :is([data-ctx-group=views],[data-ctx-group=wing],[data-ctx-group=seating]){display:none}
+ body.walker-active #ctx-bar .ctx-btn{min-height:36px;padding-inline:7px}
+}
+
+body.walker-active #cx-osm-attribution{top:calc(env(safe-area-inset-top) + 66px)!important;left:12px}
+@media(pointer:coarse) and (max-width:680px) and (min-height:560px){
+ body.walker-active #ctx-bar{padding:4px;gap:3px}
+ body.walker-active:not([data-stop^="01"],[data-stop^="09"]) #ctx-bar [data-ctx-group=views]{display:flex;width:auto}
+ body.walker-active #ctx-bar #ctx-views-slot{gap:2px!important}
+ body.walker-active #ctx-bar .ctx-btn{padding-inline:5px;font-size:11px}
+ body.walker-active #ctx-bar .ctx-lbl{display:none}
+ body.walker-active #ctx-bar #reset-view span{display:none}
+ body.walker-active[data-stop^="04"] #ctx-bar [data-ctx-group=replay]{display:flex}
+ body.walker-active[data-stop^="04"] #ctx-bar [data-ctx-group=views]{display:none}
+}
+@media(pointer:coarse) and (max-width:374px){
+ #walker-pad.show{padding:4px;left:5px}
+ #walker-pad .wp-dpad{grid-template-columns:repeat(3,33px);grid-template-rows:repeat(3,33px);gap:2px}
+ #walker-pad .wp-key{min-width:33px;width:33px;height:33px;min-height:33px}
+}
+
+@media(max-width:420px){
+ body.walker-active #ctx-views-slot button[data-short]:not([data-short=""]){font-size:0;padding-inline:7px}
+ body.walker-active #ctx-views-slot button[data-short]:not([data-short=""]):after{content:attr(data-short);font-size:12px}
+}
+
+#step-away:not([hidden]){position:fixed;display:block;z-index:25;bottom:calc(var(--cx-controls,132px) + 13px);left:50%;transform:translateX(-50%);width:max-content;line-height:1.3;padding:10px 17px;min-height:42px;font-size:14px;font-weight:600;letter-spacing:.02em;border-radius:22px;border:1px solid #ffb57990;background:#101e30f5;color:#ffcf9f;box-shadow:0 3px 12px #08132440;cursor:pointer;pointer-events:auto}
+#step-away:hover,#step-away:focus-visible{background:#ffe2bc;color:#172335}
+body:is(.dims-active,.cover-active,.clean-hud) #step-away{display:none}
+
+@media(pointer:coarse) and (max-width:430px){
+ body.walker-active #step-away:not([hidden]){left:calc(50% + 26px);padding:9px 10px;font-size:13px}
+}
+
+/* The dimension layer is read-only except for the compact object picker. */
+#dim-pins-layer .dim-badge{pointer-events:none;cursor:default;transform:translate(-50%,-100%);transition:none;background:rgba(9,18,33,.94);font-size:14px;font-weight:600;letter-spacing:.2px;font-variant-numeric:tabular-nums;border:1px solid #ffffff42;border-radius:8px;padding:7px 12px;box-shadow:0 3px 13px #0306104d;box-sizing:border-box;max-width:calc(100vw - 14px);white-space:normal;width:max-content}
+.dim-badge strong{font-weight:650;color:#ffdaa1;border-right:1px solid #ffffff48;margin-right:10px;padding-right:10px}
+#dim-leaders-svg{filter:drop-shadow(0 1px 1.5px #050915)}
+#measure-tabs:not([hidden]){display:flex;position:absolute;top:72px;left:50%;transform:translateX(-50%);max-width:calc(100vw - 26px);gap:2px;padding:4px;box-sizing:border-box;pointer-events:auto;background:#0c1424e8;border:1px solid #ffffff33;box-shadow:0 4px 12px #0003;border-radius:11px}
+#measure-tabs button{font-size:13px;font-weight:600;line-height:1.3;font-family:inherit;cursor:pointer;min-width:43px;padding:8px 14px;border:0;border-radius:7px;color:#f3f6ff;background:none;white-space:nowrap;touch-action:manipulation}
+#measure-tabs button:hover{background:#ffffff21}
+#measure-tabs button[aria-pressed=true]{background:#ffe6c5;color:#181a25;font-weight:700}
+#dim-drawer .dd-item{flex-shrink:0;text-align:left;font-family:inherit;touch-action:manipulation}
+#dim-drawer .dd-legend{display:none}
+#dim-drawer .dd-item-name{font-size:13px}
+#dim-drawer .dd-item-qty{color:#ffdaa1;font-size:11px}
+#dim-drawer .dd-item-size{font-weight:500;color:#d7e3f6;margin-top:5px}
+#dim-drawer .dd-zone-hd{font-size:12px;padding-bottom:6px}
+#dim-drawer .dd-title{font-size:15px}
+#dim-drawer .dd-list{overscroll-behavior:contain}
+@media(max-width:880px){
+ #measure-tabs:not([hidden]){top:98px}
+ #measure-tabs button{padding:8px 9px;min-width:36px;font-size:12px}
+ #dim-pins-layer .dim-badge{font-size:12px;padding:7px 9px}
+}
+@media(max-height:510px){
+ #measure-tabs:not([hidden]){top:52px}
+ #measure-tabs button{padding:5px 7px}
+ #dim-pins-layer .dim-badge{font-size:11px;padding:5px 8px}
+}
+
+body.wings-framed{background:linear-gradient(168deg,#12233a,#050b15 38%,#081425)}
+.wings-framed #canvas-container{top:var(--gate-top);bottom:auto;height:var(--gate-height)}
+@media(min-width:640px) and (max-height:510px){
+ #measure-tabs:not([hidden]){left:12px;transform:none}
+ #btn-dim-drawer-reopen{top:53px}
+ .dims-active #ctx-bar [data-ctx-group],.dims-active #ctx-bar .ctx-sep,.dims-active #ctx-bar .ctx-lbl{display:none!important}
 }
 </style></head>
 <body>
@@ -711,25 +901,19 @@ body:is(.walker-active,.dims-active,.cover-active) #reset-view{display:none}
   <div id="dim-drawer" class="hud">
     <div class="dd-hdr">
       <div>
-        <div class="dd-title">📐 V11-B 全馆实景工程尺寸清单</div>
-        <div class="dd-sub" id="dd-summary-sub">370 席（24 贵宾 + 342 标准 + 2 轮椅 + 2 陪同）· 点击条目直达</div>
+        <div class="dd-title">全馆尺寸</div>
+        <div class="dd-sub" id="dd-summary-sub">单位为米 · 选一项定位到现场</div>
       </div>
       <button class="btn" id="btn-dim-close" style="padding:3px 8px;font-size:10px;">收起</button>
     </div>
-    <div class="dd-legend">
-      <span class="dd-leg-dot"><i style="background:#3b82f6;"></i>LED视频屏</span>
-      <span class="dd-leg-dot"><i style="background:#f59e0b;"></i>喷绘/灯箱/导视</span>
-      <span class="dd-leg-dot"><i style="background:#10b981;"></i>舞美/展位/坡道</span>
-      <span class="dd-leg-dot"><i style="background:#8b5cf6;"></i>座席规划</span>
-    </div>
     <div class="dd-list" id="dim-drawer-list"></div>
     <div class="dd-foot">
-      <button class="btn jade" id="btn-dim-csv" style="flex:1;justify-content:center;">📥 导出尺寸表 (CSV)</button>
+      <button class="btn jade" id="btn-dim-csv" style="flex:1;justify-content:center;">导出 CSV</button>
       <button class="btn" id="btn-white-clay" title="可选切换到纯白底模型核对尺寸">🤍 切换纯白底模式</button>
       <button class="btn" id="btn-dim-exit" style="border-color:rgba(255,120,64,0.65);color:#ffd8c8;">关闭尺寸</button>
     </div>
   </div>
-  <button class="btn white-cta hud" id="btn-dim-drawer-reopen">📋 展开尺寸清单 · 导出CSV</button>
+  <button class="btn white-cta hud" id="btn-dim-drawer-reopen">尺寸清单</button>
 
   <div id="tour-banner">
     <span id="tour-label">全馆巡游 · 1/8</span>
@@ -742,18 +926,18 @@ body:is(.walker-active,.dims-active,.cover-active) #reset-view{display:none}
     <div class="wp-top">
       <div class="wp-dpad">
         <div></div>
-        <button class="wp-key" data-wdir="fwd" title="前进 (W/↑)">↑</button>
+        <button class="wp-key" aria-label="前进" data-wdir="fwd" title="前进 (W/↑)">↑</button>
         <div></div>
-        <button class="wp-key" data-wdir="left" title="左移 (A/←)">←</button>
+        <button class="wp-key" aria-label="左移" data-wdir="left" title="左移 (A/←)">←</button>
         <div class="wp-center-dot">🚶</div>
-        <button class="wp-key" data-wdir="right" title="右移 (D/→)">→</button>
+        <button class="wp-key" aria-label="右移" data-wdir="right" title="右移 (D/→)">→</button>
         <div></div>
-        <button class="wp-key" data-wdir="back" title="后退 (S/↓)">↓</button>
+        <button class="wp-key" aria-label="后退" data-wdir="back" title="后退 (S/↓)">↓</button>
         <div></div>
       </div>
       <div class="wp-actions">
-        <button class="btn gold" id="btn-walker-run" style="text-align:center;">🏃 小跑</button>
-        <button class="btn" id="btn-walker-jump" style="text-align:center;">⬆ 跳跃</button>
+        <button class="btn gold" id="btn-walker-run" aria-pressed="false" style="text-align:center;">小跑</button>
+        <button class="btn" id="btn-walker-jump" style="text-align:center;">跳跃</button>
       </div>
     </div>
     <div class="wp-hint">轻点地面走过去 · 拖动画面转身</div>
@@ -764,22 +948,22 @@ body:is(.walker-active,.dims-active,.cover-active) #reset-view{display:none}
   <!-- Ultra-Minimal Projection Top Bar (with Persistent Top-Center Two-Theme Switcher for BOTH Camera & Walker Modes!) -->
   <div class="topbar hud">
     <div class="brand-pill">
-      <div class="brand-dot"></div>
+      <div class="brand-dot" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 30 30" fill="currentColor"><path d="M3 8L11 3H16L10 27H4L8.2 10 2 14ZM15 8L23 3H28L22 27H16L20 10 14 14Z"/></svg></div>
       <div>
-        <div class="brand-title">懒熊体育  /  第十一届体育产业嘉年华</div>
+        <div class="brand-title">懒熊体育　·　第十一届体育产业嘉年华</div>
         <div class="brand-sub" id="brand-sub-text">01A 黄浦路街景 · 破浪炽峰 · 暗场实景</div>
       </div>
     </div>
     <div class="top-kv-pill" id="top-kv-switcher" title="随时切换全馆两套主视觉（快捷键 K），漫游模式下也生效！">
-      <span class="top-kv-lbl">全馆主题</span>
+      <span class="top-kv-lbl">全馆配色</span>
       <button class="kv-chip active" data-kv="prismatic"><span class="kv-dot prismatic"></span>破浪炽峰</button>
       <button class="kv-chip" data-kv="vortex"><span class="kv-dot vortex"></span>潮流现场</button>
     </div>
     <div class="top-actions">
       <button class="btn" id="show-menu" aria-expanded="false" aria-label="舞台预演，切换主视觉和灯光">舞台</button>
       <button class="btn" id="show-tour" aria-label="自动播放全馆导览">导览</button>
-      <button class="btn top-icon-btn" id="btn-drawer" title="展开更多专业控制 (C)">⚙ 控制台</button>
-      <button class="btn top-icon-btn" id="btn-clean" title="一键全净屏 (H)">⛶ 纯净屏</button>
+      <button class="btn top-icon-btn" id="btn-drawer" aria-label="展厅控制台" aria-expanded="false" title="展开更多专业控制 (C)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h3m4 0h11"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg><span>控制</span></button>
+      <button class="btn top-icon-btn" id="btn-clean" aria-label="隐藏界面，进入净屏" title="一键全净屏 (H)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg><span>净屏</span></button>
     </div>
   </div>
 
@@ -910,7 +1094,7 @@ body:is(.walker-active,.dims-active,.cover-active) #reset-view{display:none}
 
   <!-- Gentle First-Time 3-Second Onboarding Pill -->
   <div id="welcome-toast" class="hud" title="点击关闭提示">
-    <span><b>滚轮</b> 拉近拉远　·　点击靠近　·　拖动环视　·　<b>目录</b> 看 25 景</span>
+    <span class="hint-wide">点击靠近　·　拖动环视　·　滚轮调远近　　<b>打开目录</b> 直达 25 景</span><span class="hint-touch">点按靠近　·　滑动环视　·　双指缩放</span>
     <span style="opacity:0.65;font-size:11px;">✕</span>
   </div>
 
@@ -918,8 +1102,9 @@ body:is(.walker-active,.dims-active,.cover-active) #reset-view{display:none}
   <div id="forum-choices" class="hud" role="group" aria-label="论坛主视觉，点选画面与灯光" hidden></div>
   <dialog id="all-stops" aria-labelledby="catalog-title">
     <article>
-      <header><div><h2 id="catalog-title">全部视角</h2><p>11 个区域　/　点图直达，向下滚动查看更多</p></div><button id="close-stops" aria-label="关闭目录">×</button></header>
-      <div id="stop-cards"></div>
+      <header><div><h2 id="catalog-title">全部视角</h2><p>11 个区域　·　<span id="visited-count"></span></p></div><button id="close-stops" aria-label="关闭目录">×</button></header>
+      <nav id="route-filter" aria-label="筛选视角"><button type="button" data-group="0">全部</button><button type="button" data-group="1">抵达</button><button type="button" data-group="2">互动</button><button type="button" data-group="3">主厅</button><button type="button" data-group="4">酒会</button><button type="button" data-group="5">地图</button><button type="button" data-group="6">未看</button></nav>
+      <div id="stop-cards"></div><p id="finished-trip" hidden>25 个视角都看过了。选「全部」可以回看。</p>
     </article>
   </dialog>
   <output id="stop-live" aria-live="polite"></output>
@@ -931,6 +1116,7 @@ body:is(.walker-active,.dims-active,.cover-active) #reset-view{display:none}
         <span class="ctx-lbl">视角</span>
         <span id="ctx-views-slot" style="display:inline-flex;gap:3px;"></span>
       </div>
+      <div class="ctx-grp hidden" data-ctx-group="replay"><span id="beni-clock" aria-live="polite">1×</span><button id="speed-beni" class="ctx-btn">慢放</button><button id="replay-beni" class="ctx-btn" title="从起点重播 15 秒赛程">重播</button></div>
       <div class="ctx-sep hidden" data-ctx-sep="wing"></div>
       <div class="ctx-grp hidden" data-ctx-group="wing">
         <span class="ctx-lbl">八翼</span>
@@ -947,7 +1133,7 @@ body:is(.walker-active,.dims-active,.cover-active) #reset-view{display:none}
       </div>
       <div class="ctx-sep" data-ctx-sep="lights"></div>
       <div class="ctx-grp" data-ctx-group="lights">
-        <button class="ctx-btn light-yellow" id="btn-ctx-lights" title="切换酒店开灯/暗场效果 (L)">💡 开灯效果</button>
+        <button class="ctx-btn light-yellow" id="btn-ctx-lights" title="打开厅灯，再按一次恢复原灯效 (L)">打开厅灯</button>
       </div>
       <div class="ctx-sep hidden" data-ctx-sep="wallLess"></div>
       <div class="ctx-grp hidden" data-ctx-group="wallLess">
@@ -960,13 +1146,13 @@ body:is(.walker-active,.dims-active,.cover-active) #reset-view{display:none}
       </div>
       <div class="ctx-sep"></div>
       <div class="ctx-grp">
-        <button class="ctx-btn white" id="btn-ctx-dim" title="全彩实景大号尺寸标注 (D / W)">看尺寸</button>
+        <button class="ctx-btn white" id="btn-ctx-dim" title="查看物料尺寸 (D / W)">看尺寸</button>
         <button class="ctx-btn" id="btn-info-card" title="展开/收起本区简介 (I)">简介</button>
       </div>
     </div>
 
     <div class="dock-row">
-      <div id="presenter-dock">
+      <div id="presenter-dock" role="navigation" aria-label="展区和视角"><div class="progress-line" aria-hidden="true"><i id="route-progress"></i></div>
         <button id="open-stops" aria-haspopup="dialog" aria-expanded="false" title="点开全部 25 个视角"><svg viewBox="0 0 20 20" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><path d="M2 2h6v6H2z M12 2h6v6h-6z M2 12h6v6H2z M12 12h6v6h-6z"/></svg>目录 <small id="path-count">01 / 25</small></button>
         <button class="nav-arrow" id="btn-prev-slide" title="上一景 (← / PageUp)">‹<span>上一景</span></button>
         <select id="area-select" aria-label="选择展区"></select>
@@ -981,6 +1167,6 @@ body:is(.walker-active,.dims-active,.cover-active) #reset-view{display:none}
     </div>
   </div>
 
-  <script type="module" src="./scripts/viewer_fast_CX.js?v=v11b-20261213u4"></script>
+  <script type="module" src="./scripts/viewer_fast_CX.js?v=v11b-20261217d"></script>
 </body>
 </html>
